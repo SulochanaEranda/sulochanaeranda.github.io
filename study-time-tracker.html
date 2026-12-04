@@ -157,8 +157,13 @@ button:disabled{opacity:.4;cursor:default}
 .heat-legend{display:flex;justify-content:flex-end;align-items:center;gap:7px;margin-top:8px;color:var(--mu);font-size:.7rem}.heat-swatch{width:17px;height:10px;border-radius:50%;display:inline-block}.heat-swatch.low{background:#f8d84b;opacity:.55}.heat-swatch.mid{background:#ff8a28}.heat-swatch.high{background:#ed3028}
 @media(max-width:520px){.modebar{align-items:flex-start}.modebar .actions{width:100%}.modebar button{flex:1}}
 @media(max-width:520px){.heat-label{font-size:10px;padding:3px 5px}}
+/* Account menu: anchored directly under the avatar button (was pinned to the viewport edge). */
+#am.pop{position:absolute;top:calc(100% + 10px);right:0;left:auto;width:min(260px,calc(100vw - 24px));padding:16px 14px 14px;text-align:center;transform-origin:top right;animation:amIn .16s ease-out}
+#am.pop::before{content:"";position:absolute;top:-6px;right:17px;width:11px;height:11px;background:var(--pop,#fff);border-left:1px solid rgba(120,130,160,.35);border-top:1px solid rgba(120,130,160,.35);transform:rotate(45deg)}
+#am.pop button{width:100%}
+@keyframes amIn{from{opacity:0;transform:translateY(-4px) scale(.98)}to{opacity:1;transform:none}}
 </style></head><body><div id="authBoot" role="status" aria-live="polite"><div class="authBootBox"><div class="authBootSpin" aria-hidden="true"></div><strong>Loading your study tracker…</strong><div class="sub" style="margin:7px 0 0">Checking your account and syncing your data</div></div></div><script>window.finishAuthBoot=function(){var e=document.getElementById("authBoot");if(e)e.classList.add("done")};</script><div class="w">
-<div class="top"><div><h1><img class="lgo" src="str/images/study-time-tracker-logo.svg" alt="">Study Time Tracker</h1><div class="sub">Log your daily study time. Guest changes are temporary; sign in with Google to save them to your cloud account.</div></div><div style="display:flex;gap:8px;align-items:center"><button class="tg" id="tg" title="Themes">🎨</button><div class="cw"><button class="av" id="av" title="Account"><img id="avi" alt="" referrerpolicy="no-referrer"><span id="avl"></span></button><div class="pop" id="am" style="width:260px;left:auto;right:0;text-align:center"><div id="an" style="font-weight:600">Not signed in</div><div class="sub" id="ae" style="margin:0 0 10px;word-break:break-word">Sign in with Google to save your study log to your cloud account.</div><button class="g" id="profileBtn" style="display:none;width:100%;margin-bottom:7px">👤 My study profile</button><button id="lgb">☁️ Sign in to sync</button><button class="g" id="so" style="display:none">Sign out</button></div></div></div></div>
+<div class="top"><div><h1><img class="lgo" src="str/images/study-time-tracker-logo.svg" alt="">Study Time Tracker</h1><div class="sub">Log your daily study time. Guest changes are temporary; sign in with Google to save them to your cloud account.</div></div><div style="display:flex;gap:8px;align-items:center"><button class="tg" id="tg" title="Themes">🎨</button><div class="cw"><button class="av" id="av" title="Account"><img id="avi" alt="" referrerpolicy="no-referrer"><span id="avl"></span></button><div class="pop" id="am"><div id="an" style="font-weight:600">Not signed in</div><div class="sub" id="ae" style="margin:0 0 10px;word-break:break-word">Sign in with Google to save your study log to your cloud account.</div><button class="g" id="profileBtn" style="display:none;width:100%;margin-bottom:7px">👤 My study profile</button><button id="lgb">☁️ Sign in to sync</button><button class="g" id="so" style="display:none">Sign out</button></div></div></div></div>
 
 <div class="modebar"><div><div class="mode-name" id="modeLabel">Tracking mode · Total study time</div><div class="sub" style="margin:3px 0 0;font-size:.78rem">Choose how you want to record your study time.</div></div><div class="actions"><button id="totalModeBtn" type="button">Total mode</button><button class="g" id="subjectModeBtn" type="button">Subject-wise mode</button><button class="g" id="subjectSetupBtn" style="display:none" type="button">Edit subjects</button></div></div>
 
@@ -175,6 +180,11 @@ button:disabled{opacity:.4;cursor:default}
 <div class="sx"><div class="lb">Last week</div><div class="bn" id="s2"></div><div class="si" id="s2i"></div></div>
 <div class="sx"><div class="lb">Daily average</div><div class="bn" id="s3"></div><div class="si" id="s3i"></div></div>
 </div>
+<div class="card sg2" id="dailyGoalCard">
+<div class="sx"><div class="lb">Daily goal</div><div class="bn" id="dgp">—</div><div class="gbar" id="dgbar"><i id="dgbi"></i></div><div class="si" id="dgt"></div><div class="gin"><label style="flex-direction:row;align-items:center;gap:8px">Goal (hours per day)<input type="number" id="dgoal" min="0" max="24" step="0.25" placeholder="e.g. 2"></label></div></div>
+<div class="sx"><div class="lb">Daily goal streak</div><div class="bn" id="dgs"></div><div class="dots" id="dgdots"></div><div class="si" id="dgsi"></div></div>
+</div>
+
 <div class="card sg2">
 <div class="sx"><div class="lb">Weekly goal</div><div class="bn" id="gp">—</div><div class="gbar" id="gbar"><i id="gbi"></i></div><div class="si" id="gt"></div><button class="g" id="gsh" style="display:none;padding:6px 0">Share ↗</button><div class="gin"><label style="flex-direction:row;align-items:center;gap:8px">Goal (hours per week)<input type="number" id="goal" min="0" step="1" placeholder="e.g. 15"></label></div></div>
 <div class="sx"><div class="lb">Current streak</div><div class="bn" id="s4"></div><div class="dots" id="dots"></div><div class="si" id="s4i"></div></div>
@@ -204,9 +214,9 @@ button:disabled{opacity:.4;cursor:default}
 <div id="mo"><div id="mc"></div></div>
 <div id="ck"><span><b>Welcome!</b> Sign in with Google to save your study hours in the cloud and sync across devices. Your data stays in this browser if you choose later.</span><div class="row" style="gap:6px;flex-wrap:nowrap;align-items:center"><button id="ckg" style="white-space:nowrap;padding:8px 12px">Sign in with Google</button><button class="g" id="cka" style="white-space:nowrap">Maybe later</button></div></div>
 <script>
-const K='studytracker.guest.v1',LEGACY_K='studytracker.v1',TK='studytracker.theme';let data={},goal=0,sel=null,view=null,trackingMode='total',subjects=[],subjectData={},deletedLogs={},weeklyGoals={};
+const K='studytracker.guest.v1',LEGACY_K='studytracker.v1',TK='studytracker.theme';let data={},goal=0,dailyGoal=0,sel=null,view=null,trackingMode='total',subjects=[],subjectData={},deletedLogs={},weeklyGoals={};
 
-function persistLocal(){if(window.googleProfileUser)return;try{localStorage.setItem(K,JSON.stringify({data,subjectData,subjects,trackingMode,goal:goal||0,weeklyGoals:weeklyGoals||{},badges:bsaved||{},goalWeeks:gws||{},hiddenGoalWeeks:hiddenGoalWeeks||{},deletedLogs:deletedLogs||{},exam:exam||null}))}catch(e){}} function save(){if(window.googleProfileUser){if(window.cloudSave)window.cloudSave(data)}else{persistLocal()}}
+function persistLocal(){if(window.googleProfileUser)return;try{localStorage.setItem(K,JSON.stringify({data,subjectData,subjects,trackingMode,goal:goal||0,dailyGoal:dailyGoal||0,weeklyGoals:weeklyGoals||{},badges:bsaved||{},goalWeeks:gws||{},hiddenGoalWeeks:hiddenGoalWeeks||{},deletedLogs:deletedLogs||{},exam:exam||null}))}catch(e){}} function save(){if(window.googleProfileUser){if(window.cloudSave)window.cloudSave(data)}else{persistLocal()}}
 const $=id=>document.getElementById(id);
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
@@ -588,6 +598,21 @@ function renderStats(){
  $('gbi').style.width=Math.min(100,pct)+'%';$('gsh').style.display=done?'inline-block':'none';$('gbar').classList.toggle('done',done);
  $('gt').innerHTML=!gm?'Set a weekly goal below to start tracking.':done?'<span class="gdone">🎉 Weekly goal completed!</span> '+fmt(tw)+' of '+goal+'h':'of your '+goal+'h weekly goal · '+fmt(gm-tw)+' to go';
 }
+// ===== daily goal =====
+const fmtH=h=>fmt(Math.round(h*60));
+function renderDaily(){
+ if(!$('dgp'))return;
+ const today=todayD(),gm=Math.round(dailyGoal*60),t=val(today),pct=gm?t/gm*100:0,done=gm>0&&t>=gm;
+ $('dgp').textContent=gm?Math.floor(pct)+'%':'—';$('dgp').style.color=done?'var(--ac2)':'';
+ $('dgbi').style.width=Math.min(100,pct)+'%';$('dgbar').classList.toggle('done',done);
+ $('dgt').innerHTML=!gm?'Set a daily goal below to start tracking.':done?`<span class="gdone">🎉 Today's goal completed!</span> ${fmt(t)} of ${fmtH(dailyGoal)}`:`of your ${fmtH(dailyGoal)} daily goal · ${fmt(gm-t)} to go`;
+ let st=0,d=new Date(today);if(gm>0){if(val(d)<gm)d=addD(d,-1);while(val(d)>=gm){st++;d=addD(d,-1)}}
+ let dh='',met7=0;for(let i=13;i>=0;i--){const x=addD(today,-i),ok=gm>0&&val(x)>=gm;if(ok&&i<7)met7++;dh+=`<i class="${ok?'on ':''}${i===0?'td':''}" title="${x.toDateString()}"></i>`}
+ $('dgs').innerHTML=st+'<small>'+(st===1?'day':'days')+'</small>';$('dgdots').innerHTML=dh;
+ $('dgsi').innerHTML=gm?`Goal met on <b>${met7} of the last 7 days</b>`:'Days in a row you reach your goal';
+}
+window.setDailyGoal=g=>{dailyGoal=Math.max(0,+g||0);if(document.activeElement!==$('dgoal'))$('dgoal').value=dailyGoal||'';renderDaily();persistLocal()};
+$('dgoal').onchange=()=>{dailyGoal=Math.max(0,Math.min(24,Math.round((+$('dgoal').value||0)*100)/100));$('dgoal').value=dailyGoal||'';persistLocal();renderDaily();if(window.saveDailyGoal)window.saveDailyGoal(dailyGoal)};
 window.setGoal=g=>{goal=+g||0;if(document.activeElement!==$('goal'))$('goal').value=goal||'';renderStats();persistLocal()};
 $('goal').onchange=()=>{goal=Math.max(0,Math.floor(+$('goal').value)||0);$('goal').value=goal||'';weeklyGoals[iso(monday(todayD()))]=goal;persistLocal();render();if(window.saveGoal)window.saveGoal(goal);if(window.saveWeeklyGoals)window.saveWeeklyGoals(weeklyGoals)};
 window.setWeeklyGoals=g=>{weeklyGoals=g&&typeof g==='object'?JSON.parse(JSON.stringify(g)):{};persistLocal()};window.getWeeklyGoals=()=>JSON.parse(JSON.stringify(weeklyGoals));
@@ -707,7 +732,7 @@ $('mc').addEventListener('change',e=>{
 $('gsh').onclick=()=>shareGoalWeek(iso(monday(todayD())));
 function render(){
  const today=todayD(),wk=monday(today),tw=sumRange(wk,7),lw=sumRange(addD(wk,-7),7),dn=Math.floor((today-wk)/864e5)+1;
- renderStats();trackGW();renderBadges();
+ renderStats();renderDaily();trackGW();renderBadges();
  
  
  const dl=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
@@ -794,7 +819,7 @@ $('rf').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(imp);e.target.
 $('bk').onclick=()=>{const b=new Blob([JSON.stringify({data,subjectData,subjects,trackingMode,weeklyGoals},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='study-backup-'+iso(new Date())+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 window.setData=d=>{data=d||{};render();persistLocal()};window.setDeletedLogs=d=>{deletedLogs=d&&typeof d==='object'?{...d}:{};persistLocal()};window.getDeletedLogs=()=>deletedLogs;window.getData=()=>data;window.getSubjectState=()=>({subjectData,subjects,trackingMode});window.setSubjectState=(sd,sub,mode)=>{subjectData=sd&&typeof sd==='object'?sd:{};subjects=Array.isArray(sub)?sub:[];trackingMode=mode==='subjects'?'subjects':'total';updateModeUI()};
 window.readGuestState=()=>{try{return JSON.parse(localStorage.getItem(K)||localStorage.getItem(LEGACY_K)||'null')}catch(e){return null}};
-window.loadGuestState=()=>{try{const saved=window.readGuestState();if(!saved||typeof saved!=='object')return false;data=saved.data&&typeof saved.data==='object'?{...saved.data}:{};subjectData=saved.subjectData&&typeof saved.subjectData==='object'?JSON.parse(JSON.stringify(saved.subjectData)):{ };subjects=Array.isArray(saved.subjects)?[...saved.subjects]:[];trackingMode=saved.trackingMode==='subjects'?'subjects':'total';goal=Math.max(0,+saved.goal||0);bsaved=saved.badges&&typeof saved.badges==='object'?{...saved.badges}:{};bsilent=true;weeklyGoals=saved.weeklyGoals&&typeof saved.weeklyGoals==='object'?{...saved.weeklyGoals}:{};gws=saved.goalWeeks&&typeof saved.goalWeeks==='object'?{...saved.goalWeeks}:{};hiddenGoalWeeks=saved.hiddenGoalWeeks&&typeof saved.hiddenGoalWeeks==='object'?{...saved.hiddenGoalWeeks}:{};deletedLogs=saved.deletedLogs&&typeof saved.deletedLogs==='object'?{...saved.deletedLogs}:{};setExamVal(saved.exam||null);$('goal').value=goal||'';for(const k in deletedLogs)if(deletedLogs[k]){delete data[k];delete subjectData[k]}persistLocal();updateModeUI();render();return true}catch(e){return false}};
+window.loadGuestState=()=>{try{const saved=window.readGuestState();if(!saved||typeof saved!=='object')return false;data=saved.data&&typeof saved.data==='object'?{...saved.data}:{};subjectData=saved.subjectData&&typeof saved.subjectData==='object'?JSON.parse(JSON.stringify(saved.subjectData)):{ };subjects=Array.isArray(saved.subjects)?[...saved.subjects]:[];trackingMode=saved.trackingMode==='subjects'?'subjects':'total';goal=Math.max(0,+saved.goal||0);dailyGoal=Math.max(0,+saved.dailyGoal||0);$('dgoal').value=dailyGoal||'';bsaved=saved.badges&&typeof saved.badges==='object'?{...saved.badges}:{};bsilent=true;weeklyGoals=saved.weeklyGoals&&typeof saved.weeklyGoals==='object'?{...saved.weeklyGoals}:{};gws=saved.goalWeeks&&typeof saved.goalWeeks==='object'?{...saved.goalWeeks}:{};hiddenGoalWeeks=saved.hiddenGoalWeeks&&typeof saved.hiddenGoalWeeks==='object'?{...saved.hiddenGoalWeeks}:{};deletedLogs=saved.deletedLogs&&typeof saved.deletedLogs==='object'?{...saved.deletedLogs}:{};setExamVal(saved.exam||null);$('goal').value=goal||'';for(const k in deletedLogs)if(deletedLogs[k]){delete data[k];delete subjectData[k]}persistLocal();updateModeUI();render();return true}catch(e){return false}};
 window.loadGuestState();
 updateModeUI();render();
 </script>
@@ -845,6 +870,7 @@ onAuthStateChanged(auth,async u=>{
   const cloudSubjects=Array.isArray(cloud.subjects)?cloud.subjects:(source.subjects||[]);
   const cloudMode=(cloud.trackingMode||source.trackingMode)==='subjects'?'subjects':'total';
   const cloudGoal=Math.max(0,+(cloud.goal!==undefined?cloud.goal:source.goal)||0);
+  const cloudDaily=Math.max(0,+(cloud.dailyGoal!==undefined?cloud.dailyGoal:source.dailyGoal)||0);
   const cloudBadges=cloud.badges&&typeof cloud.badges==='object'?cloud.badges:(source.badges||{});
   const cloudWeeks=cloud.goalWeeks&&typeof cloud.goalWeeks==='object'?cloud.goalWeeks:(source.goalWeeks||{});
   const cloudHiddenWeeks=cloud.hiddenGoalWeeks&&typeof cloud.hiddenGoalWeeks==='object'?cloud.hiddenGoalWeeks:(source.hiddenGoalWeeks||{});
@@ -854,12 +880,13 @@ onAuthStateChanged(auth,async u=>{
   for(const k in cloudDeletedLogs)if(cloudDeletedLogs[k]){
    delete cloudData[k];delete cloudSubjectData[k];
   }
-  if(!snap.exists()){await setDoc(accountRef,{data:cloudData,subjectData:cloudSubjectData,subjects:cloudSubjects,trackingMode:cloudMode,goal:cloudGoal,weeklyGoals:cloudWeeklyGoals,badges:cloudBadges,goalWeeks:cloudWeeks,hiddenGoalWeeks:cloudHiddenWeeks,deletedLogs:cloudDeletedLogs,exam:cloudExam},{merge:true});}
+  if(!snap.exists()){await setDoc(accountRef,{data:cloudData,subjectData:cloudSubjectData,subjects:cloudSubjects,trackingMode:cloudMode,goal:cloudGoal,dailyGoal:cloudDaily,weeklyGoals:cloudWeeklyGoals,badges:cloudBadges,goalWeeks:cloudWeeks,hiddenGoalWeeks:cloudHiddenWeeks,deletedLogs:cloudDeletedLogs,exam:cloudExam},{merge:true});}
   remote=cloudData;remoteSubjectData=cloudSubjectData;
   hydrating=true;
   window.setSubjectState(cloudSubjectData,cloudSubjects,cloudMode);
   window.setWeeklyGoals(cloudWeeklyGoals);
   window.setGoal(cloudGoal);
+  window.setDailyGoal(cloudDaily);
   window.setGW(cloudWeeks);
   window.setHiddenGW(cloudHiddenWeeks);
   window.setData(cloudData);
@@ -885,6 +912,7 @@ onAuthStateChanged(auth,async u=>{
    window.setGW(d.goalWeeks||{});
    window.setHiddenGW(d.hiddenGoalWeeks||{});
    window.setGoal(d.goal||0);
+   window.setDailyGoal(d.dailyGoal||0);
    window.setData({...nextData});
    window.setDeletedLogs(nextDeleted);
    window.setBadges(d.badges||{});
@@ -897,7 +925,7 @@ onAuthStateChanged(auth,async u=>{
   if(version!==authLoadVersion)return;
   hydrating=false;ref=null;
   console.error(e);
-  window.setData({});window.setSubjectState({},[],'total');window.setDeletedLogs({});window.setGoal(0);window.setBadges({});window.setGW({});window.setHiddenGW({});window.setExam(null);render();
+  window.setData({});window.setSubjectState({},[],'total');window.setDeletedLogs({});window.setGoal(0);window.setDailyGoal(0);window.setBadges({});window.setGW({});window.setHiddenGW({});window.setExam(null);render();
   window.finishAuthBoot();
   alert('Cloud sync could not start: '+(e.code||e.message)+'. Your local guest data was kept separate and was not displayed. Please check your connection and reload.');
  }
@@ -909,6 +937,7 @@ window.saveWelcomed=async()=>{};
 window.saveGW=async m=>queueCloudWrite({goalWeeks:m});
 window.saveHiddenGW=async m=>queueCloudWrite({hiddenGoalWeeks:m});
 window.saveGoal=async v=>queueCloudWrite({goal:v});
+window.saveDailyGoal=async v=>queueCloudWrite({dailyGoal:v});
 window.saveWeeklyGoals=async m=>queueCloudWrite({weeklyGoals:m});
 // Weekly goals filled in or migrated while loading are pushed to the cloud once.
 const canonWG=o=>JSON.stringify(Object.keys(o||{}).sort().map(k=>[k,+o[k]||0]));
