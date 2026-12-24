@@ -118,6 +118,13 @@ dialog.closing{animation:pop .22s reverse forwards}
 <p id="err" role="alert"></p>
 <div class="df"><button id="back" type="button">Back</button><span class="mute" id="live"></span><button id="next" type="button" class="go">Next</button></div>
 </dialog>
+<dialog id="mpaper" aria-labelledby="mtitle">
+<div class="dh"><h2 id="mtitle">Add a maths paper</h2><button class="x" data-close aria-label="Close">✕</button></div>
+<div class="steps" id="msteps"></div>
+<form id="mform" class="db" novalidate></form>
+<p id="merr" role="alert" style="color:var(--bad);font-size:13px;padding:0 20px 6px"></p>
+<div class="df"><button id="mback" type="button">Back</button><span class="mute" id="mlive"></span><button id="mgo" type="button" class="go">Next</button></div>
+</dialog>
 <dialog id="profile" aria-labelledby="prtitle">
 <div class="dh"><h2 id="prtitle">Your profile</h2><button class="x" data-close aria-label="Close">✕</button></div>
 <div class="db stack">
@@ -296,6 +303,7 @@ async function savePaper(paper) {
   const old = (state.papers[state.me] || []).find(p => p.id === paper.id);
   await setDoc(ref, {
     subject: paper.subject || 'chemistry',
+    ...(paper.subject === 'maths' && { part: paper.part === 'applied' ? 'applied' : 'pure', num: Number(paper.num) || 0 }),
     name: String(paper.name || '').trim().slice(0, 60),
     date: paper.date || new Date().toLocaleDateString('en-CA'),
     marks,
@@ -379,6 +387,7 @@ document.getElementById('theme').onclick=()=>{const t=isDark()?'light':'dark';do
 themeIcon();
 let motion=true,view='charts',noteTab='paper',noteSort='new',noteQ='mcq',noteLimit=10,hit=null;
 const openNotes=new Set();
+let mall={};
 const nameOf=api.displayName,picOf=api.picture;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const fmt=v=>v==null?'–':String(+v.toFixed(1));
@@ -504,24 +513,189 @@ function openNote(tab,id,key){
 }
 $('subject').addEventListener('change',e=>{if(e.target.id==='sort'){noteSort=e.target.value;noteLimit=10;renderSubject()}});
 
+/* ===== Combined Maths: Pure and Applied ===== */
+const SHORT=[1,2,3,4,5,6,7,8,9,10],ESSAY=[11,12,13,14,15,16,17],PARTS={pure:'Pure',applied:'Applied'};
+const MKEYS=[...SHORT.map(n=>'s'+n),...ESSAY.map(n=>'e'+n)];
+const mmax=k=>k[0]==='s'?25:150,mlabel=k=>(k[0]==='s'?'Short Q':'Essay Q')+k.slice(1);
+let mpapers=[],mpart='pure',mtab='question',mkey='s1';
+// best five essays count
+const mcounted=p=>ESSAY.map(n=>'e'+n).filter(k=>p.marks[k]!=null).sort((a,b)=>p.marks[b]-p.marks[a]).slice(0,5);
+const shortSum=p=>SHORT.reduce((t,n)=>t+(p.marks['s'+n]||0),0);
+const mscore=p=>Object.keys(p.marks).length?(shortSum(p)+mcounted(p).reduce((t,k)=>t+p.marks[k],0))/10:null;
+const mUI=p=>({id:p.id,part:p.part==='applied'?'applied':'pure',num:Number(p.num)||0,name:String(p.name||''),date:String(p.date||''),created:String(p.created||''),
+  marks:Object.fromEntries(MKEYS.filter(k=>Number.isFinite(p.marks?.[k])).map(k=>[k,p.marks[k]])),
+  qnotes:Object.fromEntries(Object.entries(p.qnotes||{}).filter(([,v])=>typeof v==='string'))});
+const msave=p=>api.savePaper({id:p.id,subject:'maths',part:p.part,num:p.num,name:p.name,date:p.date,created:p.created,marks:p.marks,qnotes:p.qnotes});
+const ofPart=part=>sorted(mpapers.filter(p=>p.part===part));
+// Full paper N = Pure N + Applied N+1
+function fulls(){
+  return mpapers.filter(p=>p.part==='pure').sort((a,b)=>a.num-b.num).flatMap(a=>{
+    const b=mpapers.find(x=>x.part==='applied'&&x.num===a.num+1);
+    return b?[{id:a.id,num:a.num,name:`Full paper ${a.num}`,date:b.date>a.date?b.date:a.date,v:(mscore(a)+mscore(b))/2,pure:a,applied:b}]:[];
+  });
+}
+const pointsOf=(list,get)=>list.map(p=>({v:get(p),id:p.id,name:p.name,date:p.date})).filter(d=>d.v!=null);
+
+function renderMaths(){
+  const el=$('subject');
+  const top=`<div class="head"><h1>Combined Maths</h1>${mine()?'<button class="go" data-m="add">＋ Add paper</button>':''}</div>
+<div class="seg views">${[['charts','Charts'],['notes','Notes']].map(([k,l])=>`<button data-page="${k}" aria-pressed="${k===view}">${l}</button>`).join('')}</div>`;
+  if(!mpapers.length){el.innerHTML=top+`<div class="panel empty"><h2>${mine()?'Add your first paper':'No papers yet'}</h2><p class="mute">Start with a Pure paper. Charts appear after you save it.</p></div>`;return}
+  const toggle=`<div class="seg qtabs">${Object.entries(PARTS).map(([k,l])=>`<button data-m="part" data-v="${k}" aria-pressed="${k===mpart}">${l}</button>`).join('')}</div>`;
+  if(view==='notes'){el.innerHTML=top+toggle+mnotes();setTimeout(feedbackCounts);return}
+  const full=fulls(),v=full.map(f=>f.v);
+  const stat=(text,val)=>`<div><span class="num" ${val==null?'':`data-count="${val}"`}>–</span><span class="mute">${text}</span></div>`;
+  const waiting=mpapers.filter(p=>p.part==='pure'&&!full.some(f=>f.id===p.id)).map(p=>`${p.name} (needs Applied ${p.num+1})`);
+  const listTop=el.querySelector('.papers')?.scrollTop||0;
+  el.innerHTML=top+`<div class="panel"><div class="stats">${stat('latest full paper',v.at(-1))}${stat(`average of last ${Math.min(v.length,4)||4}`,v.length?v.slice(-4).reduce((a,b)=>a+b)/v.slice(-4).length:null)}</div>${waiting.length?`<p class="mute">Waiting: ${esc(waiting.slice(-3).join(', '))}</p>`:''}</div>
+${[['full','Full paper'],['pure','Pure'],['applied','Applied']].map(([k,l])=>`<div class="panel"><h2>${l}</h2><div class="chart" data-main="${k}"></div>${(k==='full'?full.length:ofPart(k).length)?'':`<p class="mute">${k==='full'?'Appears when a Pure paper and the next Applied paper are both saved.':'No papers yet.'}</p>`}</div>`).join('')}
+<h2>Question by question</h2>${toggle}
+<div class="panel" style="margin-top:12px"><h3>Short questions 1 to 10 (out of 250)</h3><div class="chart" id="mshort"></div><p class="mute" id="mlost"></p></div>
+<div class="minis" style="${motion?'':'animation:none'}">${ESSAY.map(n=>{const d=pointsOf(ofPart(mpart),p=>p.marks['e'+n]==null?null:p.marks['e'+n]/1.5),last=d.at(-1);
+    return `<article class="mini"><header><h3>Question ${n}</h3><span class="num">${last?fmt(last.v)+'%':'–'}</span></header><div class="mute">${d.length?`${d.length} attempt${d.length>1?'s':''}, best ${fmt(Math.max(...d.map(x=>x.v)))}%`:'Not attempted yet'}</div>${d.length?`<div class="chart" data-essay="${n}"></div>`:''}</article>`}).join('')}</div>
+<div class="panel"><h2>Your papers (${mpapers.length})</h2><div class="papers" tabindex="0">${sorted(mpapers).reverse().map(p=>`<div class="row"><div><button class="open" data-m="goto" data-v="${esc(p.id)}"><b>${esc(p.name)}</b></button><div class="mute">${esc(p.date)}, short ${shortSum(p)}/250</div></div><span class="num">${fmt(mscore(p))}%</span><button data-fb="${esc(p.id)}" aria-label="Feedback">💬 </button>${mine()?`<button data-m="edit" data-v="${esc(p.id)}">Edit</button><button data-m="del" data-v="${esc(p.id)}" aria-label="Delete">✕</button>`:''}</div>`).join('')}</div></div>`;
+  el.querySelectorAll('[data-main]').forEach(c=>{
+    const k=c.dataset.main,data=k==='full'?full:pointsOf(ofPart(k),mscore);
+    if(data.length)chart(c,data,{pick:id=>{const p=mpapers.find(x=>x.id===id);mopenNote('paper',id,p.part)}});
+  });
+  const short=pointsOf(ofPart(mpart),p=>SHORT.some(n=>p.marks['s'+n]!=null)?shortSum(p)/2.5:null);
+  if(short.length)chart($('mshort'),short,{h:200,pick:id=>mopenNote('paper',id,mpart)});else $('mshort').innerHTML='<p class="mute">No short question marks yet.</p>';
+  const lost=SHORT.map(n=>({n,l:ofPart(mpart).reduce((t,p)=>t+(p.marks['s'+n]==null?0:25-p.marks['s'+n]),0)})).filter(x=>x.l>0).sort((a,b)=>b.l-a.l).slice(0,3);
+  $('mlost').textContent=lost.length?'Most marks lost: '+lost.map(x=>`Q${x.n} (${x.l})`).join(', '):'';
+  el.querySelectorAll('[data-essay]').forEach(c=>{const k='e'+c.dataset.essay;chart(c,pointsOf(ofPart(mpart),p=>p.marks[k]==null?null:p.marks[k]/1.5),{h:180,pick:id=>mopenNote('question',id,mpart,k)})});
+  feedbackCounts();
+  const list=el.querySelector('.papers'),rows=list.children;
+  if(rows.length>3)list.style.maxHeight=rows[3].offsetTop-rows[0].offsetTop+18+'px';
+  list.scrollTop=listTop;countUp(el);
+}
+
+/* maths notes: lost marks are worked out from the saved mark, so they can't go missing */
+function mentry(p,k){
+  const v=p.marks[k],lost=v==null?0:mmax(k)-v;
+  return `${lost>0?`<div class="wrongs"><span>Lost ${lost} mark${lost===1?'':'s'}</span></div>`:''}${p.qnotes[k]?`<p class="ntext">${esc(p.qnotes[k])}</p>`:''}`;
+}
+const mmark=(p,k)=>p.marks[k]==null?'no mark':`${p.marks[k]}/${mmax(k)}${k[0]==='e'&&!mcounted(p).includes(k)?' (not counted)':''}`;
+const mfb=(p,k)=>`<button data-fb="${esc(p.id)}${k?':'+k:''}" aria-label="Feedback">💬 </button>`;
+function mlist(){
+  const list=mpapers.filter(p=>p.part===mpart);
+  return mtab==='paper'?order(list,mscore):order(list.filter(p=>p.marks[mkey]!=null||p.qnotes[mkey]),p=>p.marks[mkey]??null);
+}
+function mcard(p){
+  if(mtab==='question')return `<article class="ncard ${hit===p.id?'hit':''}" data-card="${esc(p.id)}"><div class="entry" style="border:0;margin:0;padding:0"><header><b>${esc(p.name)}<br><span class="mute">${esc(p.date)}</span></b><span class="num">${mmark(p,mkey)}</span>${mfb(p,mkey)}${mine()?`<button data-m="edit" data-v="${esc(p.id)}">Edit</button>`:''}</header>${mentry(p,mkey)||'<p class="mute">Full marks, no note</p>'}</div></article>`;
+  const shown=openNotes.has(p.id),noted=MKEYS.filter(k=>p.qnotes[k]||(p.marks[k]!=null&&p.marks[k]<mmax(k)));
+  return `<article class="ncard ${hit===p.id?'hit':''}" data-card="${esc(p.id)}"><button class="nhead" data-toggle="${esc(p.id)}" aria-expanded="${shown}"><span><b>${esc(p.name)}</b><br><span class="mute">${esc(p.date)} · ${noted.length} to review</span></span><span class="num">${fmt(mscore(p))}%</span><span aria-hidden="true">${shown?'▲':'▼'}</span></button>
+${shown?noted.map(k=>`<div class="entry"><header><b>${mlabel(k)}</b><span class="mute">${mmark(p,k)}</span>${mfb(p,k)}</header>${mentry(p,k)}</div>`).join('')+`<div class="entry"><div class="bar2" style="margin:0">${mfb(p)}${mine()?`<button data-m="edit" data-v="${esc(p.id)}">Edit marks and notes</button>`:''}</div></div>`:''}</article>`;
+}
+function mnotes(){
+  const list=mlist();
+  return `<div class="bar2" style="margin-top:12px"><div class="seg">${[['question','By question'],['paper','By paper']].map(([k,l])=>`<button data-m="tab" data-v="${k}" aria-pressed="${k===mtab}">${l}</button>`).join('')}</div>
+<select id="msort" aria-label="Sort notes">${[['new','Newest first'],['old','Oldest first'],['high','Highest marks'],['low','Lowest marks']].map(([k,l])=>`<option value="${k}" ${k===noteSort?'selected':''}>${l}</option>`).join('')}</select></div>
+${mtab==='question'?[['Short',SHORT.map(n=>['s'+n,n])],['Essays',ESSAY.map(n=>['e'+n,n])]].map(([title,keys])=>`<div class="qsec"><b>${title}</b>${keys.map(([k,n])=>`<button data-m="key" data-v="${k}" aria-pressed="${k===mkey}">${n}</button>`).join('')}</div>`).join(''):''}
+${list.slice(0,noteLimit).map(mcard).join('')||'<p class="mute">Nothing here yet.</p>'}
+${list.length>noteLimit?`<button data-more style="display:block;margin:0 auto">Show more (${list.length-noteLimit})</button>`:''}`;
+}
+function mopenNote(tab,id,part,key){
+  view='notes';mtab=tab;mpart=part;if(key)mkey=key;noteSort='new';hit=id;openNotes.add(id);
+  noteLimit=Math.max(10,mlist().findIndex(p=>p.id===id)+1);
+  motion=false;renderMaths();
+  document.querySelector(`[data-card="${CSS.escape(id)}"]`)?.scrollIntoView({block:'center',behavior:still?'auto':'smooth'});
+}
+
+/* maths pop-up */
+let md,mstep=0,medit=null;
+const mnext=()=>{
+  const last=[...mpapers].sort((a,b)=>b.num-a.num)[0];
+  return last?{part:last.part==='pure'?'applied':'pure',num:last.num+1}:{part:'pure',num:1};
+};
+function mopen(p){
+  medit=p?.id||null;mstep=0;
+  md=p?{part:p.part,num:p.num,date:p.date,marks:{...p.marks},qnotes:{...p.qnotes}}:{...mnext(),date:today(),marks:{},qnotes:{}};
+  md.short=1;md.essays=ESSAY.filter(n=>md.marks['e'+n]!=null||md.qnotes['e'+n]);
+  $('mtitle').textContent=p?'Edit paper':'Add a maths paper';mform();open($('mpaper'));
+}
+const mfield=k=>`<div class="wide"><label>${mlabel(k)} (out of ${mmax(k)})<input data-mk="${k}" type="number" inputmode="decimal" min="0" max="${mmax(k)}" value="${esc(md.marks[k]??'')}"></label><textarea data-mnote="${k}" style="min-height:${k[0]==='s'?70:90}px" aria-label="Note for ${mlabel(k)}" placeholder="Note (optional)">${esc(md.qnotes[k]||'')}</textarea></div>`;
+function mform(){
+  $('msteps').innerHTML=['Paper','Short 1–10','Essays'].map((l,i)=>`<button type="button" data-m="step" data-v="${i}" ${i===mstep?'aria-current="step"':''}>${l}</button>`).join('');
+  $('mform').innerHTML=`<div class="page">${[
+    ()=>`<div class="chips">${Object.entries(PARTS).map(([k,l])=>`<button type="button" data-m="mpart" data-v="${k}" aria-pressed="${md.part===k}">${l}</button>`).join('')}</div><label>Paper number<input data-md="num" type="number" inputmode="numeric" min="1" value="${esc(md.num)}"></label><label>Date<input data-md="date" type="date" value="${esc(md.date)}"></label><p class="mute">Pure 13 and Applied 14 together make Full paper 13.</p>`,
+    ()=>`<div><p class="mute">Pick a question and enter its mark. Empty questions count as 0.</p><div class="chips" style="flex-wrap:wrap">${SHORT.map(n=>`<button type="button" data-m="short" data-v="${n}" aria-pressed="${md.short===n}">${n}${md.marks['s'+n]!=null&&md.marks['s'+n]!==''?` · ${esc(md.marks['s'+n])}`:''}</button>`).join('')}</div></div>${mfield('s'+md.short)}<p class="mute" id="mlose"></p>`,
+    ()=>`<div><p class="mute">Tap every essay you did. Your best 5 count.</p><div class="chips" style="flex-wrap:wrap">${ESSAY.map(n=>`<button type="button" data-m="essay" data-v="${n}" aria-pressed="${md.essays.includes(n)}">Q${n}</button>`).join('')}</div></div>${[...md.essays].sort((a,b)=>a-b).map(n=>mfield('e'+n)).join('')}`
+  ][mstep]()}</div>`;
+  $('mback').style.visibility=mstep?'visible':'hidden';$('mgo').textContent=mstep===2?'Save paper':'Next';$('merr').textContent='';mlive();
+}
+function mparsed(){
+  const marks={},qnotes={};
+  for(const k of MKEYS){
+    if(k[0]==='e'&&!md.essays.includes(+k.slice(1)))continue;
+    if(md.marks[k]!=null&&md.marks[k]!=='')marks[k]=Number(md.marks[k]);
+    if(md.qnotes[k]?.trim())qnotes[k]=md.qnotes[k].trim();
+  }
+  return {part:md.part,num:Number(md.num),date:md.date||today(),name:`${PARTS[md.part]} ${Number(md.num)}`,marks,qnotes};
+}
+function mlive(){
+  const p=mparsed(),s=mscore(p);$('mlive').textContent=s==null?'':`${p.name}: ${fmt(s)}%`;
+  const el=$('mlose');if(el){const v=md.marks['s'+md.short];el.textContent=v!=null&&v!==''&&v<25?`Lost ${25-v} marks. This goes into your notes automatically.`:''}
+}
+async function msubmit(){
+  if(!(Number.isInteger(Number(md.num))&&md.num>0)){mstep=0;mform();return $('merr').textContent='Enter the paper number.'}
+  if(mstep<2){mstep++;return mform()}
+  const p=mparsed();
+  if(!Object.keys(p.marks).length)return $('merr').textContent='Enter at least one mark.';
+  if(mpapers.some(x=>x.id!==medit&&x.part===p.part&&x.num===p.num))return $('merr').textContent=`${p.name} already exists. Edit that one or change the number.`;
+  if(!ready)return $('merr').textContent='Still loading. Try again in a moment.';
+  p.id=medit;p.created=mpapers.find(x=>x.id===medit)?.created||new Date().toISOString();
+  msave(p).catch(()=>toast('That paper could not be saved'));close($('mpaper'));toast('Paper saved');
+}
+$('mform').addEventListener('input',e=>{
+  const t=e.target;
+  if(t.dataset.mnote)md.qnotes[t.dataset.mnote]=t.value;
+  else if(t.dataset.mk){
+    const top=Number(t.max);let over=false;
+    if(t.value!==''&&Number(t.value)>top){t.value=top;over=true}else if(Number(t.value)<0)t.value=0;
+    md.marks[t.dataset.mk]=t.value===''?'':Number(t.value);
+    $('merr').textContent=over?`The most for this one is ${top}.`:'';
+    const k=t.dataset.mk;if(k[0]==='s')$('mform').querySelector(`[data-m=short][data-v="${k.slice(1)}"]`).textContent=k.slice(1)+(t.value===''?'':' · '+t.value);
+  }else md[t.dataset.md]=t.value;
+  mlive();
+});
+$('mform').onsubmit=e=>e.preventDefault();
+$('mgo').onclick=msubmit;$('mback').onclick=()=>{mstep--;mform()};
+$('subject').addEventListener('change',e=>{if(e.target.id==='msort'){noteSort=e.target.value;noteLimit=10;renderMaths()}});
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-m]');if(!b)return;const {m,v}=b.dataset;
+  if(m==='add')mopen();
+  if(m==='edit')mopen(mpapers.find(p=>p.id===v));
+  if(m==='part'){mpart=v;hit=null;noteLimit=10;motion=true;renderMaths()}
+  if(m==='tab'){mtab=v;hit=null;noteLimit=10;renderMaths()}
+  if(m==='key'){mkey=v;hit=null;noteLimit=10;renderMaths()}
+  if(m==='goto'){mopenNote('paper',v,mpapers.find(p=>p.id===v).part)}
+  if(m==='del'){const p=mpapers.find(x=>x.id===v);
+    try{await api.deletePaper(v);toast('Paper deleted','Undo',()=>msave(p).catch(()=>toast('Could not restore it')))}catch{toast('Could not delete. Try again.')}}
+  if(m==='step'){mstep=Number(v);mform()}
+  if(m==='mpart'){md.part=v;mform()}
+  if(m==='short'){md.short=Number(v);mform();$('mform').querySelector('[data-mk]').focus()}
+  if(m==='essay'){const n=Number(v);md.essays=md.essays.includes(n)?md.essays.filter(x=>x!==n):[...md.essays,n];mform()}
+});
+
 /* subject chooser with flasks */
 const FLASK='M45 8H75M50 8V55L14 128Q8 144 25 144H95Q112 144 106 128L70 55V8';
 function renderChooser(){
   const t=series(p=>score(p).total),last=t.at(-1)?.v;
   $('hello').textContent=mine()?`Hi ${nameOf(me)}, which subject today?`:`${nameOf(viewing)}'s subjects`;
   $('subs').innerHTML=Object.entries(SUBS).map(([k,[name,c]])=>{
-    const v=k==='chemistry'?last:null;
+    const v=k==='chemistry'?last:k==='maths'?fulls().at(-1)?.v:null,list=k==='chemistry'?papers:mpapers;
     return `<button class="sub" data-sub="${k}" style="--c:var(${c})">
 <svg viewBox="0 0 120 150" aria-hidden="true"><clipPath id="clip-${k}"><path d="${FLASK}Z"/></clipPath>
 <g clip-path="url(#clip-${k})"><g class="level" style="transform:translateY(${motion?150:144-(v??8)*1.3}px)" data-y="${144-(v??8)*1.3}"><path class="wave" d="M0 0q15-7 30 0t30 0t30 0t30 0t30 0t30 0V160H0Z" fill="var(${c})" opacity=".8"/></g></g>
 <path d="${FLASK}" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-<h2>${name}</h2>${k==='chemistry'?`<span class="num">${v==null?'–':fmt(v)+'%'}</span><span class="mute">${papers.length?papers.length+(papers.length>1?' papers':' paper'):'No papers yet'}</span>`:'<span class="num">–</span><span class="mute">Coming soon</span>'}</button>`}).join('');
+<h2>${name}</h2>${k!=='physics'?`<span class="num">${v==null?'–':fmt(v)+'%'}</span><span class="mute">${list.length?list.length+(list.length>1?' papers':' paper'):'No papers yet'}</span>`:'<span class="num">–</span><span class="mute">Coming soon</span>'}</button>`}).join('');
   requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.level').forEach(g=>g.style.transform=`translateY(${g.dataset.y}px)`)));
 }
 
 /* subject page */
 function renderSubject(){
   const [name,c]=SUBS[current],el=$('subject');
+  if(current==='maths')return renderMaths();
   if(current!=='chemistry'){el.innerHTML=`<h1>${name}</h1><div class="panel empty" style="margin-top:16px"><h2>Coming soon</h2><p class="mute">The paper structure for ${name} isn't set up yet.</p></div>`;return}
   if(!papers.length){el.innerHTML=`<h1>${name}</h1><div class="panel empty" style="margin-top:16px"><h2>${mine()?'Add your first paper':'No papers yet'}</h2><p class="mute">Progress charts appear here after the first paper.</p>${mine()?'<button class="go" data-add>＋ Add paper</button>':''}</div>`;return}
   const t=series(p=>score(p).total),v=t.map(d=>d.v),diff=v.length>1?v.at(-1)-v.at(-2):null;
@@ -554,7 +728,7 @@ const face=id=>picOf(id)?`<img src="${esc(picOf(id))}" alt="" referrerpolicy="no
 function avatar(){$('avatar').innerHTML=face(me);$('bigava').innerHTML=face(viewing)}
 function render(){
   if(!me)return;
-  papers=all[viewing]||[];
+  papers=all[viewing]||[];mpapers=mall[viewing]||[];
   avatar();$('login').hidden=true;$('chooser').hidden=!!current;$('subject').hidden=!current;$('home').hidden=!current;
   for(const id of['who','inboxbtn','avatar'])$(id).hidden=false;
   $('who').innerHTML=`<button data-view="${esc(me)}" aria-pressed="${mine()}">${picOf(me)?face(me):''}Me</button>`+(partnerId?`<button data-view="${esc(partnerId)}" aria-pressed="${!mine()}">${picOf(partnerId)?face(partnerId):''}${esc(nameOf(partnerId))}</button>`:'<button disabled>Partner not joined</button>');
@@ -565,7 +739,7 @@ function render(){
 }
 function refresh(){
   const people=Object.entries(users).map(([id,u])=>[id,u.name,u.pic,u.photo,u.welcomeForPartner]);
-  const next=JSON.stringify([viewing,partnerId,people,all]);
+  const next=JSON.stringify([viewing,partnerId,people,all,mall]);
   if(next!==sig){sig=next;motion=false;render()}
   feedbackCounts();
 }
@@ -708,7 +882,7 @@ document.addEventListener('click',async e=>{
   if('more' in d){noteLimit+=10;renderSubject()}
   if(d.goto)openNote('paper',d.goto);
   if(d.view&&d.view!==viewing){viewing=d.view;noteLimit=10;openNotes.clear();refresh();motion=true;render();animate()}
-  if(d.fb){const [id,key]=d.fb.split(':'),p=papers.find(x=>x.id===id);attach={owner:viewing,paperId:id,name:p.name,field:key||'paper'};openInbox()}
+  if(d.fb){const [id,key]=d.fb.split(':'),p=[...papers,...mpapers].find(x=>x.id===id);attach={owner:viewing,paperId:id,name:p.name,field:key||'paper'};openInbox()}
   if('add' in d)openPaper();
   if(d.edit)openPaper(papers.find(p=>p.id===d.edit));
   if(d.metric){motion=true;metric=d.metric;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawMain()}
@@ -774,17 +948,22 @@ ${openBar===m.id?`<div class="bar">${EMOJI.map(r=>`<button data-react="${r}" dat
   if(atEnd)box.scrollTop=box.scrollHeight;
 }
 const FIELDS=[['paper','Whole paper'],['total','Total'],['mcq','MCQ'],['p2','Paper II'],...ALL.map(n=>['q'+n,'Q'+n]),['notes','Notes']];
+function fieldsFor(a){
+  const m=(mall[a.owner]||[]).find(x=>x.id===a.paperId);
+  if(!m)return null;
+  return [['paper','Whole paper'],['total','Total'],...MKEYS.filter(k=>k===a.field||m.marks[k]!=null||m.qnotes[k]).map(k=>[k,(k[0]==='s'?'Short ':'Essay ')+k.slice(1)])];
+}
 function showAttach(){
   $('attach').hidden=!attach;if(!attach)return;
   $('about').textContent=`Feedback on ${nameOf(attach.owner)}: ${attach.name}`;
-  const p=(all[attach.owner]||[]).find(x=>x.id===attach.paperId);
-  $('fields').innerHTML=FIELDS.filter(([k])=>k===attach.field||k==='paper'||k==='total'||(k==='mcq'?p?.mcq!=null:k==='p2'?p&&score(p).p2!=null:k==='notes'?p&&(p.notes||p.wrong.length||Object.keys(p.qnotes).length):p?.q[k.slice(1)]!=null))
+  const p=(all[attach.owner]||[]).find(x=>x.id===attach.paperId),maths=fieldsFor(attach);
+  $('fields').innerHTML=(maths||FIELDS).filter(maths?()=>true:([k])=>k===attach.field||k==='paper'||k==='total'||(k==='mcq'?p?.mcq!=null:k==='p2'?p&&score(p).p2!=null:k==='notes'?p&&(p.notes||p.wrong.length||Object.keys(p.qnotes).length):p?.q[k.slice(1)]!=null))
     .map(([k,l])=>`<button type="button" data-field="${k}" aria-pressed="${attach.field===k}">${l}</button>`).join('');
 }
 $('fields').onclick=e=>{const k=e.target.closest('[data-field]')?.dataset.field;if(k){attach.field=k;showAttach();$('text').focus()}};
 function openInbox(){showAttach();renderMsgs();if(!$('inbox').open)open($('inbox'));$('msgs').scrollTop=$('msgs').scrollHeight;markRead()}
 function send(extra){
-  const target=attach&&{owner:attach.owner,paperId:attach.paperId,field:attach.field,label:`${attach.name}, ${FIELDS.find(f=>f[0]===attach.field)[1]}`};
+  const target=attach&&{owner:attach.owner,paperId:attach.paperId,field:attach.field,label:`${attach.name}, ${(fieldsFor(attach)||FIELDS).find(f=>f[0]===attach.field)?.[1]||'Paper'}`};
   api.send({target,...extra}).catch(()=>toast('Message not sent. Check your connection and try again.'));
   attach=null;showAttach();
 }
@@ -840,13 +1019,14 @@ $('signout').onclick=()=>{close($('profile'));api.signOut()};
 api.start(state=>{
   if(state.status!=='ready'){
     document.querySelectorAll('dialog[open]').forEach(d=>d.close());
-    me=viewing=current=partnerId=attach=null;ready=false;users={};all={};msgs=[];sig='';shown=new Set();known=new Set();
+    me=viewing=current=partnerId=attach=null;ready=false;users={};all={};mall={};msgs=[];sig='';shown=new Set();known=new Set();
     if(state.error)return loginScreen(explain(state.error),state.error!=='setup/no-config');
     if(state.status==='loading')return loginScreen('Loading…',false);
     return loginScreen(state.status==='denied'?'That account is not allowed, or the database rules are not published yet.':'Sign in with your own Google account.',true);
   }
   me=state.me;viewing||=me;partnerId=state.partner;users=state.users;msgs=state.messages;
   all=Object.fromEntries(Object.entries(state.papers).map(([id,list])=>[id,list.filter(p=>p.subject==='chemistry').map(toUI)]));
+  mall=Object.fromEntries(Object.entries(state.papers).map(([id,list])=>[id,list.filter(p=>p.subject==='maths').map(mUI)]));
   ready=!!state.papers[me];
   if(state.error)toast("Can't reach some of your data: "+state.error);
   const fresh=msgs.filter(m=>m.from!==me&&m.at>opened&&!known.has(m.id));known=new Set(msgs.map(m=>m.id));
