@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A/L Paper Marks Tracker</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#eef1fa;--card:#fff;--ink:#141a33;--mute:#5a6284;--line:#dde1ef;--chem:#0a8f7a;--maths:#2f63d8;--phys:#8a47c4;--acc:var(--chem);--bad:#c0362c;--on:#fff;--ease:cubic-bezier(.2,.8,.2,1)}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1122;--card:#171c33;--ink:#e9ecfa;--mute:#9aa2c4;--line:#2a3150;--chem:#2fbfa3;--maths:#6f9bff;--phys:#bd85ee;--bad:#ff8b80;--on:#0d1122}}
+*{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg);color:var(--ink);font:15px/1.5 Figtree,system-ui,sans-serif;min-height:100vh}
+h1,h2,h3,.num{font-family:"Bricolage Grotesque",Figtree,sans-serif;line-height:1.15}h1{font-size:clamp(28px,6vw,42px);font-weight:800}h2{font-size:19px}h3{font-size:15px}
+.mute{color:var(--mute);font-size:13px}.num{font-variant-numeric:tabular-nums;font-weight:800}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 18px;font-weight:500;transition:transform .2s var(--ease),background .2s,border-color .2s}
+button:hover{border-color:var(--acc)}button:active{transform:scale(.96)}button.go{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:700}button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}[hidden]{display:none!important}
+input{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--bg);transition:border-color .2s}input:focus{border-color:var(--acc)}
+label{display:block;font-size:13px;color:var(--mute)}label input{margin-top:4px;font-size:16px;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top,main{max-width:980px;margin:auto;padding:16px}.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#home{font-weight:700}.ava{width:46px;height:46px;border-radius:50%;padding:0;overflow:hidden;background:var(--acc);color:var(--on);font-weight:800;font-size:18px;border:2px solid var(--card)}
+.ava img{width:100%;height:100%;object-fit:cover;display:block}
+.view{animation:enter .45s var(--ease)}@keyframes enter{from{opacity:0;transform:translateY(14px)}}
+.subs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:26px}@media(max-width:640px){.subs{grid-template-columns:1fr}}
+.sub{--acc:var(--c);text-align:left;border-radius:24px;padding:20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
+.sub:hover{transform:translateY(-6px)}.sub svg{width:120px;height:150px}.sub .num{font-size:30px;color:var(--c)}
+.wave{animation:wave 3.2s linear infinite}@keyframes wave{to{transform:translateX(-60px)}}
+.level{transition:transform 1.3s var(--ease)}
+@media(max-width:640px){.sub{display:grid;grid-template-columns:80px 1fr;text-align:left;column-gap:16px;row-gap:0}.sub svg{grid-row:span 3;width:80px;height:100px}}
+</style>
+<header class="top"><button id="home" hidden>‹ Subjects</button><div class="seg who" id="who" role="group" aria-label="Whose dashboard" hidden></div><div class="tools"><button id="inboxbtn" aria-label="Open inbox" hidden>💬<b id="badge" hidden></b></button><button class="ava" id="avatar" aria-label="Open profile" hidden></button></div></header>
+<p class="banner" id="banner" hidden></p>
+<main>
+<section id="login" class="view panel empty"><h1>Our paper marks</h1><p class="mute" id="status" role="status">Loading…</p><button class="go" id="signin" hidden>Sign in with Google</button></section>
+<section id="chooser" class="view" hidden><h1 id="hello">Which subject today?</h1><p id="welcome" style="font-size:18px;color:var(--acc);font-weight:700;overflow-wrap:anywhere"></p><p class="mute">Each flask fills to the latest mark.</p><div class="subs" id="subs"></div></section>
+
+<style>
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.panel{background:var(--card);border-radius:22px;padding:18px;margin-bottom:16px}
+.stats{display:flex;gap:28px;flex-wrap:wrap;margin:4px 0 8px}.stats .num{display:block;font-size:28px}.stats div:first-child .num{font-size:46px;color:var(--acc)}
+.stats div{align-self:flex-end}
+.seg{display:inline-flex;background:var(--bg);border-radius:999px;padding:4px}.seg button{border:0;background:none;padding:6px 14px}.seg button[aria-pressed=true]{background:var(--acc);color:var(--on)}
+.chart{position:relative;touch-action:pan-y}.chart svg{display:block;width:100%;overflow:visible}
+.draw{stroke-dasharray:1;animation:draw 1.1s var(--ease) both}@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.fade{animation:fade .8s .35s both}@keyframes fade{from{opacity:0}}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:10px;padding:5px 10px;font-size:12px;white-space:nowrap;transform:translate(-50%,-125%);z-index:2}
+.minis{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));margin:12px 0 18px;animation:enter .4s var(--ease)}
+.mini{background:var(--card);border-radius:20px;padding:18px}.mini .chart{margin-top:14px}
+.qtabs{display:flex;max-width:100%;overflow-x:auto;margin-top:10px;background:var(--card)}.qtabs button{white-space:nowrap;flex:1}
+.papers{max-height:380px;overflow-y:auto;overscroll-behavior:contain;margin-top:6px;padding-right:8px;scrollbar-width:thin;scrollbar-color:var(--mute) transparent}
+.mini header{display:flex;justify-content:space-between;align-items:baseline}
+.mini .num{font-size:22px}.up{color:var(--chem)}.down{color:var(--bad)}
+.row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}.row>div:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.row .num{font-size:20px}.row button{padding:5px 11px;font-size:13px}
+.empty{text-align:center;padding:40px 16px}.empty p{margin:6px 0 16px}
+</style>
+<section id="subject" hidden></section>
+</main>
+
+<style>
+dialog{border:0;padding:0;background:var(--card);color:var(--ink);border-radius:26px;width:min(520px,calc(100vw - 20px));max-height:92vh;margin:auto;overflow:hidden}
+dialog[open]{animation:pop .4s var(--ease);display:flex;flex-direction:column}dialog::backdrop{background:#0a0d1c99;backdrop-filter:blur(5px)}
+@keyframes pop{from{opacity:0;transform:translateY(40px) scale(.95)}}
+dialog.closing{animation:pop .22s reverse forwards}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:18px 20px 10px}.x{width:38px;height:38px;padding:0}
+.db{padding:4px 20px 16px;overflow:auto;flex:1;min-height:0}.df{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 20px;border-top:1px solid var(--line)}
+.steps{display:flex;gap:6px;padding:0 20px 12px}.steps button{flex:1;border:0;border-radius:0;background:none;border-bottom:4px solid var(--line);padding:4px;font-size:13px}.steps button[aria-current=step]{border-color:var(--acc);font-weight:700}
+.page{display:grid;gap:12px;animation:slide .35s var(--ease)}@keyframes slide{from{opacity:0;transform:translateX(24px)}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chips{display:flex;gap:8px;margin:6px 0 10px}.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+#err{color:var(--bad);font-size:13px;padding:0 20px 6px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:999px;padding:10px 18px;display:flex;gap:12px;align-items:center;z-index:20;animation:rise .35s var(--ease);width:max-content;max-width:calc(100vw - 24px)}
+.toast button{background:none;color:inherit;border-color:currentColor;padding:3px 12px}@keyframes rise{from{opacity:0;translate:0 20px}}
+.bit{position:fixed;width:9px;height:14px;border-radius:2px;z-index:30;pointer-events:none}
+.big-ava{width:96px;height:96px;font-size:36px;margin:auto;display:block}
+.stack{display:grid;gap:12px}
+</style>
+<dialog id="paper" aria-labelledby="ptitle">
+<div class="dh"><h2 id="ptitle">Add a paper</h2><button class="x" data-close aria-label="Close">✕</button></div>
+<div class="steps" id="steps"></div>
+<form id="form" class="db" novalidate></form>
+<p id="err" role="alert"></p>
+<div class="df"><button id="back" type="button">Back</button><span class="mute" id="live"></span><button id="next" type="button" class="go">Next</button></div>
+</dialog>
+<dialog id="profile" aria-labelledby="prtitle">
+<div class="dh"><h2 id="prtitle">Your profile</h2><button class="x" data-close aria-label="Close">✕</button></div>
+<div class="db stack">
+<button class="ava big-ava" id="bigava" aria-label="Change profile picture"></button>
+<div style="text-align:center"><button id="pick">Change picture</button> <button id="nopic">Remove</button></div>
+<input type="file" id="pic" accept="image/*" hidden>
+<label>Your name<input id="pname" maxlength="30" placeholder="What should we call you?"></label>
+<button class="go" id="psave">Save</button>
+<div class="stack" id="mineonly">
+<label>Note shown to your partner under their greeting<input id="pnote" maxlength="200" placeholder="hey beloved"></label>
+<h3>Your data</h3>
+<button id="exjson">Download backup</button><button id="excsv">Download marks as spreadsheet (CSV)</button><button id="imp">Import a backup</button>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<p class="mute">After typing a note, press Save above.</p>
+</div>
+<p class="mute" id="pmsg" role="status"></p>
+<button id="signout">Sign out</button>
+</div>
+</dialog>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--bg)}.tools{display:flex;gap:8px;align-items:center;margin-left:auto}
+.who{background:var(--card);position:relative}.who button{display:flex;align-items:center;gap:6px;max-width:130px;white-space:nowrap;overflow:hidden}
+.who img{width:22px;height:22px;border-radius:50%;object-fit:cover}
+#inboxbtn{position:relative;width:46px;height:46px;padding:0;font-size:20px}
+#badge{position:absolute;top:-4px;right:-4px;background:var(--bad);color:var(--on);border-radius:99px;min-width:20px;font-size:11px;line-height:20px;animation:pop .4s var(--ease)}
+.banner{max-width:948px;margin:0 auto;padding:8px 16px;border-radius:14px;background:var(--card);text-align:center}
+@media(max-width:560px){.top{flex-wrap:wrap}.who{order:3;width:100%;display:flex}.who button{flex:1;justify-content:center;max-width:none}}
+#inbox{width:min(440px,100vw);height:100dvh;max-height:100dvh;margin:0 0 0 auto;border-radius:24px 0 0 24px}
+#inbox[open]{animation:slidein .4s var(--ease)}#inbox.closing{animation:slidein .22s reverse forwards}@keyframes slidein{from{transform:translateX(100%)}}
+#msgs{display:flex;flex-direction:column;gap:6px;overscroll-behavior:contain}
+.msg{max-width:82%;align-self:flex-start;display:flex;flex-direction:column;align-items:flex-start}.msg.mine{align-self:flex-end;align-items:flex-end}
+.new{animation:enter .35s var(--ease)}
+.bubble{border:0;border-radius:18px;background:var(--bg);padding:9px 13px;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
+.mine .bubble{background:var(--acc);color:var(--on)}.bubble img{display:block;width:220px;max-width:100%;border-radius:12px}
+.ref{display:block;font-size:12px;font-weight:700;opacity:.85}.stamp{font-size:11px;color:var(--mute)}
+.reacts button,.bar button{padding:2px 9px;font-size:14px}.bar{display:flex;gap:4px;margin:4px 0;animation:pop .3s var(--ease);flex-wrap:wrap}
+.compose{border-top:1px solid var(--line);padding:10px 12px;display:grid;gap:8px}.compose .line{display:flex;gap:6px;align-items:center}.compose input{min-width:0}.compose button{padding:9px 13px}
+#gifs{display:grid;gap:8px}#gifgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:230px;overflow:auto}#gifgrid button{padding:0;border-radius:10px;overflow:hidden}#gifgrid img{width:100%;height:100px;object-fit:cover;display:block}
+#attach{background:var(--bg);border-radius:12px;padding:8px 12px;font-size:13px}#attach .line{justify-content:space-between}#attach button{padding:2px 9px}#fields,#quick{display:flex;gap:5px;overflow-x:auto;white-space:nowrap}#fields{margin-top:6px}#fields button[aria-pressed=true]{background:var(--acc);color:var(--on);border-color:var(--acc)}#quick button{padding:2px 8px}
+</style>
+<dialog id="inbox" aria-labelledby="ititle">
+<div class="dh"><h2 id="ititle">Inbox</h2><button class="x" data-close aria-label="Close">✕</button></div>
+<div class="db" id="msgs" aria-live="polite"></div>
+<div class="compose">
+<div id="gifs" hidden><input id="gifq" placeholder="Search GIFs" aria-label="Search GIFs"><div id="gifgrid"></div><span class="mute">Powered By GIPHY</span></div>
+<div id="attach" hidden><div class="line"><span id="about"></span><button type="button" id="unattach" aria-label="Remove paper">✕</button></div><div id="fields"></div></div>
+<div id="quick"></div>
+<form class="line" id="send"><button type="button" id="gifbtn">GIF</button><input id="text" maxlength="1000" placeholder="Message or feedback" aria-label="Message" autocomplete="off"><button class="go">Send</button></form>
+</div>
+</dialog>
+<script>addEventListener('error',e=>{const s=document.getElementById('status');if(e.target===window||e.target.tagName==='SCRIPT')s.textContent='Problem: '+(e.message||'could not load '+e.target.src)+'. Reload the page and check your internet.'},true);</script>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut as fbSignOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
+import { getFirestore, doc, collection, setDoc, addDoc, updateDoc, deleteDoc, deleteField, onSnapshot, query, orderBy, limitToLast, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
+
+// ====== Firebase config ======
+const firebaseConfig = {
+  apiKey: "AIzaSyBi5dKs5oGwuh_wXdzXoKznobfDWZuplpA",
+  authDomain: "al-full-papers.firebaseapp.com",
+  projectId: "al-full-papers",
+  storageBucket: "al-full-papers.firebasestorage.app",
+  messagingSenderId: "366152258357",
+  appId: "1:366152258357:web:200c4d04a4d7c05a58f27c"
+};
+// =============================================
+
+const api = (() => {
+
+const configured = !Object.values(firebaseConfig).some(v => v.includes('PASTE_HERE'));
+const app = configured && initializeApp(firebaseConfig), auth = configured && getAuth(app), db = configured && getFirestore(app);
+
+const empty = () => ({ status: 'loading', error: '', me: null, partner: null, users: {}, papers: {}, messages: [] });
+let state = empty(), listener = () => {}, stops = [], session = 0, denied = false;
+const emit = () => listener(state);
+const fail = e => { state.error = e.code || e.message; emit(); };
+
+/* ---------- start and sign-in ---------- */
+function start(onChange) {
+  listener = onChange;
+  if (!configured) { state.status = 'error'; state.error = 'setup/no-config'; return emit(); }
+  onAuthStateChanged(auth, async user => {
+    const mine = ++session;
+    stops.forEach(stop => stop()); stops = []; state = empty();
+    if (!user) { state.status = denied ? 'denied' : 'signedOut'; return emit(); }
+    denied = false;
+    try {
+      // Only the two emails in firestore.rules are allowed to do this
+      const slow = setTimeout(() => { if (mine === session) { state.status = 'error'; state.error = 'setup/no-database'; emit(); } }, 12000);
+      try {
+        await setDoc(doc(db, 'users', user.uid), { googleName: user.displayName || '', photo: user.photoURL || '' }, { merge: true });
+      } finally { clearTimeout(slow); }
+    } catch (e) {
+      if (e.code !== 'permission-denied') return fail(e);
+      denied = true;
+      return fbSignOut(auth);
+    }
+    if (mine !== session) return;
+    state.me = user.uid;
+    listen();
+  });
+}
+function signIn() {
+  const google = new GoogleAuthProvider();
+  google.setCustomParameters({ prompt: 'select_account' });
+  return signInWithPopup(auth, google);
+}
+const signOut = () => fbSignOut(auth);
+
+function listen() {
+  const watched = new Set();
+  stops.push(onSnapshot(collection(db, 'users'), snap => {
+    snap.docs.forEach(d => {
+      state.users[d.id] = d.data();
+      if (d.id !== state.me) state.partner = d.id;
+      if (!watched.has(d.id)) {
+        watched.add(d.id);
+        stops.push(onSnapshot(collection(db, 'users', d.id, 'papers'), papers => {
+          state.papers[d.id] = papers.docs.map(p => ({ ...p.data(), id: p.id }))
+            .sort((a, b) => (a.date + a.created).localeCompare(b.date + b.created));
+          emit();
+        }, fail));
+      }
+    });
+    state.status = 'ready'; emit();
+  }, fail));
+  stops.push(onSnapshot(query(collection(db, 'messages'), orderBy('at'), limitToLast(500)), snap => {
+    state.messages = snap.docs.map(d => {
+      const m = d.data({ serverTimestamps: 'estimate' });
+      return { ...m, id: d.id, at: m.at?.toMillis() || Date.now() };
+    });
+    emit();
+  }, fail));
+}
+
+/* ---------- profiles and welcome notes ---------- */
+const displayName = uid => state.users[uid]?.name || state.users[uid]?.googleName?.split(' ')[0] || 'Partner';
+function picture(uid) {
+  const url = state.users[uid]?.pic || state.users[uid]?.photo || '';
+  return /^(https:|data:image\/)/.test(url) ? url : '';
+}
+// uid can be yours or your partner's: name and picture only
+function saveProfile(uid, { name, pic }) {
+  const changes = {};
+  if (name !== undefined) changes.name = String(name).trim().slice(0, 30);
+  if (pic !== undefined) changes.pic = pic;
+  return updateDoc(doc(db, 'users', uid), changes);
+}
+// Turns a chosen image file into a small square picture that fits in the database
+async function pictureFromFile(file) {
+  const img = await createImageBitmap(file), side = Math.min(img.width, img.height);
+  const canvas = document.createElement('canvas'); canvas.width = canvas.height = 192;
+  canvas.getContext('2d').drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 192, 192);
+  return canvas.toDataURL('image/jpeg', 0.85);
+}
+// The line YOU write, shown under your partner's greeting
+const setWelcomeForPartner = text =>
+  updateDoc(doc(db, 'users', state.me), { welcomeForPartner: String(text).trim().slice(0, 200) });
+const welcomeForMe = () => state.users[state.partner]?.welcomeForPartner || '';
+
+/* ---------- papers (only your own can be changed) ---------- */
+// paper = { id?, subject, name, date, marks: { mcq: 35, q1: 70 }, notes }
+async function savePaper(paper) {
+  const ref = paper.id ? doc(db, 'users', state.me, 'papers', paper.id) : doc(collection(db, 'users', state.me, 'papers'));
+  const marks = {};
+  for (const [key, value] of Object.entries(paper.marks || {}))
+    if (value !== '' && value !== null && Number.isFinite(Number(value))) marks[key] = Number(value);
+  const old = (state.papers[state.me] || []).find(p => p.id === paper.id);
+  await setDoc(ref, {
+    subject: paper.subject || 'chemistry',
+    name: String(paper.name || '').trim().slice(0, 60),
+    date: paper.date || new Date().toLocaleDateString('en-CA'),
+    marks,
+    notes: String(paper.notes || '').slice(0, 5000),
+    created: old?.created || paper.created || new Date().toISOString(),
+  });
+  return ref.id;
+}
+const deletePaper = id => deleteDoc(doc(db, 'users', state.me, 'papers', id));
+
+/* ---------- chat, reactions, feedback ---------- */
+// target (for feedback) = { owner, paperId, field, label }
+// field can be anything: 'total', 'mcq', 'q3', 'notes', 'paper'...
+const send = ({ text = '', gif = '', target = null }) =>
+  addDoc(collection(db, 'messages'), {
+    from: state.me, text: text.slice(0, 1000), gif: gif.slice(0, 500), target, reactions: {}, at: serverTimestamp(),
+  });
+// Same emoji again removes your reaction
+function react(messageId, emoji) {
+  const message = state.messages.find(m => m.id === messageId);
+  return updateDoc(doc(db, 'messages', messageId), {
+    ['reactions.' + state.me]: message?.reactions?.[state.me] === emoji ? deleteField() : emoji,
+  });
+}
+const deleteMessage = id => deleteDoc(doc(db, 'messages', id)); // your own only
+const feedbackFor = (owner, paperId, field) => state.messages.filter(m =>
+  m.target?.owner === owner && m.target.paperId === paperId && (!field || m.target.field === field));
+const unreadCount = () =>
+  state.messages.filter(m => m.from !== state.me && m.at > (state.users[state.me]?.readAt || 0)).length;
+function markRead() {
+  const last = state.messages.at(-1)?.at;
+  if (last && unreadCount()) return updateDoc(doc(db, 'users', state.me), { readAt: last });
+}
+
+/* ---------- backup ---------- */
+function downloadBackup() {
+  const me = state.users[state.me] || {};
+  const data = {
+    app: 'al-marks', version: 2, savedAt: new Date().toISOString(),
+    profile: { name: me.name || '', pic: me.pic || '', welcomeForPartner: me.welcomeForPartner || '' },
+    papers: state.papers[state.me] || [],
+    messages: state.messages,
+  };
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }));
+  const link = document.createElement('a');
+  link.href = url; link.download = `marks-backup-${new Date().toLocaleDateString('en-CA')}.json`; link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+// Restores your papers. Also reads backups from the earlier tracker.
+async function importBackup(file) {
+  const data = JSON.parse(await file.text());
+  if (data.app !== 'al-marks' || !Array.isArray(data.papers)) throw new Error('Not a marks backup file');
+  let count = 0;
+  for (const p of data.papers) {
+    if (!p?.name) continue;
+    const marks = p.marks || {
+      ...(p.mcq != null && { mcq: p.mcq }),
+      ...Object.fromEntries(Object.entries(p.q || {}).map(([n, v]) => ['q' + n, v])),
+    };
+    const id = /^[A-Za-z0-9]{6,40}$/.test(p.id) ? p.id : undefined;
+    await savePaper({ ...p, id, marks });
+    count++;
+  }
+  return count;
+}
+return { start, signIn, signOut, displayName, picture, saveProfile, pictureFromFile, setWelcomeForPartner, welcomeForMe, savePaper, deletePaper, send, react, deleteMessage, feedbackFor, unreadCount, markRead, downloadBackup, importBackup };
+})();
+
+const GIPHY_KEY=''; // optional: free key from developers.giphy.com turns on GIF search
+const $=id=>document.getElementById(id);
+const SUBS={maths:['Combined Maths','--maths'],physics:['Physics','--phys'],chemistry:['Chemistry','--chem']};
+const ST=[1,2,3,4],EA=[5,6,7],EB=[8,9,10],ALL=[...ST,...EA,...EB],max=n=>n<5?100:150;
+let papers=[],ready=false,current=null,metric='total',group='st',sig='';
+let me=null,viewing=null,partnerId=null,users={},all={},msgs=[],attach=null,openBar=null;
+const mine=()=>viewing===me;
+const nameOf=api.displayName,picOf=api.picture;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const fmt=v=>v==null?'–':String(+v.toFixed(1));
+const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+function score(p){
+  const q=p.q||{},has=n=>q[n]!=null,sum=a=>a.reduce((t,n)=>t+(q[n]||0),0);
+  const mcq=p.mcq==null?null:p.mcq*2,p2=ALL.some(has)?sum(ALL)/10:null;
+  return {mcq,p2,total:mcq!=null&&p2!=null?(mcq+p2)/2:null};
+}
+const sorted=(list=papers)=>[...list].sort((a,b)=>(a.date+a.created).localeCompare(b.date+b.created));
+const GROUPS={mcq:['MCQ',[0]],st:['Structured',ST],a:['Essay A',EA],b:['Essay B',EB]};
+const qget=n=>n?p=>p.q?.[n]==null?null:p.q[n]/max(n)*100:p=>score(p).mcq;
+const series=get=>sorted().map(p=>({v:get(p),name:p.name,date:p.date})).filter(d=>d.v!=null);
+
+/* charts: one series each, 0-100 % */
+function chart(el,data,{h=240,mini=false,color='var(--acc)',target=null}={}){
+  const W=Math.max(el.clientWidth,160),L=mini?3:30,R=mini?5:12,T=8,B=mini?5:24,n=data.length;
+  const x=i=>n<2?(W+L-R)/2:L+i*(W-L-R)/(n-1),y=v=>T+(100-v)*(h-T-B)/100;
+  let s=`<svg height="${h}" viewBox="0 0 ${W} ${h}" role="img" aria-label="${n?'Latest '+fmt(data[n-1].v)+'% of '+n+' marks':'No marks'}">`;
+  for(const v of mini?[0,50,100]:[0,25,50,75,100])s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/>`+(mini?'':`<text x="0" y="${y(v)+4}" font-size="11" fill="var(--mute)">${v}</text>`);
+  if(target!=null)s+=`<line x1="${L}" x2="${W-R}" y1="${y(target)}" y2="${y(target)}" stroke="var(--mute)" stroke-dasharray="6 5"/><text x="${L+4}" y="${y(target)-5}" font-size="11" fill="var(--mute)">Target ${target}</text>`;
+  if(n){
+    const pts=data.map((d,i)=>x(i)+','+y(d.v)).join(' L');
+    if(n>1)s+=`<path class="fade" d="M${x(0)},${y(0)} L${pts} L${x(n-1)},${y(0)}Z" fill="${color}" opacity=".12"/><path class="draw" pathLength="1" d="M${pts}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    data.forEach((d,i)=>{if(!mini&&n<25||i==n-1)s+=`<circle class="fade" cx="${x(i)}" cy="${y(d.v)}" r="4.5" fill="${color}" stroke="var(--card)" stroke-width="2"/>`});
+  }
+  if(!mini&&n){s+=`<text x="${n>1?L:x(0)}" y="${h-5}" font-size="11" fill="var(--mute)" text-anchor="${n>1?'start':'middle'}">${esc(data[0].name.slice(0,20))}</text>`;if(n>1)s+=`<text x="${W-R}" y="${h-5}" font-size="11" fill="var(--mute)" text-anchor="end">${esc(data[n-1].name.slice(0,20))}</text>`}
+  el.innerHTML=s+`<line class="cross" y1="${T}" y2="${h-B}" stroke="var(--mute)" visibility="hidden"/></svg><div class="tip" hidden></div>`;
+  if(!n)return;
+  const tip=el.querySelector('.tip'),cross=el.querySelector('.cross');
+  el.onpointermove=el.onpointerdown=e=>{
+    const px=e.clientX-el.getBoundingClientRect().left;
+    const i=data.reduce((b,_,j)=>Math.abs(x(j)-px)<Math.abs(x(b)-px)?j:b,0),d=data[i];
+    tip.textContent=`${d.name}: ${fmt(d.v)}% (${d.date})`;tip.hidden=false;
+    const half=tip.offsetWidth/2;tip.style.left=Math.min(W-half,Math.max(half,x(i)))+'px';tip.style.top=Math.max(30,y(d.v))+'px';
+    cross.setAttribute('x1',x(i));cross.setAttribute('x2',x(i));cross.setAttribute('visibility','visible');
+  };
+  el.onpointerleave=()=>{tip.hidden=true;cross.setAttribute('visibility','hidden')};
+}
+function countUp(root){
+  root.querySelectorAll('[data-count]').forEach(el=>{
+    const end=+el.dataset.count;if(still)return el.textContent=fmt(end)+'%';
+    const t0=performance.now();
+    const tick=t=>{const k=Math.min(1,Math.max(0,(t-t0)/900));el.textContent=fmt(end*(1-(1-k)**3))+'%';if(k<1)requestAnimationFrame(tick)};
+    requestAnimationFrame(tick);
+  });
+}
+
+/* subject chooser with flasks */
+const FLASK='M45 8H75M50 8V55L14 128Q8 144 25 144H95Q112 144 106 128L70 55V8';
+function renderChooser(){
+  const t=series(p=>score(p).total),last=t.at(-1)?.v;
+  $('hello').textContent=mine()?`Hi ${nameOf(me)}, which subject today?`:`${nameOf(viewing)}'s subjects`;
+  $('subs').innerHTML=Object.entries(SUBS).map(([k,[name,c]])=>{
+    const v=k==='chemistry'?last:null;
+    return `<button class="sub" data-sub="${k}" style="--c:var(${c})">
+<svg viewBox="0 0 120 150" aria-hidden="true"><clipPath id="clip-${k}"><path d="${FLASK}Z"/></clipPath>
+<g clip-path="url(#clip-${k})"><g class="level" style="transform:translateY(150px)" data-y="${144-(v??8)*1.3}"><path class="wave" d="M0 0q15-7 30 0t30 0t30 0t30 0t30 0t30 0V160H0Z" fill="var(${c})" opacity=".8"/></g></g>
+<path d="${FLASK}" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<h2>${name}</h2>${k==='chemistry'?`<span class="num">${v==null?'–':fmt(v)+'%'}</span><span class="mute">${papers.length?papers.length+(papers.length>1?' papers':' paper'):'No papers yet'}</span>`:'<span class="num">–</span><span class="mute">Coming soon</span>'}</button>`}).join('');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.level').forEach(g=>g.style.transform=`translateY(${g.dataset.y}px)`)));
+}
+
+/* subject page */
+function renderSubject(){
+  const [name,c]=SUBS[current],el=$('subject');
+  if(current!=='chemistry'){el.innerHTML=`<h1>${name}</h1><div class="panel empty" style="margin-top:16px"><h2>Coming soon</h2><p class="mute">The paper structure for ${name} isn't set up yet.</p></div>`;return}
+  if(!papers.length){el.innerHTML=`<h1>${name}</h1><div class="panel empty" style="margin-top:16px"><h2>${mine()?'Add your first paper':'No papers yet'}</h2><p class="mute">Progress charts appear here after the first paper.</p>${mine()?'<button class="go" data-add>＋ Add paper</button>':''}</div>`;return}
+  const t=series(p=>score(p).total),v=t.map(d=>d.v),diff=v.length>1?v.at(-1)-v.at(-2):null;
+  const stat=(label,val,extra='')=>`<div><span class="num" ${val==null?'':`data-count="${val}"`}>–</span><span class="mute">${label} ${extra}</span></div>`;
+  el.innerHTML=`<div class="head"><h1>${name}</h1>${mine()?'<button class="go" data-add>＋ Add paper</button>':''}</div>
+<div class="panel"><div class="stats">${stat('latest total',v.at(-1),diff==null?'':`<b class="${diff<0?'down':'up'}">${diff<0?'▼':'▲'} ${fmt(Math.abs(diff))}</b>`)}${stat('average',v.length?v.reduce((a,b)=>a+b)/v.length:null)}${stat('best',v.length?Math.max(...v):null)}</div>
+<div class="head" style="margin-bottom:8px"><h2>Mark progress</h2><div class="seg">${[['total','Total'],['mcq','MCQ'],['p2','Paper II']].map(([k,l])=>`<button data-metric="${k}" aria-pressed="${k===metric}">${l}</button>`).join('')}</div></div><div class="chart" id="main"></div></div>
+<h2>Question by question</h2><p class="mute">Each mark as a percentage of the question's maximum.</p>
+<div class="seg qtabs">${Object.entries(GROUPS).map(([k,[l]])=>`<button data-group="${k}" aria-pressed="${k===group}">${l}</button>`).join('')}</div><div class="minis" id="minis"></div>
+<div class="panel"><h2>Your papers (${papers.length})</h2><div class="papers" tabindex="0" role="region" aria-label="Your papers">${sorted().reverse().map(p=>{const s=score(p);return `<div class="row"><div><b>${esc(p.name)}</b><div class="mute">${esc(p.date)}, MCQ ${fmt(s.mcq)}, Paper II ${fmt(s.p2)}</div></div><span class="num">${s.total==null?'–':fmt(s.total)+'%'}</span><button data-fb="${esc(p.id)}" aria-label="Feedback on ${esc(p.name)}">💬 ${api.feedbackFor(viewing,p.id).length||''}</button>${mine()?`<button data-edit="${esc(p.id)}">Edit</button><button data-del="${esc(p.id)}" aria-label="Delete ${esc(p.name)}">✕</button>`:''}</div>`}).join('')}</div></div>`;
+  drawMain();drawQuestions();
+  countUp(el);
+}
+function drawQuestions(){
+  const box=$('minis');if(!box)return;const nums=GROUPS[group][1];
+  box.innerHTML=nums.map(n=>{
+    const d=series(qget(n)),last=d.at(-1),ch=d.length>1?last.v-d.at(-2).v:null;
+    return `<article class="mini"><header><h3>${n?'Question '+n:'MCQ'}</h3><span class="num">${last?fmt(last.v)+'%':'–'}</span></header><div class="mute">${ch==null?(d.length?'1 mark so far':'Not attempted yet'):`${ch?`<b class="${ch<0?'down':'up'}">${ch<0?'▼':'▲'} ${fmt(Math.abs(ch))}</b> since last time`:'Same as last time'}, best ${fmt(Math.max(...d.map(x=>x.v)))}%`}</div>${d.length?`<div class="chart" data-q="${n}"></div>`:''}</article>`}).join('');
+  box.querySelectorAll('[data-q]').forEach(c=>chart(c,series(qget(+c.dataset.q)),{h:180}));
+}
+function drawMain(){if($('main'))chart($('main'),series(p=>score(p)[metric]),{})}
+
+const face=id=>picOf(id)?`<img src="${esc(picOf(id))}" alt="" referrerpolicy="no-referrer">`:esc(nameOf(id)[0].toUpperCase());
+function avatar(){$('avatar').innerHTML=face(me);$('bigava').innerHTML=face(viewing)}
+function render(){
+  if(!me)return;
+  papers=all[viewing]||[];
+  avatar();$('login').hidden=true;$('chooser').hidden=!!current;$('subject').hidden=!current;$('home').hidden=!current;
+  for(const id of['who','inboxbtn','avatar'])$(id).hidden=false;
+  $('who').innerHTML=`<button data-view="${esc(me)}" aria-pressed="${mine()}">${picOf(me)?face(me):''}Me</button>`+(partnerId?`<button data-view="${esc(partnerId)}" aria-pressed="${!mine()}">${picOf(partnerId)?face(partnerId):''}${esc(nameOf(partnerId))}</button>`:'<button disabled>Partner not joined</button>');
+  $('banner').hidden=mine();$('banner').textContent=mine()?'':`Viewing ${nameOf(viewing)}'s marks (view only)`;
+  $('welcome').textContent=mine()?api.welcomeForMe():'';
+  document.documentElement.style.setProperty('--acc',current?`var(${SUBS[current][1]})`:'var(--chem)');
+  current?renderSubject():renderChooser();
+}
+function refresh(){
+  const people=Object.entries(users).map(([id,u])=>[id,u.name,u.pic,u.photo,u.welcomeForPartner]);
+  const next=JSON.stringify([viewing,partnerId,people,all,msgs.map(m=>m.target?.paperId)]);
+  if(next!==sig){sig=next;render()}
+}
+function animate(){const v=current?$('subject'):$('chooser');v.classList.remove('view');void v.offsetWidth;v.classList.add('view')}
+function go(sub){current=sub;render();scrollTo(0,0);animate()}
+
+/* saving: the backend uses marks:{mcq,q1..}, the screens use mcq and q */
+const toUI=p=>{
+  const num=v=>Number.isFinite(v)?v:null,q={};
+  for(const n of ALL)if(num(p.marks?.['q'+n])!=null)q[n]=p.marks['q'+n];
+  return {id:p.id,name:String(p.name||''),date:String(p.date||''),created:String(p.created||''),notes:p.notes||'',mcq:num(p.marks?.mcq),q};
+};
+const save=p=>api.savePaper({id:p.id,subject:'chemistry',name:p.name,date:p.date,created:p.created,notes:p.notes,
+  marks:{mcq:p.mcq,...Object.fromEntries(Object.entries(p.q).map(([n,v])=>['q'+n,v]))}});
+
+function toast(text,action,fn){
+  document.querySelector('.toast')?.remove();
+  const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=text;
+  if(action){const b=document.createElement('button');b.textContent=action;b.onclick=()=>{t.remove();fn()};t.append(b)}
+  document.body.append(t);setTimeout(()=>t.remove(),6000);
+}
+function confetti(){
+  if(still)return;
+  for(let i=0;i<60;i++){
+    const b=document.createElement('i');b.className='bit';b.style.cssText=`left:50%;top:45%;background:var(${['--chem','--maths','--phys'][i%3]})`;document.body.append(b);
+    const a=Math.random()*6.28,r=80+Math.random()*220;
+    b.animate([{transform:'none',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r+160}px) rotate(${r*3}deg)`,opacity:0}],{duration:1100+Math.random()*500,easing:'cubic-bezier(.1,.7,.4,1)'}).onfinish=()=>b.remove();
+  }
+}
+const open=d=>{d.classList.remove('closing');d.showModal()};
+function close(d){if(!d.open||d.classList.contains('closing'))return;if(still)return d.close();d.classList.add('closing');setTimeout(()=>{d.close();d.classList.remove('closing')},220)}
+
+/* add / edit pop-up */
+let draft,step=0,editing=null;
+const blank=()=>({name:'',date:today(),mcq:'',q:{},pick:{a:[],b:[]}});
+const field=(n)=>`<label>Question ${n} (out of ${max(n)})<input data-n="${n}" type="number" inputmode="decimal" min="0" max="${max(n)}" value="${esc(draft.q[n]??'')}"></label>`;
+function parsed(){
+  const q={},active=[...ST,...draft.pick.a,...draft.pick.b];
+  for(const n of active)if(draft.q[n]!=null&&draft.q[n]!=='')q[n]=Number(draft.q[n]);
+  return {name:draft.name.trim(),date:draft.date||today(),mcq:draft.mcq===''?null:Number(draft.mcq),q};
+}
+function problem(at){
+  const p=parsed();
+  if(!p.name)return [0,'Give the paper a name.'];
+  if(p.mcq!=null&&!(Number.isInteger(p.mcq)&&p.mcq>=0&&p.mcq<=50))return [0,'MCQ is a whole number from 0 to 50.'];
+  for(const n in p.q)if(!(p.q[n]>=0&&p.q[n]<=max(+n)))return [n<5?1:2,`Question ${n} must be from 0 to ${max(+n)}.`];
+  if(at===2&&p.mcq==null&&!Object.keys(p.q).length)return [0,'Enter at least one mark.'];
+  return null;
+}
+function live(){const s=score(parsed());$('live').textContent=s.total!=null?`Total ${fmt(s.total)}%`:s.mcq!=null?`MCQ ${fmt(s.mcq)}%`:s.p2!=null?`Paper II ${fmt(s.p2)}%`:''}
+function essays(part,nums,label){
+  return `<div><h3>Essay ${label}</h3><p class="mute">Tap the 2 questions you did.</p><div class="chips">${nums.map(n=>`<button type="button" data-chip="${part}${n}" aria-pressed="${draft.pick[part].includes(n)}">Q${n}</button>`).join('')}</div><div class="two">${[...draft.pick[part]].sort((a,b)=>a-b).map(field).join('')}</div></div>`;
+}
+function renderForm(){
+  $('steps').innerHTML=['MCQ','Structured','Essay'].map((l,i)=>`<button type="button" data-step="${i}" ${i===step?'aria-current="step"':''}>${l}</button>`).join('');
+  $('form').innerHTML=`<div class="page">${[
+    ()=>`<label>Paper name<input data-k="name" maxlength="60" placeholder="Full paper 14" value="${esc(draft.name)}"></label>${!editing&&nextNames().length>1?`<div class="chips" style="margin:-4px 0 0;flex-wrap:wrap">${nextNames().map(n=>`<button type="button" data-name="${esc(n)}" aria-pressed="${n===draft.name}">${esc(n)}</button>`).join('')}</div>`:''}<label>Date<input data-k="date" type="date" value="${esc(draft.date)}"></label><label>MCQ correct answers (out of 50)<input data-k="mcq" type="number" inputmode="numeric" min="0" max="50" value="${esc(draft.mcq)}"></label>`,
+    ()=>`<p class="mute">Leave a box empty if you have no mark for it.</p><div class="two">${ST.map(field).join('')}</div>`,
+    ()=>essays('a',EA,'Part A')+essays('b',EB,'Part B')
+  ][step]()}</div>`;
+  $('back').style.visibility=step?'visible':'hidden';$('next').textContent=step===2?'Save paper':'Next';$('err').textContent='';live();
+}
+/* next name in each series, most recently added series first */
+function nextNames(){
+  const taken=new Set(papers.map(p=>p.name.toLowerCase())),seen=new Set(),out=[];
+  for(const p of [...papers].sort((a,b)=>String(b.created).localeCompare(String(a.created)))){
+    const m=p.name.match(/^(.*?)(\d+)(\D*)$/);if(!m)continue;
+    const key=(m[1]+'#'+m[3]).toLowerCase();if(seen.has(key))continue;seen.add(key);
+    const top=Math.max(...papers.map(x=>{const k=x.name.match(/^(.*?)(\d+)(\D*)$/);return k&&(k[1]+'#'+k[3]).toLowerCase()===key?+k[2]:0}));
+    let n=top+1,name;do{name=m[1]+String(n++).padStart(m[2].length,'0')+m[3]}while(taken.has(name.toLowerCase()));
+    out.push(name);if(out.length===3)break;
+  }
+  return out;
+}
+function openPaper(p){
+  editing=p?.id||null;step=0;draft=blank();if(!p)draft.name=nextNames()[0]||'';
+  if(p){Object.assign(draft,{name:p.name,date:p.date,mcq:p.mcq??'',q:{...p.q}});draft.pick={a:EA.filter(n=>p.q?.[n]!=null),b:EB.filter(n=>p.q?.[n]!=null)}}
+  $('ptitle').textContent=p?'Edit paper':'Add a paper';renderForm();open($('paper'));
+}
+function fail([at,msg]){step=at;renderForm();$('err').textContent=msg;const d=$('paper');d.classList.add('shake');setTimeout(()=>d.classList.remove('shake'),400)}
+async function next(){
+  const bad=problem(step);
+  if(bad&&bad[0]<=step)return fail(bad);
+  if(step<2){step++;return renderForm()}
+  if(bad)return fail(bad);
+  if(!ready)return $('err').textContent='Your marks are still loading. Try again in a moment.';
+  const p=parsed(),old=papers.find(x=>x.id===editing),id=editing;
+  p.id=id;p.notes=old?.notes||'';
+  p.created=old?.created||new Date().toISOString();
+  const best=Math.max(-1,...papers.filter(x=>x.id!==id).map(x=>score(x).total??-1)),t=score(p).total;
+  $('next').disabled=true;
+  try{save(p).catch(()=>toast('That paper could not be saved'));draft=null;close($('paper'));if(t!=null&&best>=0&&t>best){confetti();toast(`New best: ${fmt(t)}%`)}else toast('Paper saved')}
+  catch{$('err').textContent='Could not save. Your marks are still here, so try again.'}
+  $('next').disabled=false;
+}
+$('form').addEventListener('input',e=>{const t=e.target;if(t.dataset.k)draft[t.dataset.k]=t.value;else draft.q[t.dataset.n]=t.value;$('err').textContent='';live()});
+$('form').onsubmit=e=>e.preventDefault();
+$('form').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();next()}};
+$('next').onclick=next;$('back').onclick=()=>{step--;renderForm()};
+$('home').onclick=()=>go(null);
+$('avatar').onclick=()=>{
+  $('pname').value=nameOf(viewing);$('pnote').value=users[me]?.welcomeForPartner||'';$('pmsg').textContent='';
+  $('prtitle').textContent=mine()?'Your profile':`${nameOf(viewing)}'s profile`;
+  $('mineonly').hidden=!mine();avatar();open($('profile'));
+};
+
+document.addEventListener('click',async e=>{
+  if(e.target.tagName==='DIALOG'){const r=e.target.getBoundingClientRect();if((e.target.id==='profile'||e.target.id==='inbox')&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))close(e.target);return}
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if('close' in d)close(b.closest('dialog'));
+  if(d.sub)go(d.sub);
+  if(d.view&&d.view!==viewing){viewing=d.view;refresh();animate()}
+  if(d.fb){const p=papers.find(x=>x.id===d.fb);attach={owner:viewing,paperId:p.id,name:p.name,field:'paper'};openInbox()}
+  if('add' in d)openPaper();
+  if(d.edit)openPaper(papers.find(p=>p.id===d.edit));
+  if(d.metric){metric=d.metric;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawMain()}
+  if(d.group){group=d.group;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));const m=$('minis');m.style.animation='none';void m.offsetWidth;m.style.animation='';drawQuestions()}
+  if(d.name){draft.name=d.name;renderForm()}
+  if(d.step){const bad=problem(0);if(+d.step>step&&bad&&bad[0]<+d.step)return fail(bad);step=+d.step;renderForm()}
+  if(d.chip){const part=d.chip[0],n=+d.chip.slice(1),list=draft.pick[part];
+    if(list.includes(n))draft.pick[part]=list.filter(x=>x!==n);
+    else if(list.length<2)list.push(n);
+    else return $('err').textContent='You can pick only 2. Tap a chosen one to swap it.';
+    renderForm()}
+  if(d.del){const p=papers.find(x=>x.id===d.del);if(!p)return;
+    try{await api.deletePaper(p.id);toast('Paper deleted','Undo',()=>save(p).catch(()=>toast('Could not restore it')))}catch{toast('Could not delete. Try again.')}}
+});
+
+/* profile: name and picture can be changed for either of you */
+async function profileTask(task,done){
+  try{await task();avatar();$('pmsg').textContent=done}catch{$('pmsg').textContent='Could not save. Try again.'}
+}
+$('psave').onclick=()=>profileTask(async()=>{
+  await api.saveProfile(viewing,{name:$('pname').value});
+  if(mine())await api.setWelcomeForPartner($('pnote').value);
+},'Saved');
+$('pick').onclick=$('bigava').onclick=()=>$('pic').click();
+$('nopic').onclick=()=>profileTask(()=>api.saveProfile(viewing,{pic:''}),'Picture removed');
+$('pic').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)profileTask(async()=>api.saveProfile(viewing,{pic:await api.pictureFromFile(f)}),'Picture updated')};
+function download(filename,data){
+  const url=URL.createObjectURL(new Blob([data])),a=document.createElement('a');a.href=url;a.download=filename;a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);$('pmsg').textContent='Downloaded '+filename;
+}
+$('exjson').onclick=()=>api.downloadBackup();
+$('excsv').onclick=()=>{
+  const cell=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return `"${s.replace(/"/g,'""')}"`};
+  const rows=[['Paper','Date','MCQ correct',...ALL.map(n=>'Q'+n),'Paper II','Total'],...sorted(all[me]||[]).map(p=>{const s=score(p);return [p.name,p.date,p.mcq,...ALL.map(n=>p.q?.[n]),s.p2,s.total]})];
+  download(`chemistry-marks-${today()}.csv`,rows.map(r=>r.map(cell).join(',')).join('\r\n'));
+};
+$('imp').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  $('pmsg').textContent='Importing…';
+  try{const n=await api.importBackup(f);$('pmsg').textContent=`Imported ${n} paper${n===1?'':'s'}.`}
+  catch{$('pmsg').textContent="Couldn't import that file. Use a backup from this tracker."}
+};
+
+let rz,width=innerWidth;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(innerWidth!==width){width=innerWidth;if(current)renderSubject()}},200)});
+/* inbox */
+const EMOJI=['❤️','😂','😮','😢','👏','🔥'];
+let shown=new Set();
+function badge(){const n=api.unreadCount();$('badge').hidden=!n;$('badge').textContent=n}
+function markRead(){if($('inbox').open)Promise.resolve(api.markRead()).catch(()=>{})}
+function renderMsgs(){
+  const box=$('msgs'),atEnd=box.scrollHeight-box.scrollTop-box.clientHeight<80;
+  box.innerHTML=msgs.length?msgs.map(m=>{
+    const counts={};Object.values(m.reactions||{}).forEach(r=>{if(EMOJI.includes(r))counts[r]=(counts[r]||0)+1});
+    const gif=/^https:\/\//.test(m.gif||'')?`<img src="${esc(m.gif)}" alt="GIF" referrerpolicy="no-referrer">`:'';
+    return `<div class="msg ${m.from===me?'mine':''} ${shown.has(m.id)?'':'new'}">
+<button class="bubble" data-msg="${esc(m.id)}">${m.target?`<span class="ref">📄 ${esc(nameOf(m.target.owner))}: ${esc(m.target.label)}</span>`:''}${gif}${esc(m.text||'')}</button>
+<div class="reacts">${Object.entries(counts).map(([r,n])=>`<button data-react="${r}" data-id="${esc(m.id)}">${r} ${n>1?n:''}</button>`).join('')}</div>
+${openBar===m.id?`<div class="bar">${EMOJI.map(r=>`<button data-react="${r}" data-id="${esc(m.id)}">${r}</button>`).join('')}${m.from===me?`<button data-unsend="${esc(m.id)}">Delete</button>`:''}</div>`:''}
+<span class="stamp">${esc(nameOf(m.from))}, ${new Date(m.at).toLocaleString([], {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span></div>`}).join(''):'<p class="mute">Say hi, or tap 💬 on a paper to leave feedback. Tap a message to react.</p>';
+  shown=new Set(msgs.map(m=>m.id));
+  if(atEnd)box.scrollTop=box.scrollHeight;
+}
+const FIELDS=[['paper','Whole paper'],['total','Total'],['mcq','MCQ'],...ALL.map(n=>['q'+n,'Q'+n]),['notes','Notes']];
+function showAttach(){
+  $('attach').hidden=!attach;if(!attach)return;
+  $('about').textContent=`Feedback on ${nameOf(attach.owner)}: ${attach.name}`;
+  const p=(all[attach.owner]||[]).find(x=>x.id===attach.paperId);
+  $('fields').innerHTML=FIELDS.filter(([k])=>k==='paper'||k==='total'||(k==='mcq'?p?.mcq!=null:k==='notes'?p?.notes:p?.q[k.slice(1)]!=null))
+    .map(([k,l])=>`<button type="button" data-field="${k}" aria-pressed="${attach.field===k}">${l}</button>`).join('');
+}
+$('fields').onclick=e=>{const k=e.target.closest('[data-field]')?.dataset.field;if(k){attach.field=k;showAttach();$('text').focus()}};
+function openInbox(){showAttach();renderMsgs();if(!$('inbox').open)open($('inbox'));$('msgs').scrollTop=$('msgs').scrollHeight;markRead()}
+function send(extra){
+  const target=attach&&{owner:attach.owner,paperId:attach.paperId,field:attach.field,label:`${attach.name}, ${FIELDS.find(f=>f[0]===attach.field)[1]}`};
+  api.send({target,...extra}).catch(()=>toast('Message not sent. Check your connection and try again.'));
+  attach=null;showAttach();
+}
+$('inboxbtn').onclick=()=>{attach=null;openInbox()};
+$('unattach').onclick=()=>{attach=null;showAttach()};
+$('send').onsubmit=e=>{
+  e.preventDefault();const text=$('text').value.trim();if(!text)return;$('text').value='';
+  send(/^https:\/\/\S+\.gif(\?\S*)?$/i.test(text)?{gif:text}:{text});
+};
+EMOJI.forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x;b.onclick=()=>{$('text').value+=x;$('text').focus()};$('quick').append(b)});
+$('msgs').addEventListener('click',e=>{
+  const d=e.target.closest('button')?.dataset;if(!d)return;
+  if(d.msg){openBar=openBar===d.msg?null:d.msg;renderMsgs()}
+  if(d.react){openBar=null;renderMsgs();api.react(d.id,d.react).catch(()=>toast('Could not react'))}
+  if(d.unsend){openBar=null;api.deleteMessage(d.unsend).catch(()=>toast('Could not delete'))}
+});
+
+/* GIFs: a pasted .gif link also works */
+let gifTimer;
+async function findGifs(){
+  const grid=$('gifgrid'),q=$('gifq').value.trim();
+  if(/^https:\/\/\S+\.gif(\?\S*)?$/i.test(q)){grid.innerHTML=`<button type="button" data-gif="${esc(q)}"><img src="${esc(q)}" alt="Send this GIF"></button>`;return}
+  if(!GIPHY_KEY){grid.innerHTML='<p class="mute">Paste a .gif link above to send it.</p>';return}
+  try{
+    const res=await fetch(`https://api.giphy.com/v1/gifs/${q?'search':'trending'}?${new URLSearchParams({api_key:GIPHY_KEY,q,limit:'12',rating:'pg-13'})}`);
+    if(!res.ok)throw 0;
+    const {data}=await res.json();
+    grid.innerHTML=data.map(g=>`<button type="button" data-gif="${esc(g.images.fixed_width.url)}"><img src="${esc(g.images.fixed_width.url)}" alt="${esc(g.title||'GIF')}" loading="lazy"></button>`).join('')||'<p class="mute">No GIFs found.</p>';
+  }catch{grid.innerHTML='<p class="mute">GIF search is unavailable right now. Try again later.</p>'}
+}
+$('gifbtn').onclick=()=>{$('gifs').hidden=!$('gifs').hidden;if(!$('gifs').hidden)findGifs()};
+$('gifq').oninput=()=>{clearTimeout(gifTimer);gifTimer=setTimeout(findGifs,600)};
+$('gifgrid').onclick=e=>{const b=e.target.closest('[data-gif]');if(b){send({gif:b.dataset.gif});$('gifs').hidden=true}};
+
+/* sign-in and live data */
+const HELP={
+  'setup/no-config':'The Firebase config is not added yet. Paste it at the top of the script in paper.html.',
+  'setup/no-database':'Signed in, but the database is not answering. In Firebase, create the Firestore Database, then reload.',
+  'auth/unauthorized-domain':'In Firebase: Authentication > Settings > Authorized domains, add sulochanaeranda.github.io',
+  'auth/operation-not-allowed':'In Firebase: Authentication > Sign-in method, enable Google.',
+  'auth/popup-blocked':'Your browser blocked the Google window. Allow pop-ups, or open this page in Chrome or Safari.',
+  'auth/popup-closed-by-user':'The Google window was closed before sign-in finished.',
+  'permission-denied':'The database refused access. Publish the Firestore rules.',
+};
+const explain=code=>HELP[code]||`Something went wrong: ${code}`;
+const opened=Date.now();let known=new Set();
+function loginScreen(text,button){
+  $('login').hidden=false;$('signin').hidden=!button;$('status').textContent=text;
+  for(const id of['chooser','subject','home','who','inboxbtn','avatar','banner'])$(id).hidden=true;
+}
+$('signin').onclick=()=>api.signIn().catch(e=>$('status').textContent=explain(e.code));
+$('signout').onclick=()=>{close($('profile'));api.signOut()};
+api.start(state=>{
+  if(state.status!=='ready'){
+    document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+    me=viewing=current=partnerId=attach=null;ready=false;users={};all={};msgs=[];sig='';shown=new Set();known=new Set();
+    if(state.error)return loginScreen(explain(state.error),state.error!=='setup/no-config');
+    if(state.status==='loading')return loginScreen('Loading…',false);
+    return loginScreen(state.status==='denied'?'That account is not allowed, or the database rules are not published yet.':'Sign in with your own Google account.',true);
+  }
+  me=state.me;viewing||=me;partnerId=state.partner;users=state.users;msgs=state.messages;
+  all=Object.fromEntries(Object.entries(state.papers).map(([id,list])=>[id,list.filter(p=>p.subject==='chemistry').map(toUI)]));
+  ready=!!state.papers[me];
+  if(state.error)toast("Can't reach some of your data: "+state.error);
+  const fresh=msgs.filter(m=>m.from!==me&&m.at>opened&&!known.has(m.id));known=new Set(msgs.map(m=>m.id));
+  if($('inbox').open){renderMsgs();markRead()}else if(fresh.length)toast(`New message from ${nameOf(partnerId)}`,'Open',openInbox);
+  refresh();badge();
+});
+
+</script>
+</body>
+</html>
