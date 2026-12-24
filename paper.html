@@ -3,7 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>A/L Paper Marks Tracker</title>
+<title>A/L Full Paper Marks Tracker</title>
+<meta name="description" content="A/L Full Paper Marks tracker created by Suloo&amp;Hiruu">
+<meta property="og:type" content="website">
+<meta property="og:title" content="A/L Full Paper Marks Tracker">
+<meta property="og:description" content="A/L Full Paper Marks tracker created by Suloo&amp;Hiruu">
+<meta property="og:url" content="https://sulochanaeranda.github.io/paper.html">
+<meta name="twitter:card" content="summary">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js">
+<link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js">
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;700&display=swap">
 <style>
@@ -18,6 +27,23 @@ button:hover{border-color:var(--acc)}button:active{transform:scale(.96)}button.g
 input{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--bg);transition:border-color .2s}input:focus{border-color:var(--acc)}
 label{display:block;font-size:13px;color:var(--mute)}label input{margin-top:4px;font-size:16px;color:var(--ink)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+footer{text-align:center;color:var(--mute);font-size:13px;padding:24px 16px 32px}
+.seg.views{display:flex;background:var(--card);margin-bottom:16px}.views button{flex:1}
+.papers .open{border:0;background:none;padding:0;border-radius:6px;text-align:left}
+.bar2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:12px}.bar2 .seg{background:var(--card)}
+select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 12px}
+.qpick{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}.qpick button{white-space:nowrap;padding:6px 14px}.qpick button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.ncard{background:var(--card);border-radius:18px;margin-bottom:12px;padding:16px;border:2px solid transparent;transition:border-color .3s}.ncard.hit{border-color:var(--acc)}
+.nhead{display:flex;width:100%;gap:12px;align-items:center;text-align:left;border:0;background:none;padding:0;border-radius:8px}.nhead>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.nhead .num{font-size:20px}
+.entry{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.entry header{display:flex;gap:10px;align-items:center}.entry header b{flex:1}.entry header button{padding:3px 10px;font-size:13px}
+.ntext{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.65;margin-top:6px}
+.wrongs{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.wrongs span{min-width:30px;text-align:center;border-radius:8px;padding:2px 6px;background:var(--bg);color:var(--bad);font-weight:700;font-size:13px}
+.addnote{border:0;background:none;color:var(--acc);padding:4px 0;font-size:13px}
+.wide{grid-column:1/-1}
+textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-top:6px;min-height:110px;resize:vertical;field-sizing:content;line-height:1.55}
+.grid50{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:5px;margin-top:8px}.grid50 button{padding:7px 0;border-radius:10px;font-size:13px}.grid50 button[aria-pressed=true]{background:var(--bad);border-color:var(--bad);color:var(--on)}
 </style>
 </head>
 <body>
@@ -36,7 +62,7 @@ label{display:block;font-size:13px;color:var(--mute)}label input{margin-top:4px;
 <header class="top"><button id="home" hidden>‹ Subjects</button><div class="seg who" id="who" role="group" aria-label="Whose dashboard" hidden></div><div class="tools"><button id="inboxbtn" aria-label="Open inbox" hidden>💬<b id="badge" hidden></b></button><button class="ava" id="avatar" aria-label="Open profile" hidden></button></div></header>
 <p class="banner" id="banner" hidden></p>
 <main>
-<section id="login" class="view panel empty"><h1>Our paper marks</h1><p class="mute" id="status" role="status">Loading…</p><button class="go" id="signin" hidden>Sign in with Google</button></section>
+<section id="login" class="view panel empty"><h1>For us ♥️</h1><p class="mute" id="status" role="status">Loading…</p><button class="go" id="signin" hidden>Sign in with Google</button></section>
 <section id="chooser" class="view" hidden><h1 id="hello">Which subject today?</h1><p id="welcome" style="font-size:18px;color:var(--acc);font-weight:700;overflow-wrap:anywhere"></p><p class="mute">Each flask fills to the latest mark.</p><div class="subs" id="subs"></div></section>
 
 <style>
@@ -60,10 +86,11 @@ label{display:block;font-size:13px;color:var(--mute)}label input{margin-top:4px;
 </style>
 <section id="subject" hidden></section>
 </main>
+<footer>Made with ❤️ by Suloo &amp; Hiruu</footer>
 
 <style>
 dialog{border:0;padding:0;background:var(--card);color:var(--ink);border-radius:26px;width:min(520px,calc(100vw - 20px));max-height:92vh;margin:auto;overflow:hidden}
-dialog[open]{animation:pop .4s var(--ease);display:flex;flex-direction:column}dialog::backdrop{background:#0a0d1c99;backdrop-filter:blur(5px)}
+dialog[open]{animation:pop .4s var(--ease);display:flex;flex-direction:column}dialog::backdrop{background:#0a0d1c99;}
 @keyframes pop{from{opacity:0;transform:translateY(40px) scale(.95)}}
 dialog.closing{animation:pop .22s reverse forwards}
 .dh{display:flex;justify-content:space-between;align-items:center;padding:18px 20px 10px}.x{width:38px;height:38px;padding:0}
@@ -142,7 +169,7 @@ dialog.closing{animation:pop .22s reverse forwards}
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut as fbSignOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
-import { getFirestore, doc, collection, setDoc, addDoc, updateDoc, deleteDoc, deleteField, onSnapshot, query, orderBy, limitToLast, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
+import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, setDoc, addDoc, updateDoc, deleteDoc, deleteField, onSnapshot, query, orderBy, limitToLast, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 
 // ====== Firebase config ======
 const firebaseConfig = {
@@ -158,7 +185,7 @@ const firebaseConfig = {
 const api = (() => {
 
 const configured = !Object.values(firebaseConfig).some(v => v.includes('PASTE_HERE'));
-const app = configured && initializeApp(firebaseConfig), auth = configured && getAuth(app), db = configured && getFirestore(app);
+const app = configured && initializeApp(firebaseConfig), auth = configured && getAuth(app), db = configured && initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
 
 const empty = () => ({ status: 'loading', error: '', me: null, partner: null, users: {}, papers: {}, messages: [] });
 let state = empty(), listener = () => {}, stops = [], session = 0, denied = false;
@@ -174,18 +201,25 @@ function start(onChange) {
     stops.forEach(stop => stop()); stops = []; state = empty();
     if (!user) { state.status = denied ? 'denied' : 'signedOut'; return emit(); }
     denied = false;
+    // A device that was accepted before shows saved data straight away
+    let known = false;
+    try { known = localStorage.getItem('paperOk') === user.uid; } catch {}
+    if (known) { state.me = user.uid; listen(); }
     try {
       // Only the two emails in firestore.rules are allowed to do this
-      const slow = setTimeout(() => { if (mine === session) { state.status = 'error'; state.error = 'setup/no-database'; emit(); } }, 12000);
+      const slow = setTimeout(() => { if (mine === session && state.status === 'loading') { state.status = 'error'; state.error = 'setup/no-database'; emit(); } }, 12000);
       try {
         await setDoc(doc(db, 'users', user.uid), { googleName: user.displayName || '', photo: user.photoURL || '' }, { merge: true });
       } finally { clearTimeout(slow); }
     } catch (e) {
       if (e.code !== 'permission-denied') return fail(e);
       denied = true;
+      try { localStorage.removeItem('paperOk'); } catch {}
       return fbSignOut(auth);
     }
     if (mine !== session) return;
+    try { localStorage.setItem('paperOk', user.uid); } catch {}
+    if (known) { if (state.error === 'setup/no-database') { state.error = ''; state.status = 'ready'; emit(); } return; }
     state.me = user.uid;
     listen();
   });
@@ -261,7 +295,9 @@ async function savePaper(paper) {
     name: String(paper.name || '').trim().slice(0, 60),
     date: paper.date || new Date().toLocaleDateString('en-CA'),
     marks,
-    notes: String(paper.notes || '').slice(0, 5000),
+    notes: String(paper.notes || ''),
+    qnotes: Object.fromEntries(Object.entries(paper.qnotes || {}).filter(([, v]) => typeof v === 'string' && v.trim())),
+    wrong: [...new Set((paper.wrong || []).filter(n => Number.isInteger(n) && n >= 1 && n <= 50))].sort((a, b) => a - b),
     created: old?.created || paper.created || new Date().toISOString(),
   });
   return ref.id;
@@ -333,6 +369,8 @@ const ST=[1,2,3,4],EA=[5,6,7],EB=[8,9,10],ALL=[...ST,...EA,...EB],max=n=>n<5?100
 let papers=[],ready=false,current=null,metric='total',group='st',sig='';
 let me=null,viewing=null,partnerId=null,users={},all={},msgs=[],attach=null,openBar=null;
 const mine=()=>viewing===me;
+let motion=true,view='charts',noteTab='paper',noteSort='new',noteQ='mcq',noteLimit=10,hit=null;
+const openNotes=new Set();
 const nameOf=api.displayName,picOf=api.picture;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const fmt=v=>v==null?'–':String(+v.toFixed(1));
@@ -348,10 +386,10 @@ function score(p){
 const sorted=(list=papers)=>[...list].sort((a,b)=>(a.date+a.created).localeCompare(b.date+b.created));
 const GROUPS={mcq:['MCQ',[0]],st:['Structured',ST],a:['Essay A',EA],b:['Essay B',EB]};
 const qget=n=>n?p=>p.q?.[n]==null?null:p.q[n]/max(n)*100:p=>score(p).mcq;
-const series=get=>sorted().map(p=>({v:get(p),name:p.name,date:p.date})).filter(d=>d.v!=null);
+const series=get=>sorted().map(p=>({v:get(p),id:p.id,name:p.name,date:p.date})).filter(d=>d.v!=null);
 
 /* charts: one series each, 0-100 % */
-function chart(el,data,{h=240,mini=false,color='var(--acc)',target=null}={}){
+function chart(el,data,{h=240,mini=false,color='var(--acc)',target=null,pick=null}={}){
   const W=Math.max(el.clientWidth,160),L=mini?3:30,R=mini?5:12,T=8,B=mini?5:24,n=data.length;
   const x=i=>n<2?(W+L-R)/2:L+i*(W-L-R)/(n-1),y=v=>T+(100-v)*(h-T-B)/100;
   let s=`<svg height="${h}" viewBox="0 0 ${W} ${h}" role="img" aria-label="${n?'Latest '+fmt(data[n-1].v)+'% of '+n+' marks':'No marks'}">`;
@@ -359,8 +397,8 @@ function chart(el,data,{h=240,mini=false,color='var(--acc)',target=null}={}){
   if(target!=null)s+=`<line x1="${L}" x2="${W-R}" y1="${y(target)}" y2="${y(target)}" stroke="var(--mute)" stroke-dasharray="6 5"/><text x="${L+4}" y="${y(target)-5}" font-size="11" fill="var(--mute)">Target ${target}</text>`;
   if(n){
     const pts=data.map((d,i)=>x(i)+','+y(d.v)).join(' L');
-    if(n>1)s+=`<path class="fade" d="M${x(0)},${y(0)} L${pts} L${x(n-1)},${y(0)}Z" fill="${color}" opacity=".12"/><path class="draw" pathLength="1" d="M${pts}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
-    data.forEach((d,i)=>{if(!mini&&n<25||i==n-1)s+=`<circle class="fade" cx="${x(i)}" cy="${y(d.v)}" r="4.5" fill="${color}" stroke="var(--card)" stroke-width="2"/>`});
+    if(n>1)s+=`<path class="${motion?'fade':''}" d="M${x(0)},${y(0)} L${pts} L${x(n-1)},${y(0)}Z" fill="${color}" opacity=".12"/><path class="${motion?'draw':''}" pathLength="1" d="M${pts}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    data.forEach((d,i)=>{if(!mini&&n<25||i==n-1)s+=`<circle class="${motion?'fade':''}" cx="${x(i)}" cy="${y(d.v)}" r="4.5" fill="${color}" stroke="var(--card)" stroke-width="2"/>`});
   }
   if(!mini&&n){s+=`<text x="${n>1?L:x(0)}" y="${h-5}" font-size="11" fill="var(--mute)" text-anchor="${n>1?'start':'middle'}">${esc(data[0].name.slice(0,20))}</text>`;if(n>1)s+=`<text x="${W-R}" y="${h-5}" font-size="11" fill="var(--mute)" text-anchor="end">${esc(data[n-1].name.slice(0,20))}</text>`}
   el.innerHTML=s+`<line class="cross" y1="${T}" y2="${h-B}" stroke="var(--mute)" visibility="hidden"/></svg><div class="tip" hidden></div>`;
@@ -373,16 +411,85 @@ function chart(el,data,{h=240,mini=false,color='var(--acc)',target=null}={}){
     const half=tip.offsetWidth/2;tip.style.left=Math.min(W-half,Math.max(half,x(i)))+'px';tip.style.top=Math.max(30,y(d.v))+'px';
     cross.setAttribute('x1',x(i));cross.setAttribute('x2',x(i));cross.setAttribute('visibility','visible');
   };
-  el.onpointerleave=()=>{tip.hidden=true;cross.setAttribute('visibility','hidden')};
+  if(pick){
+    // mouse: one click. touch: first tap shows the mark, second tap opens the note
+    let armed=null,touch=false;
+    const show=el.onpointermove;
+    el.style.cursor='pointer';
+    el.onpointerdown=e=>{touch=e.pointerType!=='mouse';show(e)};
+    el.onclick=e=>{
+      const px=e.clientX-el.getBoundingClientRect().left;
+      const i=data.reduce((b,_,j)=>Math.abs(x(j)-px)<Math.abs(x(b)-px)?j:b,0);
+      if(!touch||armed===i)return pick(data[i].id);
+      armed=i;tip.textContent+=' · tap again for notes';
+      const half=tip.offsetWidth/2;tip.style.left=Math.min(W-half,Math.max(half,x(i)))+'px';
+    };
+  }
+  el.onpointerleave=e=>{if(e.pointerType!=='mouse')return;tip.hidden=true;cross.setAttribute('visibility','hidden')};
 }
 function countUp(root){
   root.querySelectorAll('[data-count]').forEach(el=>{
-    const end=+el.dataset.count;if(still)return el.textContent=fmt(end)+'%';
+    const end=+el.dataset.count;if(still||!motion)return el.textContent=fmt(end)+'%';
     const t0=performance.now();
     const tick=t=>{const k=Math.min(1,Math.max(0,(t-t0)/900));el.textContent=fmt(end*(1-(1-k)**3))+'%';if(k<1)requestAnimationFrame(tick)};
     requestAnimationFrame(tick);
   });
 }
+
+/* notes */
+const KEYS=['mcq',...ALL.map(n=>'q'+n)];
+const label=k=>k==='mcq'?'MCQ':'Question '+k.slice(1);
+const value=(p,k)=>k==='mcq'?p.mcq:p.q[k.slice(1)];
+const percent=(p,k)=>value(p,k)==null?null:k==='mcq'?p.mcq*2:p.q[k.slice(1)]/max(+k.slice(1))*100;
+const hasNote=(p,k)=>!!p.qnotes[k]||(k==='mcq'&&p.wrong.length>0);
+function order(list,score){
+  const when=(a,b)=>(a.date+a.created).localeCompare(b.date+b.created);
+  return [...list].sort((a,b)=>{
+    if(noteSort==='old')return when(a,b);
+    if(noteSort==='new')return when(b,a);
+    const x=score(a),y=score(b);
+    if(x==null||y==null)return (x==null)-(y==null)||when(b,a);
+    return (noteSort==='high'?y-x:x-y)||when(b,a);
+  });
+}
+const noteBody=(p,k)=>`${k==='mcq'&&p.wrong.length?`<div class="mute" style="margin-top:8px">Got wrong</div><div class="wrongs">${p.wrong.map(n=>`<span>${n}</span>`).join('')}</div>`:''}${p.qnotes[k]?`<p class="ntext">${esc(p.qnotes[k])}</p>`:hasNote(p,k)?'':'<p class="mute">No note</p>'}`;
+const markOf=(p,k)=>value(p,k)==null?'no mark':`${value(p,k)}/${k==='mcq'?50:max(+k.slice(1))}`;
+const fbButton=(p,k)=>`<button data-fb="${esc(p.id)}${k?':'+k:''}" aria-label="Feedback">💬 </button>`;
+function paperCard(p){
+  const shown=openNotes.has(p.id),total=score(p).total;
+  const noted=KEYS.filter(k=>hasNote(p,k)),bare=KEYS.filter(k=>!hasNote(p,k)&&value(p,k)!=null);
+  const count=Object.keys(p.qnotes).length;
+  return `<article class="ncard ${hit===p.id?'hit':''}" data-card="${esc(p.id)}">
+<button class="nhead" data-toggle="${esc(p.id)}" aria-expanded="${shown}"><span><b>${esc(p.name)}</b><br><span class="mute">${esc(p.date)} · ${count} note${count===1?'':'s'}${p.wrong.length?` · ${p.wrong.length} MCQ wrong`:''}</span></span><span class="num">${total==null?'–':fmt(total)+'%'}</span><span aria-hidden="true">${shown?'▲':'▼'}</span></button>
+${shown?`${noted.map(k=>`<div class="entry"><header><b>${label(k)}</b><span class="mute">${markOf(p,k)}</span>${fbButton(p,k)}</header>${noteBody(p,k)}</div>`).join('')}
+${p.notes?`<div class="entry"><b>Paper note</b><p class="ntext">${esc(p.notes)}</p></div>`:''}
+<div class="entry"><p class="mute">${bare.length?'No note for: '+bare.map(k=>k==='mcq'?'MCQ':k.toUpperCase()).join(', '):noted.length?'':'Nothing added yet'}</p><div class="bar2" style="margin:8px 0 0">${fbButton(p)}${mine()?`<button data-edit="${esc(p.id)}">${noted.length?'Edit notes':'Add notes'}</button>`:''}</div></div>`:''}</article>`;
+}
+function questionCard(p){
+  return `<article class="ncard ${hit===p.id?'hit':''}" data-card="${esc(p.id)}"><div class="entry" style="border:0;margin:0;padding:0"><header><b>${esc(p.name)}<br><span class="mute">${esc(p.date)}</span></b><span class="num">${markOf(p,noteQ)}</span>${fbButton(p,noteQ)}${mine()?`<button data-edit="${esc(p.id)}">Edit</button>`:''}</header>${noteBody(p,noteQ)}</div></article>`;
+}
+function noteList(){
+  return noteTab==='paper'?order(papers,p=>score(p).total):order(papers.filter(p=>value(p,noteQ)!=null||hasNote(p,noteQ)),p=>percent(p,noteQ));
+}
+function notesHTML(){
+  const list=noteList(),often={};
+  papers.forEach(p=>p.wrong.forEach(n=>often[n]=(often[n]||0)+1));
+  const top=Object.entries(often).filter(([,c])=>c>1).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  setTimeout(feedbackCounts);
+  return `<div class="bar2"><div class="seg">${[['paper','By paper'],['question','By question']].map(([k,l])=>`<button data-tab="${k}" aria-pressed="${k===noteTab}">${l}</button>`).join('')}</div>
+<select id="sort" aria-label="Sort notes">${[['new','Newest first'],['old','Oldest first'],['high','Highest marks'],['low','Lowest marks']].map(([k,l])=>`<option value="${k}" ${k===noteSort?'selected':''}>${l}</option>`).join('')}</select></div>
+${noteTab==='question'?`<div class="qpick">${KEYS.map(k=>`<button data-qkey="${k}" aria-pressed="${k===noteQ}">${k==='mcq'?'MCQ':k.toUpperCase()}</button>`).join('')}</div>${noteQ==='mcq'&&top.length?`<div class="ncard"><b>Most often wrong</b><div class="wrongs">${top.map(([n,c])=>`<span>${n} ×${c}</span>`).join('')}</div></div>`:''}`:''}
+${list.slice(0,noteLimit).map(noteTab==='paper'?paperCard:questionCard).join('')||'<p class="mute">Nothing here yet.</p>'}
+${list.length>noteLimit?`<button data-more style="display:block;margin:0 auto">Show more (${list.length-noteLimit})</button>`:''}`;
+}
+/* jump from a chart or a paper row straight to its note */
+function openNote(tab,id,key){
+  view='notes';noteTab=tab;if(key)noteQ=key;noteSort='new';hit=id;openNotes.add(id);
+  noteLimit=Math.max(10,noteList().findIndex(p=>p.id===id)+1);
+  motion=false;renderSubject();
+  document.querySelector(`[data-card="${CSS.escape(id)}"]`)?.scrollIntoView({block:'center',behavior:still?'auto':'smooth'});
+}
+$('subject').addEventListener('change',e=>{if(e.target.id==='sort'){noteSort=e.target.value;noteLimit=10;renderSubject()}});
 
 /* subject chooser with flasks */
 const FLASK='M45 8H75M50 8V55L14 128Q8 144 25 144H95Q112 144 106 128L70 55V8';
@@ -393,7 +500,7 @@ function renderChooser(){
     const v=k==='chemistry'?last:null;
     return `<button class="sub" data-sub="${k}" style="--c:var(${c})">
 <svg viewBox="0 0 120 150" aria-hidden="true"><clipPath id="clip-${k}"><path d="${FLASK}Z"/></clipPath>
-<g clip-path="url(#clip-${k})"><g class="level" style="transform:translateY(150px)" data-y="${144-(v??8)*1.3}"><path class="wave" d="M0 0q15-7 30 0t30 0t30 0t30 0t30 0t30 0V160H0Z" fill="var(${c})" opacity=".8"/></g></g>
+<g clip-path="url(#clip-${k})"><g class="level" style="transform:translateY(${motion?150:144-(v??8)*1.3}px)" data-y="${144-(v??8)*1.3}"><path class="wave" d="M0 0q15-7 30 0t30 0t30 0t30 0t30 0t30 0V160H0Z" fill="var(${c})" opacity=".8"/></g></g>
 <path d="${FLASK}" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
 <h2>${name}</h2>${k==='chemistry'?`<span class="num">${v==null?'–':fmt(v)+'%'}</span><span class="mute">${papers.length?papers.length+(papers.length>1?' papers':' paper'):'No papers yet'}</span>`:'<span class="num">–</span><span class="mute">Coming soon</span>'}</button>`}).join('');
   requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.level').forEach(g=>g.style.transform=`translateY(${g.dataset.y}px)`)));
@@ -406,13 +513,19 @@ function renderSubject(){
   if(!papers.length){el.innerHTML=`<h1>${name}</h1><div class="panel empty" style="margin-top:16px"><h2>${mine()?'Add your first paper':'No papers yet'}</h2><p class="mute">Progress charts appear here after the first paper.</p>${mine()?'<button class="go" data-add>＋ Add paper</button>':''}</div>`;return}
   const t=series(p=>score(p).total),v=t.map(d=>d.v),diff=v.length>1?v.at(-1)-v.at(-2):null;
   const stat=(label,val,extra='')=>`<div><span class="num" ${val==null?'':`data-count="${val}"`}>–</span><span class="mute">${label} ${extra}</span></div>`;
-  el.innerHTML=`<div class="head"><h1>${name}</h1>${mine()?'<button class="go" data-add>＋ Add paper</button>':''}</div>
-<div class="panel"><div class="stats">${stat('latest total',v.at(-1),diff==null?'':`<b class="${diff<0?'down':'up'}">${diff<0?'▼':'▲'} ${fmt(Math.abs(diff))}</b>`)}${stat('average',v.length?v.reduce((a,b)=>a+b)/v.length:null)}${stat('best',v.length?Math.max(...v):null)}</div>
+  const top=`<div class="head"><h1>${name}</h1>${mine()?'<button class="go" data-add>＋ Add paper</button>':''}</div>
+<div class="seg views">${[['charts','Charts'],['notes','Notes']].map(([k,l])=>`<button data-page="${k}" aria-pressed="${k===view}">${l}</button>`).join('')}</div>`;
+  if(view==='notes'){el.innerHTML=top+notesHTML();return}
+  const listTop=el.querySelector('.papers')?.scrollTop||0;
+  el.innerHTML=top+`<div class="panel"><div class="stats">${stat('latest total',v.at(-1),diff==null?'':`<b class="${diff<0?'down':'up'}">${diff<0?'▼':'▲'} ${fmt(Math.abs(diff))}</b>`)}${stat(`average of last ${Math.min(v.length,4)||4}`,v.length?v.slice(-4).reduce((a,b)=>a+b)/v.slice(-4).length:null)}</div>
 <div class="head" style="margin-bottom:8px"><h2>Mark progress</h2><div class="seg">${[['total','Total'],['mcq','MCQ'],['p2','Paper II']].map(([k,l])=>`<button data-metric="${k}" aria-pressed="${k===metric}">${l}</button>`).join('')}</div></div><div class="chart" id="main"></div></div>
 <h2>Question by question</h2><p class="mute">Each mark as a percentage of the question's maximum.</p>
-<div class="seg qtabs">${Object.entries(GROUPS).map(([k,[l]])=>`<button data-group="${k}" aria-pressed="${k===group}">${l}</button>`).join('')}</div><div class="minis" id="minis"></div>
-<div class="panel"><h2>Your papers (${papers.length})</h2><div class="papers" tabindex="0" role="region" aria-label="Your papers">${sorted().reverse().map(p=>{const s=score(p);return `<div class="row"><div><b>${esc(p.name)}</b><div class="mute">${esc(p.date)}, MCQ ${fmt(s.mcq)}, Paper II ${fmt(s.p2)}</div></div><span class="num">${s.total==null?'–':fmt(s.total)+'%'}</span><button data-fb="${esc(p.id)}" aria-label="Feedback on ${esc(p.name)}">💬 ${api.feedbackFor(viewing,p.id).length||''}</button>${mine()?`<button data-edit="${esc(p.id)}">Edit</button><button data-del="${esc(p.id)}" aria-label="Delete ${esc(p.name)}">✕</button>`:''}</div>`}).join('')}</div></div>`;
-  drawMain();drawQuestions();
+<div class="seg qtabs">${Object.entries(GROUPS).map(([k,[l]])=>`<button data-group="${k}" aria-pressed="${k===group}">${l}</button>`).join('')}</div><div class="minis" id="minis" style="${motion?'':'animation:none'}"></div>
+<div class="panel"><h2>Your papers (${papers.length})</h2><div class="papers" tabindex="0" role="region" aria-label="Your papers">${sorted().reverse().map(p=>{const s=score(p);return `<div class="row"><div><button class="open" data-goto="${esc(p.id)}"><b>${esc(p.name)}</b></button><div class="mute">${esc(p.date)}, MCQ ${fmt(s.mcq)}, Paper II ${fmt(s.p2)}</div></div><span class="num">${s.total==null?'–':fmt(s.total)+'%'}</span><button data-fb="${esc(p.id)}" aria-label="Feedback on ${esc(p.name)}">💬 </button>${mine()?`<button data-edit="${esc(p.id)}">Edit</button><button data-del="${esc(p.id)}" aria-label="Delete ${esc(p.name)}">✕</button>`:''}</div>`}).join('')}</div></div>`;
+  drawMain();drawQuestions();feedbackCounts();
+  const list=el.querySelector('.papers'),rows=list.children;
+  if(rows.length>3)list.style.maxHeight=rows[3].offsetTop-rows[0].offsetTop+18+'px';
+  list.scrollTop=listTop;
   countUp(el);
 }
 function drawQuestions(){
@@ -420,9 +533,9 @@ function drawQuestions(){
   box.innerHTML=nums.map(n=>{
     const d=series(qget(n)),last=d.at(-1),ch=d.length>1?last.v-d.at(-2).v:null;
     return `<article class="mini"><header><h3>${n?'Question '+n:'MCQ'}</h3><span class="num">${last?fmt(last.v)+'%':'–'}</span></header><div class="mute">${ch==null?(d.length?'1 mark so far':'Not attempted yet'):`${ch?`<b class="${ch<0?'down':'up'}">${ch<0?'▼':'▲'} ${fmt(Math.abs(ch))}</b> since last time`:'Same as last time'}, best ${fmt(Math.max(...d.map(x=>x.v)))}%`}</div>${d.length?`<div class="chart" data-q="${n}"></div>`:''}</article>`}).join('');
-  box.querySelectorAll('[data-q]').forEach(c=>chart(c,series(qget(+c.dataset.q)),{h:180}));
+  box.querySelectorAll('[data-q]').forEach(c=>chart(c,series(qget(+c.dataset.q)),{h:180,pick:id=>openNote('question',id,+c.dataset.q?'q'+c.dataset.q:'mcq')}));
 }
-function drawMain(){if($('main'))chart($('main'),series(p=>score(p)[metric]),{})}
+function drawMain(){if($('main'))chart($('main'),series(p=>score(p)[metric]),{pick:id=>openNote('paper',id)})}
 
 const face=id=>picOf(id)?`<img src="${esc(picOf(id))}" alt="" referrerpolicy="no-referrer">`:esc(nameOf(id)[0].toUpperCase());
 function avatar(){$('avatar').innerHTML=face(me);$('bigava').innerHTML=face(viewing)}
@@ -439,19 +552,25 @@ function render(){
 }
 function refresh(){
   const people=Object.entries(users).map(([id,u])=>[id,u.name,u.pic,u.photo,u.welcomeForPartner]);
-  const next=JSON.stringify([viewing,partnerId,people,all,msgs.map(m=>m.target?.paperId)]);
-  if(next!==sig){sig=next;render()}
+  const next=JSON.stringify([viewing,partnerId,people,all]);
+  if(next!==sig){sig=next;motion=false;render()}
+  feedbackCounts();
+}
+function feedbackCounts(){
+  document.querySelectorAll('[data-fb]').forEach(b=>{const [id,key]=b.dataset.fb.split(':');b.textContent='💬 '+(api.feedbackFor(viewing,id,key).length||'')});
 }
 function animate(){const v=current?$('subject'):$('chooser');v.classList.remove('view');void v.offsetWidth;v.classList.add('view')}
-function go(sub){current=sub;render();scrollTo(0,0);animate()}
+function go(sub){current=sub;motion=true;view='charts';noteLimit=10;openNotes.clear();render();scrollTo(0,0);animate()}
 
 /* saving: the backend uses marks:{mcq,q1..}, the screens use mcq and q */
 const toUI=p=>{
   const num=v=>Number.isFinite(v)?v:null,q={};
   for(const n of ALL)if(num(p.marks?.['q'+n])!=null)q[n]=p.marks['q'+n];
-  return {id:p.id,name:String(p.name||''),date:String(p.date||''),created:String(p.created||''),notes:p.notes||'',mcq:num(p.marks?.mcq),q};
+  return {id:p.id,name:String(p.name||''),date:String(p.date||''),created:String(p.created||''),notes:p.notes||'',mcq:num(p.marks?.mcq),q,
+    qnotes:Object.fromEntries(Object.entries(p.qnotes||{}).filter(([,v])=>typeof v==='string')),
+    wrong:Array.isArray(p.wrong)?p.wrong.filter(Number.isInteger):[]};
 };
-const save=p=>api.savePaper({id:p.id,subject:'chemistry',name:p.name,date:p.date,created:p.created,notes:p.notes,
+const save=p=>api.savePaper({id:p.id,subject:'chemistry',name:p.name,date:p.date,created:p.created,notes:p.notes,qnotes:p.qnotes,wrong:p.wrong,
   marks:{mcq:p.mcq,...Object.fromEntries(Object.entries(p.q).map(([n,v])=>['q'+n,v]))}});
 
 function toast(text,action,fn){
@@ -473,12 +592,21 @@ function close(d){if(!d.open||d.classList.contains('closing'))return;if(still)re
 
 /* add / edit pop-up */
 let draft,step=0,editing=null;
-const blank=()=>({name:'',date:today(),mcq:'',q:{},pick:{a:[],b:[]}});
-const field=(n)=>`<label>Question ${n} (out of ${max(n)})<input data-n="${n}" type="number" inputmode="decimal" min="0" max="${max(n)}" value="${esc(draft.q[n]??'')}"></label>`;
+const blank=()=>({name:'',date:today(),mcq:'',q:{},pick:{a:[],b:[]},qnotes:{},wrong:[],shown:new Set()});
+const noteBox=(k,hint)=>draft.shown.has(k)||draft.qnotes[k]
+  ?`<textarea data-note="${k}" id="note-${k}" aria-label="Note for ${label(k)}" placeholder="${hint}">${esc(draft.qnotes[k]||'')}</textarea>`
+  :`<button type="button" class="addnote" data-open="${k}">＋ Add note</button>`;
+function wrongBox(){
+  if(!draft.shown.has('wrong')&&!draft.wrong.length)return '<button type="button" class="addnote" data-open="wrong">＋ Add wrong question numbers</button>';
+  return `<div><div class="mute">Tap the numbers you got wrong (<b id="wcount">${draft.wrong.length}</b> picked)</div><div class="grid50">${Array.from({length:50},(_,i)=>`<button type="button" data-wrong="${i+1}" aria-pressed="${draft.wrong.includes(i+1)}">${i+1}</button>`).join('')}</div></div>`;
+}
+const field=n=>`<div class="${draft.shown.has('q'+n)||draft.qnotes['q'+n]?'wide':''}"><label>Question ${n} (out of ${max(n)})<input data-n="${n}" type="number" inputmode="decimal" min="0" max="${max(n)}" value="${esc(draft.q[n]??'')}"></label>${noteBox('q'+n,'What went wrong?')}</div>`;
 function parsed(){
   const q={},active=[...ST,...draft.pick.a,...draft.pick.b];
   for(const n of active)if(draft.q[n]!=null&&draft.q[n]!=='')q[n]=Number(draft.q[n]);
-  return {name:draft.name.trim(),date:draft.date||today(),mcq:draft.mcq===''?null:Number(draft.mcq),q};
+  const qnotes={};
+  for(const k of ['mcq',...active.map(n=>'q'+n)])if(draft.qnotes[k]?.trim())qnotes[k]=draft.qnotes[k].trim();
+  return {name:draft.name.trim(),date:draft.date||today(),mcq:draft.mcq===''?null:Number(draft.mcq),q,qnotes,wrong:[...draft.wrong].sort((a,b)=>a-b)};
 }
 function problem(at){
   const p=parsed();
@@ -495,7 +623,7 @@ function essays(part,nums,label){
 function renderForm(){
   $('steps').innerHTML=['MCQ','Structured','Essay'].map((l,i)=>`<button type="button" data-step="${i}" ${i===step?'aria-current="step"':''}>${l}</button>`).join('');
   $('form').innerHTML=`<div class="page">${[
-    ()=>`<label>Paper name<input data-k="name" maxlength="60" placeholder="Full paper 14" value="${esc(draft.name)}"></label>${!editing&&nextNames().length>1?`<div class="chips" style="margin:-4px 0 0;flex-wrap:wrap">${nextNames().map(n=>`<button type="button" data-name="${esc(n)}" aria-pressed="${n===draft.name}">${esc(n)}</button>`).join('')}</div>`:''}<label>Date<input data-k="date" type="date" value="${esc(draft.date)}"></label><label>MCQ correct answers (out of 50)<input data-k="mcq" type="number" inputmode="numeric" min="0" max="50" value="${esc(draft.mcq)}"></label>`,
+    ()=>`<label>Paper name<input data-k="name" maxlength="60" placeholder="Full paper 14" value="${esc(draft.name)}"></label>${!editing&&nextNames().length>1?`<div class="chips" style="margin:-4px 0 0;flex-wrap:wrap">${nextNames().map(n=>`<button type="button" data-name="${esc(n)}" aria-pressed="${n===draft.name}">${esc(n)}</button>`).join('')}</div>`:''}<label>Date<input data-k="date" type="date" value="${esc(draft.date)}"></label><label>MCQ correct answers (out of 50)<input data-k="mcq" type="number" inputmode="numeric" min="0" max="50" value="${esc(draft.mcq)}"></label>${wrongBox()}<div>${noteBox('mcq','Topics to revise')}</div>`,
     ()=>`<p class="mute">Leave a box empty if you have no mark for it.</p><div class="two">${ST.map(field).join('')}</div>`,
     ()=>essays('a',EA,'Part A')+essays('b',EB,'Part B')
   ][step]()}</div>`;
@@ -515,7 +643,7 @@ function nextNames(){
 }
 function openPaper(p){
   editing=p?.id||null;step=0;draft=blank();if(!p)draft.name=nextNames()[0]||'';
-  if(p){Object.assign(draft,{name:p.name,date:p.date,mcq:p.mcq??'',q:{...p.q}});draft.pick={a:EA.filter(n=>p.q?.[n]!=null),b:EB.filter(n=>p.q?.[n]!=null)}}
+  if(p){Object.assign(draft,{name:p.name,date:p.date,mcq:p.mcq??'',q:{...p.q},qnotes:{...p.qnotes},wrong:[...p.wrong]});draft.pick={a:EA.filter(n=>p.q?.[n]!=null),b:EB.filter(n=>p.q?.[n]!=null)}}
   $('ptitle').textContent=p?'Edit paper':'Add a paper';renderForm();open($('paper'));
 }
 function fail([at,msg]){step=at;renderForm();$('err').textContent=msg;const d=$('paper');d.classList.add('shake');setTimeout(()=>d.classList.remove('shake'),400)}
@@ -534,7 +662,7 @@ async function next(){
   catch{$('err').textContent='Could not save. Your marks are still here, so try again.'}
   $('next').disabled=false;
 }
-$('form').addEventListener('input',e=>{const t=e.target;if(t.dataset.k)draft[t.dataset.k]=t.value;else draft.q[t.dataset.n]=t.value;$('err').textContent='';live()});
+$('form').addEventListener('input',e=>{const t=e.target;if(t.dataset.note)draft.qnotes[t.dataset.note]=t.value;else if(t.dataset.k)draft[t.dataset.k]=t.value;else draft.q[t.dataset.n]=t.value;$('err').textContent='';live()});
 $('form').onsubmit=e=>e.preventDefault();
 $('form').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();next()}};
 $('next').onclick=next;$('back').onclick=()=>{step--;renderForm()};
@@ -550,13 +678,21 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if('close' in d)close(b.closest('dialog'));
   if(d.sub)go(d.sub);
-  if(d.view&&d.view!==viewing){viewing=d.view;refresh();animate()}
-  if(d.fb){const p=papers.find(x=>x.id===d.fb);attach={owner:viewing,paperId:p.id,name:p.name,field:'paper'};openInbox()}
+  if(d.page){view=d.page;hit=null;motion=true;renderSubject()}
+  if(d.tab){noteTab=d.tab;hit=null;noteLimit=10;renderSubject()}
+  if(d.qkey){noteQ=d.qkey;hit=null;noteLimit=10;renderSubject()}
+  if(d.toggle){openNotes.has(d.toggle)?openNotes.delete(d.toggle):openNotes.add(d.toggle);hit=null;renderSubject()}
+  if('more' in d){noteLimit+=10;renderSubject()}
+  if(d.goto)openNote('paper',d.goto);
+  if(d.view&&d.view!==viewing){viewing=d.view;noteLimit=10;openNotes.clear();refresh();motion=true;render();animate()}
+  if(d.fb){const [id,key]=d.fb.split(':'),p=papers.find(x=>x.id===id);attach={owner:viewing,paperId:id,name:p.name,field:key||'paper'};openInbox()}
   if('add' in d)openPaper();
   if(d.edit)openPaper(papers.find(p=>p.id===d.edit));
-  if(d.metric){metric=d.metric;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawMain()}
-  if(d.group){group=d.group;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));const m=$('minis');m.style.animation='none';void m.offsetWidth;m.style.animation='';drawQuestions()}
+  if(d.metric){motion=true;metric=d.metric;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawMain()}
+  if(d.group){motion=true;group=d.group;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));const m=$('minis');m.style.animation='none';void m.offsetWidth;m.style.animation='';drawQuestions()}
   if(d.name){draft.name=d.name;renderForm()}
+  if(d.open){draft.shown.add(d.open);const at=$('form').scrollTop;renderForm();$('form').scrollTop=at;$('note-'+d.open)?.focus()}
+  if(d.wrong){const n=+d.wrong,i=draft.wrong.indexOf(n);i<0?draft.wrong.push(n):draft.wrong.splice(i,1);b.setAttribute('aria-pressed',i<0);$('wcount').textContent=draft.wrong.length}
   if(d.step){const bad=problem(0);if(+d.step>step&&bad&&bad[0]<+d.step)return fail(bad);step=+d.step;renderForm()}
   if(d.chip){const part=d.chip[0],n=+d.chip.slice(1),list=draft.pick[part];
     if(list.includes(n))draft.pick[part]=list.filter(x=>x!==n);
@@ -596,7 +732,7 @@ $('file').onchange=async e=>{
   catch{$('pmsg').textContent="Couldn't import that file. Use a backup from this tracker."}
 };
 
-let rz,width=innerWidth;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(innerWidth!==width){width=innerWidth;if(current)renderSubject()}},200)});
+let rz,width=innerWidth;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(innerWidth!==width){width=innerWidth;if(current){motion=false;renderSubject()}}},200)});
 /* inbox */
 const EMOJI=['❤️','😂','😮','😢','👏','🔥'];
 let shown=new Set();
@@ -615,12 +751,12 @@ ${openBar===m.id?`<div class="bar">${EMOJI.map(r=>`<button data-react="${r}" dat
   shown=new Set(msgs.map(m=>m.id));
   if(atEnd)box.scrollTop=box.scrollHeight;
 }
-const FIELDS=[['paper','Whole paper'],['total','Total'],['mcq','MCQ'],...ALL.map(n=>['q'+n,'Q'+n]),['notes','Notes']];
+const FIELDS=[['paper','Whole paper'],['total','Total'],['mcq','MCQ'],['p2','Paper II'],...ALL.map(n=>['q'+n,'Q'+n]),['notes','Notes']];
 function showAttach(){
   $('attach').hidden=!attach;if(!attach)return;
   $('about').textContent=`Feedback on ${nameOf(attach.owner)}: ${attach.name}`;
   const p=(all[attach.owner]||[]).find(x=>x.id===attach.paperId);
-  $('fields').innerHTML=FIELDS.filter(([k])=>k==='paper'||k==='total'||(k==='mcq'?p?.mcq!=null:k==='notes'?p?.notes:p?.q[k.slice(1)]!=null))
+  $('fields').innerHTML=FIELDS.filter(([k])=>k===attach.field||k==='paper'||k==='total'||(k==='mcq'?p?.mcq!=null:k==='p2'?p&&score(p).p2!=null:k==='notes'?p&&(p.notes||p.wrong.length||Object.keys(p.qnotes).length):p?.q[k.slice(1)]!=null))
     .map(([k,l])=>`<button type="button" data-field="${k}" aria-pressed="${attach.field===k}">${l}</button>`).join('');
 }
 $('fields').onclick=e=>{const k=e.target.closest('[data-field]')?.dataset.field;if(k){attach.field=k;showAttach();$('text').focus()}};
