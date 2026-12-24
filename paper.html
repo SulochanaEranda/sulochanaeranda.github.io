@@ -17,7 +17,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;700&display=swap">
 <style>
 :root{--bg:#eef1fa;--card:#fff;--ink:#141a33;--mute:#5a6284;--line:#dde1ef;--chem:#0a8f7a;--maths:#2f63d8;--phys:#8a47c4;--acc:var(--chem);--bad:#c0362c;--on:#fff;--ease:cubic-bezier(.2,.8,.2,1)}
-@media(prefers-color-scheme:dark){:root{--bg:#0d1122;--card:#171c33;--ink:#e9ecfa;--mute:#9aa2c4;--line:#2a3150;--chem:#2fbfa3;--maths:#6f9bff;--phys:#bd85ee;--bad:#ff8b80;--on:#0d1122}}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1122;--card:#171c33;--ink:#e9ecfa;--mute:#9aa2c4;--line:#2a3150;--chem:#2fbfa3;--maths:#6f9bff;--phys:#bd85ee;--bad:#ff8b80;--on:#0d1122}}
+:root[data-theme=dark]{--bg:#0d1122;--card:#171c33;--ink:#e9ecfa;--mute:#9aa2c4;--line:#2a3150;--chem:#2fbfa3;--maths:#6f9bff;--phys:#bd85ee;--bad:#ff8b80;--on:#0d1122;color-scheme:dark}:root[data-theme=light]{color-scheme:light}
 *{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg);color:var(--ink);font:15px/1.5 Figtree,system-ui,sans-serif;min-height:100vh}
 h1,h2,h3,.num{font-family:"Bricolage Grotesque",Figtree,sans-serif;line-height:1.15}h1{font-size:clamp(28px,6vw,42px);font-weight:800}h2{font-size:19px}h3{font-size:15px}
 .mute{color:var(--mute);font-size:13px}.num{font-variant-numeric:tabular-nums;font-weight:800}
@@ -45,6 +46,9 @@ select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--
 textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-top:6px;min-height:110px;resize:vertical;field-sizing:content;line-height:1.55}
 .grid50{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:5px;margin-top:8px}.grid50 button{padding:7px 0;border-radius:10px;font-size:13px}.grid50 button[aria-pressed=true]{background:var(--bad);border-color:var(--bad);color:var(--on)}
 </style>
+<style>#theme{width:46px;height:46px;padding:0;font-size:20px;flex:none}.tools{margin-left:auto}
+.qsec{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.qsec b{width:84px;font-size:13px;color:var(--mute)}.qsec button{padding:6px 14px}.qsec button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}</style>
+<script>try{const t=localStorage.getItem('paperTheme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
 </head>
 <body>
 <style>
@@ -59,7 +63,7 @@ textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(
 .level{transition:transform 1.3s var(--ease)}
 @media(max-width:640px){.sub{display:grid;grid-template-columns:80px 1fr;text-align:left;column-gap:16px;row-gap:0}.sub svg{grid-row:span 3;width:80px;height:100px}}
 </style>
-<header class="top"><button id="home" hidden>‹ Subjects</button><div class="seg who" id="who" role="group" aria-label="Whose dashboard" hidden></div><div class="tools"><button id="inboxbtn" aria-label="Open inbox" hidden>💬<b id="badge" hidden></b></button><button class="ava" id="avatar" aria-label="Open profile" hidden></button></div></header>
+<header class="top"><button id="home" hidden>‹ Subjects</button><div class="seg who" id="who" role="group" aria-label="Whose dashboard" hidden></div><div class="tools"><button id="theme" type="button"></button><button id="inboxbtn" aria-label="Open inbox" hidden>💬<b id="badge" hidden></b></button><button class="ava" id="avatar" aria-label="Open profile" hidden></button></div></header>
 <p class="banner" id="banner" hidden></p>
 <main>
 <section id="login" class="view panel empty"><h1>For us ♥️</h1><p class="mute" id="status" role="status">Loading…</p><button class="go" id="signin" hidden>Sign in with Google</button></section>
@@ -123,7 +127,7 @@ dialog.closing{animation:pop .22s reverse forwards}
 <label>Your name<input id="pname" maxlength="30" placeholder="What should we call you?"></label>
 <button class="go" id="psave">Save</button>
 <div class="stack" id="mineonly">
-<label>Note shown to your partner under their greeting<input id="pnote" maxlength="200" placeholder="hey beloved"></label>
+<label>Say something babyy 💌<input id="pnote" maxlength="200" placeholder="say something babyy"></label>
 <h3>Your data</h3>
 <button id="exjson">Download backup</button><button id="excsv">Download marks as spreadsheet (CSV)</button><button id="imp">Import a backup</button>
 <input type="file" id="file" accept=".json,application/json" hidden>
@@ -369,6 +373,10 @@ const ST=[1,2,3,4],EA=[5,6,7],EB=[8,9,10],ALL=[...ST,...EA,...EB],max=n=>n<5?100
 let papers=[],ready=false,current=null,metric='total',group='st',sig='';
 let me=null,viewing=null,partnerId=null,users={},all={},msgs=[],attach=null,openBar=null;
 const mine=()=>viewing===me;
+const isDark=()=>(document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'))==='dark';
+function themeIcon(){const b=document.getElementById('theme');b.textContent=isDark()?'☀️':'🌙';b.setAttribute('aria-label',isDark()?'Switch to light mode':'Switch to night mode')}
+document.getElementById('theme').onclick=()=>{const t=isDark()?'light':'dark';document.documentElement.dataset.theme=t;try{localStorage.setItem('paperTheme',t)}catch{}themeIcon()};
+themeIcon();
 let motion=true,view='charts',noteTab='paper',noteSort='new',noteQ='mcq',noteLimit=10,hit=null;
 const openNotes=new Set();
 const nameOf=api.displayName,picOf=api.picture;
@@ -378,9 +386,14 @@ const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4)
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
+// all structured questions, plus the two highest essays in each part
+function counted(p){
+  const best=part=>part.filter(n=>p.q?.[n]!=null).sort((a,b)=>p.q[b]-p.q[a]).slice(0,2);
+  return [...ST,...best(EA),...best(EB)];
+}
 function score(p){
   const q=p.q||{},has=n=>q[n]!=null,sum=a=>a.reduce((t,n)=>t+(q[n]||0),0);
-  const mcq=p.mcq==null?null:p.mcq*2,p2=ALL.some(has)?sum(ALL)/10:null;
+  const mcq=p.mcq==null?null:p.mcq*2,p2=ALL.some(has)?sum(counted(p))/10:null;
   return {mcq,p2,total:mcq!=null&&p2!=null?(mcq+p2)/2:null};
 }
 const sorted=(list=papers)=>[...list].sort((a,b)=>(a.date+a.created).localeCompare(b.date+b.created));
@@ -453,7 +466,7 @@ function order(list,score){
   });
 }
 const noteBody=(p,k)=>`${k==='mcq'&&p.wrong.length?`<div class="mute" style="margin-top:8px">Got wrong</div><div class="wrongs">${p.wrong.map(n=>`<span>${n}</span>`).join('')}</div>`:''}${p.qnotes[k]?`<p class="ntext">${esc(p.qnotes[k])}</p>`:hasNote(p,k)?'':'<p class="mute">No note</p>'}`;
-const markOf=(p,k)=>value(p,k)==null?'no mark':`${value(p,k)}/${k==='mcq'?50:max(+k.slice(1))}`;
+const markOf=(p,k)=>value(p,k)==null?'no mark':`${value(p,k)}/${k==='mcq'?50:max(+k.slice(1))}${k!=='mcq'&&!counted(p).includes(+k.slice(1))?' (not counted)':''}`;
 const fbButton=(p,k)=>`<button data-fb="${esc(p.id)}${k?':'+k:''}" aria-label="Feedback">💬 </button>`;
 function paperCard(p){
   const shown=openNotes.has(p.id),total=score(p).total;
@@ -478,7 +491,7 @@ function notesHTML(){
   setTimeout(feedbackCounts);
   return `<div class="bar2"><div class="seg">${[['paper','By paper'],['question','By question']].map(([k,l])=>`<button data-tab="${k}" aria-pressed="${k===noteTab}">${l}</button>`).join('')}</div>
 <select id="sort" aria-label="Sort notes">${[['new','Newest first'],['old','Oldest first'],['high','Highest marks'],['low','Lowest marks']].map(([k,l])=>`<option value="${k}" ${k===noteSort?'selected':''}>${l}</option>`).join('')}</select></div>
-${noteTab==='question'?`<div class="qpick">${KEYS.map(k=>`<button data-qkey="${k}" aria-pressed="${k===noteQ}">${k==='mcq'?'MCQ':k.toUpperCase()}</button>`).join('')}</div>${noteQ==='mcq'&&top.length?`<div class="ncard"><b>Most often wrong</b><div class="wrongs">${top.map(([n,c])=>`<span>${n} ×${c}</span>`).join('')}</div></div>`:''}`:''}
+${noteTab==='question'?`${[['MCQ',['mcq']],['Structured',ST.map(n=>'q'+n)],['Essay A',EA.map(n=>'q'+n)],['Essay B',EB.map(n=>'q'+n)]].map(([title,keys])=>`<div class="qsec"><b>${title}</b>${keys.map(k=>`<button data-qkey="${k}" aria-pressed="${k===noteQ}">${k==='mcq'?'MCQ':k.toUpperCase()}</button>`).join('')}</div>`).join('')}${noteQ==='mcq'&&top.length?`<div class="ncard"><b>Most often wrong</b><div class="wrongs">${top.map(([n,c])=>`<span>${n} ×${c}</span>`).join('')}</div></div>`:''}`:''}
 ${list.slice(0,noteLimit).map(noteTab==='paper'?paperCard:questionCard).join('')||'<p class="mute">Nothing here yet.</p>'}
 ${list.length>noteLimit?`<button data-more style="display:block;margin:0 auto">Show more (${list.length-noteLimit})</button>`:''}`;
 }
@@ -616,9 +629,14 @@ function problem(at){
   if(at===2&&p.mcq==null&&!Object.keys(p.q).length)return [0,'Enter at least one mark.'];
   return null;
 }
-function live(){const s=score(parsed());$('live').textContent=s.total!=null?`Total ${fmt(s.total)}%`:s.mcq!=null?`MCQ ${fmt(s.mcq)}%`:s.p2!=null?`Paper II ${fmt(s.p2)}%`:''}
+function live(){const p=parsed(),s=score(p),using=counted(p);
+  for(const [part,nums] of [['a',EA],['b',EB]]){
+    const el=$('count-'+part);if(!el)continue;
+    const done=nums.filter(n=>p.q[n]!=null);
+    el.textContent=done.length>2?`Counting ${done.filter(n=>using.includes(n)).map(n=>'Q'+n).join(' and ')}. The other one is saved but not counted.`:'';
+  }$('live').textContent=s.total!=null?`Total ${fmt(s.total)}%`:s.mcq!=null?`MCQ ${fmt(s.mcq)}%`:s.p2!=null?`Paper II ${fmt(s.p2)}%`:''}
 function essays(part,nums,label){
-  return `<div><h3>Essay ${label}</h3><p class="mute">Tap the 2 questions you did.</p><div class="chips">${nums.map(n=>`<button type="button" data-chip="${part}${n}" aria-pressed="${draft.pick[part].includes(n)}">Q${n}</button>`).join('')}</div><div class="two">${[...draft.pick[part]].sort((a,b)=>a-b).map(field).join('')}</div></div>`;
+  return `<div><h3>Essay ${label}</h3><p class="mute">Tap every question you did. Your best 2 count.</p><div class="chips">${nums.map(n=>`<button type="button" data-chip="${part}${n}" aria-pressed="${draft.pick[part].includes(n)}">Q${n}</button>`).join('')}</div><div class="two">${[...draft.pick[part]].sort((a,b)=>a-b).map(field).join('')}</div><p class="mute" id="count-${part}"></p></div>`;
 }
 function renderForm(){
   $('steps').innerHTML=['MCQ','Structured','Essay'].map((l,i)=>`<button type="button" data-step="${i}" ${i===step?'aria-current="step"':''}>${l}</button>`).join('');
@@ -662,7 +680,12 @@ async function next(){
   catch{$('err').textContent='Could not save. Your marks are still here, so try again.'}
   $('next').disabled=false;
 }
-$('form').addEventListener('input',e=>{const t=e.target;if(t.dataset.note)draft.qnotes[t.dataset.note]=t.value;else if(t.dataset.k)draft[t.dataset.k]=t.value;else draft.q[t.dataset.n]=t.value;$('err').textContent='';live()});
+$('form').addEventListener('input',e=>{const t=e.target;
+  if(t.type==='number'&&t.value!==''){
+    const top=Number(t.max),n=Number(t.value);
+    if(n>top){t.value=top;setTimeout(()=>$('err').textContent=`The most for this one is ${top}.`)}
+    else if(n<0)t.value=0;
+  }if(t.dataset.note)draft.qnotes[t.dataset.note]=t.value;else if(t.dataset.k)draft[t.dataset.k]=t.value;else draft.q[t.dataset.n]=t.value;$('err').textContent='';live()});
 $('form').onsubmit=e=>e.preventDefault();
 $('form').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();next()}};
 $('next').onclick=next;$('back').onclick=()=>{step--;renderForm()};
@@ -696,8 +719,7 @@ document.addEventListener('click',async e=>{
   if(d.step){const bad=problem(0);if(+d.step>step&&bad&&bad[0]<+d.step)return fail(bad);step=+d.step;renderForm()}
   if(d.chip){const part=d.chip[0],n=+d.chip.slice(1),list=draft.pick[part];
     if(list.includes(n))draft.pick[part]=list.filter(x=>x!==n);
-    else if(list.length<2)list.push(n);
-    else return $('err').textContent='You can pick only 2. Tap a chosen one to swap it.';
+    else list.push(n);
     renderForm()}
   if(d.del){const p=papers.find(x=>x.id===d.del);if(!p)return;
     try{await api.deletePaper(p.id);toast('Paper deleted','Undo',()=>save(p).catch(()=>toast('Could not restore it')))}catch{toast('Could not delete. Try again.')}}
