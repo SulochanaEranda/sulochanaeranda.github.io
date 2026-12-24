@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Paper marks (backend test)</title>
+<style>
+body{font:15px/1.5 system-ui,sans-serif;max-width:640px;margin:auto;padding:14px}
+section{border:1px solid #ccc;border-radius:10px;padding:12px;margin:12px 0}
+input,textarea,button{font:inherit;padding:6px 10px;margin:3px 0}textarea{width:100%;box-sizing:border-box}
+img.face{width:44px;height:44px;border-radius:50%;vertical-align:middle;object-fit:cover}
+img.gif{display:block;max-width:220px}.marks input{width:64px}small{color:#666}[hidden]{display:none}
+</style>
+</head>
+<body>
+<h2>Paper marks: backend test page</h2>
+<p id="status">Loading…</p>
+<button id="signin" hidden>Sign in with Google</button>
+
+<div id="app" hidden>
+  <button id="meBtn">My dashboard</button> <button id="otherBtn">Partner's dashboard</button> <button id="signout">Sign out</button>
+  <h3 id="hello"></h3><p id="welcome"></p>
+
+  <section>
+    <b>Profile being viewed</b><br><img class="face" id="face" alt=""> <input id="name" maxlength="30" aria-label="Name"> <button id="saveName">Save name</button><br>
+    Picture: <input type="file" id="pic" accept="image/*">
+    <div><input id="note" maxlength="200" placeholder="Note to show your partner" size="30"> <button id="saveNote">Save note</button></div>
+  </section>
+
+  <section>
+    <b>Papers</b>
+    <form id="form">
+      <input id="pname" placeholder="Full paper 14" required> <input id="pdate" type="date" aria-label="Date">
+      <div class="marks" id="inputs"></div>
+      <textarea id="notes" placeholder="Notes"></textarea>
+      <button>Save paper</button>
+    </form>
+    <div id="list"></div>
+  </section>
+
+  <section>
+    <b>Chat <span id="unread"></span></b> <button id="read">Mark read</button>
+    <div id="chat"></div>
+    <div id="about" hidden></div>
+    <div id="emojis"></div>
+    <form id="send"><input id="text" placeholder="Message, or a .gif link" size="28" aria-label="Message"> <button>Send</button></form>
+  </section>
+
+  <section><b>Backup</b><br><button id="backup">Download backup</button> Import: <input type="file" id="import" accept=".json"></section>
+</div>
+<script type="module" src="paper/test-page.js"></script>
+</body>
+</html>
