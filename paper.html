@@ -3,52 +3,142 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A/L Paper Marks Tracker</title>
 <meta name="robots" content="noindex">
-<title>Paper marks (backend test)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;700&display=swap">
 <style>
-body{font:15px/1.5 system-ui,sans-serif;max-width:640px;margin:auto;padding:14px}
-section{border:1px solid #ccc;border-radius:10px;padding:12px;margin:12px 0}
-input,textarea,button{font:inherit;padding:6px 10px;margin:3px 0}textarea{width:100%;box-sizing:border-box}
-img.face{width:44px;height:44px;border-radius:50%;vertical-align:middle;object-fit:cover}
-img.gif{display:block;max-width:220px}.marks input{width:64px}small{color:#666}[hidden]{display:none}
+:root{--bg:#eef1fa;--card:#fff;--ink:#141a33;--mute:#5a6284;--line:#dde1ef;--chem:#0a8f7a;--maths:#2f63d8;--phys:#8a47c4;--acc:var(--chem);--bad:#c0362c;--on:#fff;--ease:cubic-bezier(.2,.8,.2,1)}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1122;--card:#171c33;--ink:#e9ecfa;--mute:#9aa2c4;--line:#2a3150;--chem:#2fbfa3;--maths:#6f9bff;--phys:#bd85ee;--bad:#ff8b80;--on:#0d1122}}
+*{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg);color:var(--ink);font:15px/1.5 Figtree,system-ui,sans-serif;min-height:100vh}
+h1,h2,h3,.num{font-family:"Bricolage Grotesque",Figtree,sans-serif;line-height:1.15}h1{font-size:clamp(28px,6vw,42px);font-weight:800}h2{font-size:19px}h3{font-size:15px}
+.mute{color:var(--mute);font-size:13px}.num{font-variant-numeric:tabular-nums;font-weight:800}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 18px;font-weight:500;transition:transform .2s var(--ease),background .2s,border-color .2s}
+button:hover{border-color:var(--acc)}button:active{transform:scale(.96)}button.go{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:700}button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}[hidden]{display:none!important}
+input{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:12px;background:var(--bg);transition:border-color .2s}input:focus{border-color:var(--acc)}
+label{display:block;font-size:13px;color:var(--mute)}label input{margin-top:4px;font-size:16px;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<h2>Paper marks: backend test page</h2>
-<p id="status">Loading…</p>
-<button id="signin" hidden>Sign in with Google</button>
+<style>
+.top,main{max-width:980px;margin:auto;padding:16px}.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#home{font-weight:700}.ava{width:46px;height:46px;border-radius:50%;padding:0;overflow:hidden;background:var(--acc);color:var(--on);font-weight:800;font-size:18px;border:2px solid var(--card)}
+.ava img{width:100%;height:100%;object-fit:cover;display:block}
+.view{animation:enter .45s var(--ease)}@keyframes enter{from{opacity:0;transform:translateY(14px)}}
+.subs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:26px}@media(max-width:640px){.subs{grid-template-columns:1fr}}
+.sub{--acc:var(--c);text-align:left;border-radius:24px;padding:20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
+.sub:hover{transform:translateY(-6px)}.sub svg{width:120px;height:150px}.sub .num{font-size:30px;color:var(--c)}
+.wave{animation:wave 3.2s linear infinite}@keyframes wave{to{transform:translateX(-60px)}}
+.level{transition:transform 1.3s var(--ease)}
+@media(max-width:640px){.sub{display:grid;grid-template-columns:80px 1fr;text-align:left;column-gap:16px;row-gap:0}.sub svg{grid-row:span 3;width:80px;height:100px}}
+</style>
+<header class="top"><button id="home" hidden>‹ Subjects</button><div class="seg who" id="who" role="group" aria-label="Whose dashboard" hidden></div><div class="tools"><button id="inboxbtn" aria-label="Open inbox" hidden>💬<b id="badge" hidden></b></button><button class="ava" id="avatar" aria-label="Open profile" hidden></button></div></header>
+<p class="banner" id="banner" hidden></p>
+<main>
+<section id="login" class="view panel empty"><h1>Our paper marks</h1><p class="mute" id="status" role="status">Loading…</p><button class="go" id="signin" hidden>Sign in with Google</button></section>
+<section id="chooser" class="view" hidden><h1 id="hello">Which subject today?</h1><p id="welcome" style="font-size:18px;color:var(--acc);font-weight:700;overflow-wrap:anywhere"></p><p class="mute">Each flask fills to the latest mark.</p><div class="subs" id="subs"></div></section>
 
-<div id="app" hidden>
-  <button id="meBtn">My dashboard</button> <button id="otherBtn">Partner's dashboard</button> <button id="signout">Sign out</button>
-  <h3 id="hello"></h3><p id="welcome"></p>
+<style>
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.panel{background:var(--card);border-radius:22px;padding:18px;margin-bottom:16px}
+.stats{display:flex;gap:28px;flex-wrap:wrap;margin:4px 0 8px}.stats .num{display:block;font-size:28px}.stats div:first-child .num{font-size:46px;color:var(--acc)}
+.stats div{align-self:flex-end}
+.seg{display:inline-flex;background:var(--bg);border-radius:999px;padding:4px}.seg button{border:0;background:none;padding:6px 14px}.seg button[aria-pressed=true]{background:var(--acc);color:var(--on)}
+.chart{position:relative;touch-action:pan-y}.chart svg{display:block;width:100%;overflow:visible}
+.draw{stroke-dasharray:1;animation:draw 1.1s var(--ease) both}@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.fade{animation:fade .8s .35s both}@keyframes fade{from{opacity:0}}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:10px;padding:5px 10px;font-size:12px;white-space:nowrap;transform:translate(-50%,-125%);z-index:2}
+.minis{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));margin:12px 0 18px;animation:enter .4s var(--ease)}
+.mini{background:var(--card);border-radius:20px;padding:18px}.mini .chart{margin-top:14px}
+.qtabs{display:flex;max-width:100%;overflow-x:auto;margin-top:10px;background:var(--card)}.qtabs button{white-space:nowrap;flex:1}
+.papers{max-height:380px;overflow-y:auto;overscroll-behavior:contain;margin-top:6px;padding-right:8px;scrollbar-width:thin;scrollbar-color:var(--mute) transparent}
+.mini header{display:flex;justify-content:space-between;align-items:baseline}
+.mini .num{font-size:22px}.up{color:var(--chem)}.down{color:var(--bad)}
+.row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}.row:last-child{border:0}.row>div:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.row .num{font-size:20px}.row button{padding:5px 11px;font-size:13px}
+.empty{text-align:center;padding:40px 16px}.empty p{margin:6px 0 16px}
+</style>
+<section id="subject" hidden></section>
+</main>
 
-  <section>
-    <b>Profile being viewed</b><br><img class="face" id="face" alt=""> <input id="name" maxlength="30" aria-label="Name"> <button id="saveName">Save name</button><br>
-    Picture: <input type="file" id="pic" accept="image/*">
-    <div><input id="note" maxlength="200" placeholder="Note to show your partner" size="30"> <button id="saveNote">Save note</button></div>
-  </section>
-
-  <section>
-    <b>Papers</b>
-    <form id="form">
-      <input id="pname" placeholder="Full paper 14" required> <input id="pdate" type="date" aria-label="Date">
-      <div class="marks" id="inputs"></div>
-      <textarea id="notes" placeholder="Notes"></textarea>
-      <button>Save paper</button>
-    </form>
-    <div id="list"></div>
-  </section>
-
-  <section>
-    <b>Chat <span id="unread"></span></b> <button id="read">Mark read</button>
-    <div id="chat"></div>
-    <div id="about" hidden></div>
-    <div id="emojis"></div>
-    <form id="send"><input id="text" placeholder="Message, or a .gif link" size="28" aria-label="Message"> <button>Send</button></form>
-  </section>
-
-  <section><b>Backup</b><br><button id="backup">Download backup</button> Import: <input type="file" id="import" accept=".json"></section>
+<style>
+dialog{border:0;padding:0;background:var(--card);color:var(--ink);border-radius:26px;width:min(520px,calc(100vw - 20px));max-height:92vh;margin:auto;overflow:hidden}
+dialog[open]{animation:pop .4s var(--ease);display:flex;flex-direction:column}dialog::backdrop{background:#0a0d1c99;backdrop-filter:blur(5px)}
+@keyframes pop{from{opacity:0;transform:translateY(40px) scale(.95)}}
+dialog.closing{animation:pop .22s reverse forwards}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:18px 20px 10px}.x{width:38px;height:38px;padding:0}
+.db{padding:4px 20px 16px;overflow:auto;flex:1;min-height:0}.df{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 20px;border-top:1px solid var(--line)}
+.steps{display:flex;gap:6px;padding:0 20px 12px}.steps button{flex:1;border:0;border-radius:0;background:none;border-bottom:4px solid var(--line);padding:4px;font-size:13px}.steps button[aria-current=step]{border-color:var(--acc);font-weight:700}
+.page{display:grid;gap:12px;animation:slide .35s var(--ease)}@keyframes slide{from{opacity:0;transform:translateX(24px)}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chips{display:flex;gap:8px;margin:6px 0 10px}.chips button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+#err{color:var(--bad);font-size:13px;padding:0 20px 6px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:999px;padding:10px 18px;display:flex;gap:12px;align-items:center;z-index:20;animation:rise .35s var(--ease);width:max-content;max-width:calc(100vw - 24px)}
+.toast button{background:none;color:inherit;border-color:currentColor;padding:3px 12px}@keyframes rise{from{opacity:0;translate:0 20px}}
+.bit{position:fixed;width:9px;height:14px;border-radius:2px;z-index:30;pointer-events:none}
+.big-ava{width:96px;height:96px;font-size:36px;margin:auto;display:block}
+.stack{display:grid;gap:12px}
+</style>
+<dialog id="paper" aria-labelledby="ptitle">
+<div class="dh"><h2 id="ptitle">Add a paper</h2><button class="x" data-close aria-label="Close">✕</button></div>
+<div class="steps" id="steps"></div>
+<form id="form" class="db" novalidate></form>
+<p id="err" role="alert"></p>
+<div class="df"><button id="back" type="button">Back</button><span class="mute" id="live"></span><button id="next" type="button" class="go">Next</button></div>
+</dialog>
+<dialog id="profile" aria-labelledby="prtitle">
+<div class="dh"><h2 id="prtitle">Your profile</h2><button class="x" data-close aria-label="Close">✕</button></div>
+<div class="db stack">
+<button class="ava big-ava" id="bigava" aria-label="Change profile picture"></button>
+<div style="text-align:center"><button id="pick">Change picture</button> <button id="nopic">Remove</button></div>
+<input type="file" id="pic" accept="image/*" hidden>
+<label>Your name<input id="pname" maxlength="30" placeholder="What should we call you?"></label>
+<button class="go" id="psave">Save</button>
+<div class="stack" id="mineonly">
+<label>Note shown to your partner under their greeting<input id="pnote" maxlength="200" placeholder="hey beloved"></label>
+<h3>Your data</h3>
+<button id="exjson">Download backup</button><button id="excsv">Download marks as spreadsheet (CSV)</button><button id="imp">Import a backup</button>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<p class="mute">After typing a note, press Save above.</p>
 </div>
-<script type="module" src="paper/test-page.js"></script>
+<p class="mute" id="pmsg" role="status"></p>
+<button id="signout">Sign out</button>
+</div>
+</dialog>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--bg)}.tools{display:flex;gap:8px;align-items:center;margin-left:auto}
+.who{background:var(--card);position:relative}.who button{display:flex;align-items:center;gap:6px;max-width:130px;white-space:nowrap;overflow:hidden}
+.who img{width:22px;height:22px;border-radius:50%;object-fit:cover}
+#inboxbtn{position:relative;width:46px;height:46px;padding:0;font-size:20px}
+#badge{position:absolute;top:-4px;right:-4px;background:var(--bad);color:var(--on);border-radius:99px;min-width:20px;font-size:11px;line-height:20px;animation:pop .4s var(--ease)}
+.banner{max-width:948px;margin:0 auto;padding:8px 16px;border-radius:14px;background:var(--card);text-align:center}
+@media(max-width:560px){.top{flex-wrap:wrap}.who{order:3;width:100%;display:flex}.who button{flex:1;justify-content:center;max-width:none}}
+#inbox{width:min(440px,100vw);height:100dvh;max-height:100dvh;margin:0 0 0 auto;border-radius:24px 0 0 24px}
+#inbox[open]{animation:slidein .4s var(--ease)}#inbox.closing{animation:slidein .22s reverse forwards}@keyframes slidein{from{transform:translateX(100%)}}
+#msgs{display:flex;flex-direction:column;gap:6px;overscroll-behavior:contain}
+.msg{max-width:82%;align-self:flex-start;display:flex;flex-direction:column;align-items:flex-start}.msg.mine{align-self:flex-end;align-items:flex-end}
+.new{animation:enter .35s var(--ease)}
+.bubble{border:0;border-radius:18px;background:var(--bg);padding:9px 13px;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
+.mine .bubble{background:var(--acc);color:var(--on)}.bubble img{display:block;width:220px;max-width:100%;border-radius:12px}
+.ref{display:block;font-size:12px;font-weight:700;opacity:.85}.stamp{font-size:11px;color:var(--mute)}
+.reacts button,.bar button{padding:2px 9px;font-size:14px}.bar{display:flex;gap:4px;margin:4px 0;animation:pop .3s var(--ease);flex-wrap:wrap}
+.compose{border-top:1px solid var(--line);padding:10px 12px;display:grid;gap:8px}.compose .line{display:flex;gap:6px;align-items:center}.compose input{min-width:0}.compose button{padding:9px 13px}
+#gifs{display:grid;gap:8px}#gifgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:230px;overflow:auto}#gifgrid button{padding:0;border-radius:10px;overflow:hidden}#gifgrid img{width:100%;height:100px;object-fit:cover;display:block}
+#attach{background:var(--bg);border-radius:12px;padding:8px 12px;font-size:13px}#attach .line{justify-content:space-between}#attach button{padding:2px 9px}#fields,#quick{display:flex;gap:5px;overflow-x:auto;white-space:nowrap}#fields{margin-top:6px}#fields button[aria-pressed=true]{background:var(--acc);color:var(--on);border-color:var(--acc)}#quick button{padding:2px 8px}
+</style>
+<dialog id="inbox" aria-labelledby="ititle">
+<div class="dh"><h2 id="ititle">Inbox</h2><button class="x" data-close aria-label="Close">✕</button></div>
+<div class="db" id="msgs" aria-live="polite"></div>
+<div class="compose">
+<div id="gifs" hidden><input id="gifq" placeholder="Search GIFs" aria-label="Search GIFs"><div id="gifgrid"></div><span class="mute">Powered By GIPHY</span></div>
+<div id="attach" hidden><div class="line"><span id="about"></span><button type="button" id="unattach" aria-label="Remove paper">✕</button></div><div id="fields"></div></div>
+<div id="quick"></div>
+<form class="line" id="send"><button type="button" id="gifbtn">GIF</button><input id="text" maxlength="1000" placeholder="Message or feedback" aria-label="Message" autocomplete="off"><button class="go">Send</button></form>
+</div>
+</dialog>
+<script>addEventListener('error',e=>{const s=document.getElementById('status');if(e.target===window||e.target.tagName==='SCRIPT')s.textContent='Problem: '+(e.message||'could not load '+e.target.src)+'. Check paper/config.js and the file locations.'},true);</script>
+<script type="module" src="paper/app.js"></script>
 </body>
 </html>
