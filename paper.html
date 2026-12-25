@@ -130,6 +130,9 @@ dialog.closing{animation:pop .22s reverse forwards}
 #plist details button{display:block;width:100%;text-align:left;border-radius:12px;margin-bottom:8px;font-weight:500}
 #plist button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
 .choose{display:block;width:100%;text-align:left;border-radius:12px;margin-bottom:8px;border-style:dashed}.choose.set{border-style:solid;border-color:var(--acc)}
+.psec{margin-top:16px}.punit{margin-top:10px;font-size:13px;color:var(--acc)}
+.pcard .entry header .ptag{flex:1 1 100%;font-size:14px}
+.qsec.units b{width:100%}.qsec.units button{border-radius:12px;padding:6px 11px;font-size:13px;text-align:left}.qsec.units button span{margin-left:6px;font-weight:800;opacity:.75}
 .pname{margin-top:8px;font-weight:700}.pname .mute{display:block;font-weight:400}
 </style>
 <dialog id="mpaper" aria-labelledby="mtitle">
@@ -417,7 +420,7 @@ return { setStatus, start, signIn, signOut, displayName, picture, saveProfile, p
 
 // [unit number, unit, English unit, [[id, practical, English search words]]]
 const UNITS=[[1,"මිනුම්","Measurements",[[1,"වර්නියර් කැලිපරය භාවිතය","vernier caliper"],[2,"මයික්‍රෝමීටර බෝල්ට් අමානය භාවිතය","micrometer screw gauge"],[3,"ගෝලමානය භාවිතය","spherometer"],[4,"චල අන්වීක්ෂය භාවිතය","travelling microscope"]]],[2,"යාන්ත්‍රික විද්‍යාව","Mechanics",[[5,"බල සමාන්තරාස්‍ර නියමය සත්‍යාපනය කිරීම සහ එය භාවිතයෙන් දුන් වස්තුවක ස්කන්ධය සෙවීම","parallelogram of forces mass"],[6,"ඝූර්ණ පිළිබඳ මූලධර්මය භාවිතයෙන් වස්තුවක ස්කන්ධය නිර්ණය කිරීම","principle of moments mass"],[7,"U නළය භාවිතයෙන් ද්‍රවයක සාපේක්ෂ ඝනත්වය සෙවීම","u tube relative density"],[8,"හැයාර් උපකරණය භාවිතයෙන් ද්‍රවයක සාපේක්ෂ ඝනත්වය සෙවීම","hare apparatus relative density"],[9,"බර යෙදූ පරීක්ෂා නළයක් භාවිතයෙන් ද්‍රවයක ඝනත්වය සෙවීම","loaded test tube density"],[10,"සරල අවලම්බය භාවිතයෙන් ගුරුත්වජ ත්වරණය සෙවීම","simple pendulum gravity g"],[11,"හෙලික්සීය දුන්නකින් අවලම්බනය කර ඇති වස්තුවක ස්කන්ධය හා දෝලන කාලාවර්තය අතර සම්බන්ධතාව සත්‍යාපනය කිරීම","helical spring period mass"]]],[3,"දෝලන හා තරංග","Oscillations and waves",[[12,"ධ්වනිමානය භාවිතයෙන් සරිසුලක සංඛ්‍යාතය සෙවීම","sonometer tuning fork frequency"],[13,"ධ්වනිමානය භාවිතයෙන් ඇදි කම්බියක සංඛ්‍යාතය සහ කම්පන දිග අතර සම්බන්ධතාව සත්‍යාපනය කිරීම","sonometer stretched wire vibrating length"],[14,"සංවෘත නළයක් හා එක් සරිසුලක් භාවිතයෙන් වාතයේ ධ්වනි ප්‍රවේගය සහ නළයේ ආන්ත ශෝධනය සෙවීම","resonance tube one fork speed of sound end correction"],[15,"සංවෘත නළයක් හා සරිසුල් කට්ටලයක් භාවිතයෙන් වාතයේ ධ්වනි ප්‍රවේගය සහ නළයේ ආන්ත ශෝධනය සෙවීම","resonance tube set of forks speed of sound end correction"]]],[4,"ප්‍රකාශ විද්‍යාව","Optics",[[16,"චල අන්වීක්ෂය හා වීදුරු කැටයක් භාවිතයෙන් වීදුරුවල වර්තනාංකය සෙවීම","glass block refractive index travelling microscope"],[17,"ප්‍රිස්මයක් තුළින් සිදු වන කිරණයක අපගමනය පරීක්ෂා කර, එමගින් ප්‍රිස්මයේ අවම අපගමන කෝණය සෙවීම","prism deviation minimum angle"],[18,"අවධි කෝණ ක්‍රමයෙන් ප්‍රිස්මයක් තනා ඇති ද්‍රව්‍යයෙහි වර්තනාංකය සෙවීම","prism critical angle refractive index"],[19,"වර්ණාවලිමානය සීරුමාරු කිරීම සහ එය භාවිතයෙන් ප්‍රිස්මයක වර්තක කෝණය සෙවීම","spectrometer adjustment prism angle"],[20,"වර්ණාවලිමානය භාවිතයෙන් ප්‍රිස්මයක අවම අපගමන කෝණය සෙවීම සහ ප්‍රිස්මය තනා ඇති ද්‍රව්‍යයේ වර්තනාංකය සෙවීම","spectrometer minimum deviation refractive index"],[21,"උත්තල / අවතල කාචයක ප්‍රතිබිම්බවල පිහිටුම් සම්පාත ක්‍රමයෙන් ලබා ගැනීම සහ එමගින් කාචයේ නාභීය දුර සෙවීම","convex concave lens focal length"]]],[5,"තාප භෞතික විද්‍යාව","Thermal physics",[[22,"ක්විල් නළය භාවිතයෙන් වායුගෝලීය පීඩනය සෙවීම","quill tube atmospheric pressure"],[23,"නියත පීඩනයේ දී වායුවක පරිමාව හා උෂ්ණත්වය අතර සම්බන්ධතාව සත්‍යාපනය කිරීම","charles law volume temperature"],[24,"නියත පරිමාවේ දී වායුවක පීඩනය සහ නිරපේක්ෂ උෂ්ණත්වය අතර සම්බන්ධතාව සත්‍යාපනය කිරීම","pressure law absolute temperature"],[25,"මිශ්‍රණ ක්‍රමයෙන් ඝන ද්‍රව්‍යයක විශිෂ්ට තාප ධාරිතාව සෙවීම","specific heat capacity solid method of mixtures"],[26,"සිසිලන ක්‍රමයෙන් ද්‍රවයක විශිෂ්ට තාප ධාරිතාව සෙවීම","specific heat capacity liquid cooling"],[27,"මිශ්‍රණ ක්‍රමයෙන් අයිස්වල විලීනනයේ විශිෂ්ට ගුප්ත තාපය සෙවීම","latent heat of fusion ice"],[28,"මිශ්‍රණ ක්‍රමයෙන් ජලයේ වාෂ්පීකරණයේ විශිෂ්ට ගුප්ත තාපය සෙවීම","latent heat of vaporisation steam"],[29,"ඔප දැමූ කැලරිමීටරයක් ඇසුරෙන් වාතයේ සාපේක්ෂ ආර්ද්‍රතාව සෙවීම","relative humidity polished calorimeter"],[30,"සෝල් ක්‍රමය මගින් ලෝහයක තාප සන්නායකතාව සෙවීම","searle thermal conductivity"]]],[7,"ධාරා විද්‍යුතය","Current electricity",[[31,"වියළි කෝෂයක අභ්‍යන්තර ප්‍රතිරෝධය සහ විද්‍යුත්ගාමක බලය සෙවීම","internal resistance emf dry cell"],[32,"මීටර සේතුව භාවිතයෙන් ලෝහයක (Cu) ප්‍රතිරෝධයේ උෂ්ණත්ව සංගුණකය සෙවීම","metre bridge temperature coefficient resistance"],[33,"විභවමානය භාවිතයෙන් කෝෂ දෙකක විද්‍යුත්ගාමක බල සංසන්දනය කිරීම","potentiometer compare emf"],[34,"විභවමානය භාවිතයෙන් කෝෂයක අභ්‍යන්තර ප්‍රතිරෝධය සෙවීම","potentiometer internal resistance"]]],[8,"ඉලෙක්ට්‍රොනික විද්‍යාව","Electronics",[[35,"අර්ධ සන්නායක ඩයෝඩයක් සඳහා I-V වක්‍රය ලබා ගැනීම (සමුඛ නැඹුරු සඳහා)","diode iv characteristic"],[36,"ට්‍රාන්සිස්ටරයක් භාවිතයෙන් පොදු විමෝචක වින්‍යාසයේ දී IB හා IC අතර සංක්‍රාන්ති ලාක්ෂණික වක්‍රය ලබා ගැනීම","transistor common emitter transfer characteristic"],[37,"සරල මූලික තර්කික ද්වාරවල සත්‍යතා වගු පරීක්ෂණාත්මකව විමසා බැලීම හා තා මගින් දෙන ලද ද්වාර හඳුනා ගැනීම","logic gates truth table"]]],[9,"පදාර්ථයේ යාන්ත්‍රික ගුණ","Mechanical properties of matter",[[38,"කම්බියක ආකාරයෙන් ඇති ලෝහයක (වානේ) යං මාපාංකය සෙවීම","young modulus wire"],[39,"කේශික ප්‍රවාහ ක්‍රමයෙන් ද්‍රවයක (ජලයේ) දුස්ස්‍රාවිතා සංගුණකය සෙවීම","viscosity capillary flow"],[40,"අන්වීක්ෂ ලොඩාවක් භාවිතයෙන් ජලයේ පෘෂ්ඨික ආතතිය සෙවීම","surface tension microscope slide"],[41,"කේශික උද්ගමන ක්‍රමයෙන් ජලයේ පෘෂ්ඨික ආතතිය සෙවීම","surface tension capillary rise"],[42,"ජේගර් ක්‍රමයෙන් ද්‍රවයක පෘෂ්ඨික ආතතිය සෙවීම","jaeger surface tension"]]]];
-const PRACTICAL=Object.fromEntries(UNITS.flatMap(([n,si,,items])=>items.map(([id,name])=>[id,{name,unit:n+'. '+si}])));
+const PRACTICAL=Object.fromEntries(UNITS.flatMap(([n,si,,items])=>items.map(([id,name])=>[id,{name,un:n,unit:n+'. '+si}])));
 const GIPHY_KEY=''; // optional: free key from developers.giphy.com turns on GIF search
 const $=id=>document.getElementById(id);
 const SUBS={maths:['Combined Maths','--maths'],physics:['Physics','--phys'],chemistry:['Chemistry','--chem']};
@@ -536,23 +539,49 @@ function order(list,score){
     return (noteSort==='high'?y-x:x-y)||when(b,a);
   });
 }
-const noteBody=(p,k)=>`${practicalOf(p,k)}${k==='mcq'&&p.wrong.length?`<div class="mute" style="margin-top:8px">Got wrong</div><div class="wrongs">${p.wrong.map(n=>`<span>${n}</span>`).join('')}</div>`:''}${p.qnotes[k]?`<p class="ntext">${esc(p.qnotes[k])}</p>`:k==='mcq'&&p.wrong.length?'':'<p class="mute">No note</p>'}`;
+const lostOf=(p,k)=>value(p,k)==null?0:(k==='mcq'?50:max(+k.slice(1)))-value(p,k);
+const worth=(p,k)=>hasNote(p,k)||lostOf(p,k)>0;
+const lostChip=(p,k)=>{const l=+lostOf(p,k).toFixed(1);return l>0?`<div class="wrongs"><span>Lost ${l} mark${l===1?'':'s'}</span></div>`:''};
+const noteBody=(p,k)=>`${lostChip(p,k)}${k==='mcq'&&p.wrong.length?`<div class="mute" style="margin-top:8px">Got wrong</div><div class="wrongs">${p.wrong.map(n=>`<span>${n}</span>`).join('')}</div>`:''}${p.qnotes[k]?`<p class="ntext">${esc(p.qnotes[k])}</p>`:lostOf(p,k)>0||(k==='mcq'&&p.wrong.length)?'':'<p class="mute">No note</p>'}`;
+
+/* physics structured questions are filed under the practical's unit, not Q1-Q4 */
+const isPhys=()=>current==='physics';
+const unitKey=(p,k)=>'u:'+(PRACTICAL[p.practicals?.[k]]?.un||0);
+const unitName=key=>{const u=UNITS.find(x=>'u:'+x[0]===key);return u?`${u[0]}. ${u[1]}`:'Practical not chosen'};
+const inUnit=(p,key)=>ST.map(n=>'q'+n).filter(k=>(value(p,k)!=null||hasNote(p,k))&&unitKey(p,k)===key);
+const isUnit=()=>noteQ.startsWith('u:');
+function fixNoteKey(){
+  if(isPhys()&&/^q[1-4]$/.test(noteQ)||!isPhys()&&isUnit())noteQ='mcq';
+}
+const pracTag=(p,k)=>PRACTICAL[p.practicals?.[k]]?`<b class="ptag">🧪 ${esc(PRACTICAL[p.practicals[k]].name)}</b>`:`<span class="ptag mute">Edit the paper to choose its practical</span>`;
+const entry=(p,k)=>`<div class="entry"><header>${isPhys()&&+k.slice(1)<5?pracTag(p,k):tag(k,p)}<span class="mute">${markOf(p,k)}</span>${fbButton(p,k)}</header>${isPhys()&&+k.slice(1)<5?noteBody({...p,practicals:{}},k):noteBody(p,k)}</div>`;
+function paperBody(p,keys){
+  if(!isPhys())return keys.map(k=>entry(p,k)).join('');
+  const st=keys.filter(k=>/^q[1-4]$/.test(k)),units=[...new Set(st.map(k=>unitKey(p,k)))].sort((a,b)=>(+a.slice(2)||99)-(+b.slice(2)||99));
+  return keys.filter(k=>k==='mcq').map(k=>entry(p,k)).join('')
+    +(st.length?`<h3 class="psec">Structured</h3>${units.map(u=>`<h4 class="punit">${esc(unitName(u))}</h4>${st.filter(k=>unitKey(p,k)===u).map(k=>entry(p,k)).join('')}`).join('')}`:'')
+    +(keys.some(k=>k!=='mcq'&&!st.includes(k))?`<h3 class="psec">Essays</h3>${keys.filter(k=>k!=='mcq'&&!st.includes(k)).map(k=>entry(p,k)).join('')}`:'');
+}
 const markOf=(p,k)=>value(p,k)==null?'no mark':`${value(p,k)}/${k==='mcq'?50:max(+k.slice(1))}${k!=='mcq'&&!counted(p).includes(+k.slice(1))?' (not counted)':''}`;
 const fbButton=(p,k)=>`<button data-fb="${esc(p.id)}${k?':'+k:''}" aria-label="Feedback">💬 </button>`;
 function paperCard(p){
   const shown=openNotes.has(p.id),total=score(p).total;
-  const noted=KEYS.filter(k=>hasNote(p,k)),bare=KEYS.filter(k=>!hasNote(p,k)&&value(p,k)!=null);
-  const count=Object.keys(p.qnotes).length;
+  const noted=KEYS.filter(k=>worth(p,k));
   return `<article class="ncard pcard ${hit===p.id?'hit':''}" data-card="${esc(p.id)}" style="--pc:${colourOf(papers,p.id)}">
-<button class="nhead" data-toggle="${esc(p.id)}" aria-expanded="${shown}"><i class="pbadge">${esc(badgeOf(p.name))}</i><span><b>${esc(p.name)}</b><br><span class="mute">${esc(p.date)} · ${count} note${count===1?'':'s'}${p.wrong.length?` · ${p.wrong.length} MCQ wrong`:''}</span></span><span class="num">${total==null?'–':fmt(total)+'%'}</span><span aria-hidden="true">${shown?'▲':'▼'}</span></button>
-${shown?`${noted.map(k=>`<div class="entry"><header>${tag(k,p)}<span class="mute">${markOf(p,k)}</span>${fbButton(p,k)}</header>${noteBody(p,k)}</div>`).join('')}
+<button class="nhead" data-toggle="${esc(p.id)}" aria-expanded="${shown}"><i class="pbadge">${esc(badgeOf(p.name))}</i><span><b>${esc(p.name)}</b><br><span class="mute">${esc(p.date)} · ${noted.length} to review${p.wrong.length?` · ${p.wrong.length} MCQ wrong`:''}</span></span><span class="num">${total==null?'–':fmt(total)+'%'}</span><span aria-hidden="true">${shown?'▲':'▼'}</span></button>
+${shown?`${paperBody(p,noted)}
 ${p.notes?`<div class="entry"><b>Paper note</b><p class="ntext">${esc(p.notes)}</p></div>`:''}
-<div class="entry"><p class="mute">${bare.length?'No note for: '+bare.map(k=>k==='mcq'?'MCQ':k.toUpperCase()).join(', '):noted.length?'':'Nothing added yet'}</p><div class="bar2" style="margin:8px 0 0">${fbButton(p)}${mine()?`<button data-edit="${esc(p.id)}">${noted.length?'Edit notes':'Add notes'}</button>`:''}</div></div>`:''}</article>`;
+<div class="entry">${noted.length?'':'<p class="mute">Nothing to review</p>'}<div class="bar2" style="margin:8px 0 0">${fbButton(p)}${mine()?`<button data-edit="${esc(p.id)}">${noted.length?'Edit notes':'Add notes'}</button>`:''}</div></div>`:''}</article>`;
 }
 function questionCard(p){
+  if(isUnit())return `<article class="ncard pcard ${hit===p.id?'hit':''}" data-card="${esc(p.id)}" style="--pc:${colourOf(papers,p.id)}"><div class="entry plain"><header><i class="pbadge">${esc(badgeOf(p.name))}</i><b>${esc(p.name)}<br><span class="mute">${esc(p.date)}</span></b>${mine()?`<button data-edit="${esc(p.id)}">Edit</button>`:''}</header></div>${inUnit(p,noteQ).map(k=>entry(p,k)).join('')}</article>`;
   return `<article class="ncard pcard ${hit===p.id?'hit':''}" data-card="${esc(p.id)}" style="--pc:${colourOf(papers,p.id)}"><div class="entry plain"><header><i class="pbadge">${esc(badgeOf(p.name))}</i><b>${esc(p.name)}<br><span class="mute">${esc(p.date)}</span></b><span class="num">${markOf(p,noteQ)}</span>${fbButton(p,noteQ)}${mine()?`<button data-edit="${esc(p.id)}">Edit</button>`:''}</header>${noteBody(p,noteQ)}</div></article>`;
 }
 function noteList(){
+  fixNoteKey();
+  if(noteTab==='question'&&isUnit()){
+    return order(papers.filter(p=>inUnit(p,noteQ).length),p=>{const v=inUnit(p,noteQ).map(k=>percent(p,k)).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b)/v.length:null});
+  }
   return noteTab==='paper'?order(papers,p=>score(p).total):order(papers.filter(p=>value(p,noteQ)!=null||hasNote(p,noteQ)),p=>percent(p,noteQ));
 }
 function notesHTML(){
@@ -562,14 +591,15 @@ function notesHTML(){
   setTimeout(feedbackCounts);
   return `<div class="bar2"><div class="seg">${[['paper','By paper'],['question','By question']].map(([k,l])=>`<button data-tab="${k}" aria-pressed="${k===noteTab}">${l}</button>`).join('')}</div>
 <select id="sort" aria-label="Sort notes">${[['new','Newest first'],['old','Oldest first'],['high','Highest marks'],['low','Lowest marks']].map(([k,l])=>`<option value="${k}" ${k===noteSort?'selected':''}>${l}</option>`).join('')}</select></div>
-${noteTab==='question'?`${[['MCQ',['mcq']],['Structured',ST.map(n=>'q'+n)],...cfgOf().parts.map(([,l,nums])=>[l,nums.map(n=>'q'+n)])].map(([title,keys])=>`<div class="qsec"><b>${title}</b>${keys.map(k=>`<button data-qkey="${k}" aria-pressed="${k===noteQ}">${k==='mcq'?'MCQ':k.toUpperCase()}</button>`).join('')}</div>`).join('')}${noteQ==='mcq'&&top.length?`<div class="ncard"><b>Most often wrong</b><div class="wrongs">${top.map(([n,c])=>`<span>${n} ×${c}</span>`).join('')}</div></div>`:''}`:''}
-${noteTab==='question'?`<h3 class="qtitle">${tag(noteQ)} notes from each paper</h3>`:''}
+${noteTab==='question'?`${[['MCQ',['mcq']],['Structured',isPhys()?[...UNITS.map(u=>'u:'+u[0]),...(papers.some(p=>inUnit(p,'u:0').length)?['u:0']:[])]:ST.map(n=>'q'+n)],...cfgOf().parts.map(([,l,nums])=>[l,nums.map(n=>'q'+n)])].map(([title,keys])=>`<div class="qsec ${keys[0]?.startsWith('u:')?'units':''}"><b>${title}</b>${keys.map(k=>k.startsWith('u:')?`<button data-qkey="${k}" aria-pressed="${k===noteQ}">${esc(unitName(k))}<span>${papers.reduce((t,p)=>t+inUnit(p,k).length,0)||''}</span></button>`:`<button data-qkey="${k}" aria-pressed="${k===noteQ}">${k==='mcq'?'MCQ':k.toUpperCase()}</button>`).join('')}</div>`).join('')}${noteQ==='mcq'&&top.length?`<div class="ncard"><b>Most often wrong</b><div class="wrongs">${top.map(([n,c])=>`<span>${n} ×${c}</span>`).join('')}</div></div>`:''}`:''}
+${noteTab==='question'?`<h3 class="qtitle">${isUnit()?esc(unitName(noteQ)):tag(noteQ)+' notes from each paper'}</h3>`:''}
 ${list.slice(0,noteLimit).map(noteTab==='paper'?paperCard:questionCard).join('')||'<p class="mute">Nothing here yet.</p>'}
 ${list.length>noteLimit?`<button data-more style="display:block;margin:0 auto">Show more (${list.length-noteLimit})</button>`:''}`;
 }
 /* jump from a chart or a paper row straight to its note */
 function openNote(tab,id,key){
-  view='notes';noteTab=tab;if(key)noteQ=key;noteSort='new';hit=id;openNotes.add(id);
+  view='notes';noteTab=tab;
+  if(key){const p=papers.find(x=>x.id===id);noteQ=isPhys()&&p&&/^q[1-4]$/.test(key)?unitKey(p,key):key}noteSort='new';hit=id;openNotes.add(id);
   noteLimit=Math.max(10,noteList().findIndex(p=>p.id===id)+1);
   motion=false;renderSubject();
   document.querySelector(`[data-card="${CSS.escape(id)}"]`)?.scrollIntoView({block:'center',behavior:still?'auto':'smooth'});
