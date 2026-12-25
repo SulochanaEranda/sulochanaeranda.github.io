@@ -166,9 +166,32 @@ dialog.closing{animation:pop .22s reverse forwards}
 #gifs{display:grid;gap:8px}#gifgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:230px;overflow:auto}#gifgrid button{padding:0;border-radius:10px;overflow:hidden}#gifgrid img{width:100%;height:100px;object-fit:cover;display:block}
 #attach{background:var(--bg);border-radius:12px;padding:8px 12px;font-size:13px}#attach .line{justify-content:space-between}#attach button{padding:2px 9px}#fields,#quick{display:flex;gap:5px;overflow-x:auto;white-space:nowrap}#fields{margin-top:6px}#fields button[aria-pressed=true]{background:var(--acc);color:var(--on);border-color:var(--acc)}#quick button{padding:2px 8px}
 </style>
+<style>
+.key{display:inline-block;width:9px;height:9px;border-radius:50%;background:#f59e0b}
+.ncard.pcard{border:2px solid color-mix(in srgb,var(--pc) 45%,var(--line));border-left:9px solid var(--pc);margin-bottom:22px}
+.pcard .nhead{gap:12px}.pbadge{flex:none;display:grid;place-items:center;min-width:42px;height:42px;padding:0 6px;border-radius:13px;background:var(--pc);color:#fff;font:800 17px "Bricolage Grotesque",sans-serif;font-style:normal}
+.pcard .nhead>span:nth-of-type(1){flex:1;text-align:left}
+.pcard .entry{border:1px solid var(--line);border-radius:14px;background:var(--bg);padding:11px 13px;margin-top:10px}
+.pcard .entry.plain{border:0;background:none;padding:0;margin:0}.pcard .entry.plain header>b{flex:1}
+.pcard .entry header{flex-wrap:wrap}.qtag{display:inline-block;border-radius:8px;padding:2px 10px;font-size:13px;color:var(--ink);background:color-mix(in srgb,var(--qc) 24%,transparent);border-left:4px solid var(--qc)}
+.qtitle{margin:6px 0 12px}
+.pcard .entry header .qtag{flex:none}.pcard .entry header .mute{flex:1}
+.ncard.hit{animation:flash 1.6s ease 2}@keyframes flash{35%{box-shadow:0 0 0 6px color-mix(in srgb,var(--pc) 45%,transparent)}}
+.chathead{justify-content:flex-start;gap:10px;border-bottom:1px solid var(--line)}.chathead>div{flex:1;min-width:0}.cava{width:42px;height:42px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-weight:800;overflow:hidden;flex:none}.cava img{width:100%;height:100%;object-fit:cover}
+#presence.on{color:var(--chem);font-weight:700}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#22c55e;margin-left:5px;flex:none}
+.day{align-self:center;position:sticky;top:0;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:2px 12px;font-size:12px;color:var(--mute);margin:8px 0}
+.wrap{border-radius:16px;background:var(--bg);max-width:100%;overflow:hidden;min-width:110px}.mine .wrap{background:color-mix(in srgb,var(--chem) 24%,var(--card))}
+.wrap button{display:block;width:100%;border:0;background:none;text-align:left;border-radius:0}.wrap .bubble,.mine .wrap .bubble{background:none;color:var(--ink)}
+.wrap .ref{margin:5px 5px 0;width:calc(100% - 10px);border-left:4px solid var(--chem);border-radius:9px;background:color-mix(in srgb,var(--ink) 8%,transparent);padding:6px 9px;opacity:1}
+.meta{display:block;text-align:right;font-size:11px;color:var(--mute);white-space:nowrap;margin-top:2px}.tick{font-weight:700;margin-left:4px;letter-spacing:-3px;padding-right:3px}.tick.seen{color:#1d8fe1}
+#typing{display:flex;gap:4px;padding:8px 14px;margin:0 20px 8px;border-radius:16px;background:var(--bg);align-self:flex-start}
+#typing span{width:7px;height:7px;border-radius:50%;background:var(--mute);animation:blink 1s infinite}#typing span:nth-child(2){animation-delay:.15s}#typing span:nth-child(3){animation-delay:.3s}@keyframes blink{40%{translate:0 -5px}}
+</style>
 <dialog id="inbox" aria-labelledby="ititle">
-<div class="dh"><h2 id="ititle">Inbox</h2><button class="x" data-close aria-label="Close">✕</button></div>
+<div class="dh chathead"><span class="cava" id="cava"></span><div><h2 id="ititle">Chat</h2><p class="mute" id="presence"></p></div><button class="x" data-close aria-label="Close">✕</button></div>
 <div class="db" id="msgs" aria-live="polite"></div>
+<div id="typing" hidden><span></span><span></span><span></span></div>
 <div class="compose">
 <div id="gifs" hidden><input id="gifq" placeholder="Search GIFs" aria-label="Search GIFs"><div id="gifgrid"></div><span class="mute">Powered By GIPHY</span></div>
 <div id="attach" hidden><div class="line"><span id="about"></span><button type="button" id="unattach" aria-label="Remove paper">✕</button></div><div id="fields"></div></div>
@@ -371,7 +394,10 @@ async function importBackup(file) {
   }
   return count;
 }
-return { start, signIn, signOut, displayName, picture, saveProfile, pictureFromFile, setWelcomeForPartner, welcomeForMe, savePaper, deletePaper, send, react, deleteMessage, feedbackFor, unreadCount, markRead, downloadBackup, importBackup };
+// online / typing: written to your own record only
+const setStatus = fields => state.me ? updateDoc(doc(db, 'users', state.me), fields).catch(() => {}) : Promise.resolve();
+
+return { setStatus, start, signIn, signOut, displayName, picture, saveProfile, pictureFromFile, setWelcomeForPartner, welcomeForMe, savePaper, deletePaper, send, react, deleteMessage, feedbackFor, unreadCount, markRead, downloadBackup, importBackup };
 })();
 
 const GIPHY_KEY=''; // optional: free key from developers.giphy.com turns on GIF search
@@ -408,11 +434,12 @@ function score(p){
 const sorted=(list=papers)=>[...list].sort((a,b)=>(a.date+a.created).localeCompare(b.date+b.created));
 const GROUPS={mcq:['MCQ',[0]],st:['Structured',ST],a:['Essay A',EA],b:['Essay B',EB]};
 const qget=n=>n?p=>p.q?.[n]==null?null:p.q[n]/max(n)*100:p=>score(p).mcq;
-const series=get=>sorted().map(p=>({v:get(p),id:p.id,name:p.name,date:p.date})).filter(d=>d.v!=null);
+const chemNoted=p=>!!p.notes||p.wrong.length>0||Object.values(p.qnotes).some(Boolean);
+const series=(get,note=chemNoted)=>sorted().map(p=>({v:get(p),id:p.id,name:p.name,date:p.date,note:note(p)})).filter(d=>d.v!=null);
 
 /* charts: one series each, 0-100 % */
 function chart(el,data,{h=240,mini=false,color='var(--acc)',target=null,pick=null}={}){
-  const W=Math.max(el.clientWidth,160),L=mini?3:30,R=mini?5:12,T=8,B=mini?5:24,n=data.length;
+  const W=Math.max(el.clientWidth,160),L=mini?3:30,R=mini?7:12,T=14,B=mini?5:24,n=data.length;
   const x=i=>n<2?(W+L-R)/2:L+i*(W-L-R)/(n-1),y=v=>T+(100-v)*(h-T-B)/100;
   let s=`<svg height="${h}" viewBox="0 0 ${W} ${h}" role="img" aria-label="${n?'Latest '+fmt(data[n-1].v)+'% of '+n+' marks':'No marks'}">`;
   for(const v of mini?[0,50,100]:[0,25,50,75,100])s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/>`+(mini?'':`<text x="0" y="${y(v)+4}" font-size="11" fill="var(--mute)">${v}</text>`);
@@ -421,6 +448,7 @@ function chart(el,data,{h=240,mini=false,color='var(--acc)',target=null,pick=nul
     const pts=data.map((d,i)=>x(i)+','+y(d.v)).join(' L');
     if(n>1)s+=`<path class="${motion?'fade':''}" d="M${x(0)},${y(0)} L${pts} L${x(n-1)},${y(0)}Z" fill="${color}" opacity=".12"/><path class="${motion?'draw':''}" pathLength="1" d="M${pts}" fill="none" stroke="${color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
     data.forEach((d,i)=>{if(!mini&&n<25||i==n-1)s+=`<circle class="${motion?'fade':''}" cx="${x(i)}" cy="${y(d.v)}" r="4.5" fill="${color}" stroke="var(--card)" stroke-width="2"/>`});
+    data.forEach((d,i)=>{if(d.note)s+=`<circle class="notedot" cx="${x(i)}" cy="${y(d.v)<20?y(d.v)+12:y(d.v)-12}" r="4" fill="#f59e0b" stroke="var(--card)" stroke-width="1.5"/>`});
   }
   if(!mini&&n){s+=`<text x="${n>1?L:x(0)}" y="${h-5}" font-size="11" fill="var(--mute)" text-anchor="${n>1?'start':'middle'}">${esc(data[0].name.slice(0,20))}</text>`;if(n>1)s+=`<text x="${W-R}" y="${h-5}" font-size="11" fill="var(--mute)" text-anchor="end">${esc(data[n-1].name.slice(0,20))}</text>`}
   el.innerHTML=s+`<line class="cross" y1="${T}" y2="${h-B}" stroke="var(--mute)" visibility="hidden"/></svg><div class="tip" hidden></div>`;
@@ -429,7 +457,7 @@ function chart(el,data,{h=240,mini=false,color='var(--acc)',target=null,pick=nul
   el.onpointermove=el.onpointerdown=e=>{
     const px=e.clientX-el.getBoundingClientRect().left;
     const i=data.reduce((b,_,j)=>Math.abs(x(j)-px)<Math.abs(x(b)-px)?j:b,0),d=data[i];
-    tip.textContent=`${d.name}: ${fmt(d.v)}% (${d.date})`;tip.hidden=false;
+    tip.textContent=`${d.name}${d.sub?' = '+d.sub:''}: ${fmt(d.v)}% (${d.date})${d.note?' 🟠 note':''}`;tip.hidden=false;
     const half=tip.offsetWidth/2;tip.style.left=Math.min(W-half,Math.max(half,x(i)))+'px';tip.style.top=Math.max(30,y(d.v))+'px';
     cross.setAttribute('x1',x(i));cross.setAttribute('x2',x(i));cross.setAttribute('visibility','visible');
   };
@@ -459,6 +487,11 @@ function countUp(root){
 }
 
 /* notes */
+const PAPER_COLOURS=['#3b82f6','#e0526a','#d08700','#12a474','#9466e0','#0c9bb5'];
+const colourOf=(list,id)=>PAPER_COLOURS[Math.max(0,sorted(list).findIndex(p=>p.id===id))%PAPER_COLOURS.length];
+const badgeOf=name=>(String(name).match(/\d+(?!.*\d)/)||[String(name).trim()[0]||'•'])[0].slice(-3);
+const kind=k=>k==='mcq'?['MCQ','#3b82f6']:k[0]==='s'?['Short '+k.slice(1),'#12a474']:k[0]==='e'?['Essay '+k.slice(1),'#9466e0']:+k.slice(1)<5?['Structured '+k.slice(1),'#12a474']:['Essay '+(+k.slice(1)<8?'A':'B')+' · '+k.slice(1),+k.slice(1)<8?'#9466e0':'#d08700'];
+const tag=k=>`<b class="qtag" style="--qc:${kind(k)[1]}">${kind(k)[0]}</b>`;
 const KEYS=['mcq',...ALL.map(n=>'q'+n)];
 const label=k=>k==='mcq'?'MCQ':'Question '+k.slice(1);
 const value=(p,k)=>k==='mcq'?p.mcq:p.q[k.slice(1)];
@@ -481,14 +514,14 @@ function paperCard(p){
   const shown=openNotes.has(p.id),total=score(p).total;
   const noted=KEYS.filter(k=>hasNote(p,k)),bare=KEYS.filter(k=>!hasNote(p,k)&&value(p,k)!=null);
   const count=Object.keys(p.qnotes).length;
-  return `<article class="ncard ${hit===p.id?'hit':''}" data-card="${esc(p.id)}">
-<button class="nhead" data-toggle="${esc(p.id)}" aria-expanded="${shown}"><span><b>${esc(p.name)}</b><br><span class="mute">${esc(p.date)} · ${count} note${count===1?'':'s'}${p.wrong.length?` · ${p.wrong.length} MCQ wrong`:''}</span></span><span class="num">${total==null?'–':fmt(total)+'%'}</span><span aria-hidden="true">${shown?'▲':'▼'}</span></button>
-${shown?`${noted.map(k=>`<div class="entry"><header><b>${label(k)}</b><span class="mute">${markOf(p,k)}</span>${fbButton(p,k)}</header>${noteBody(p,k)}</div>`).join('')}
+  return `<article class="ncard pcard ${hit===p.id?'hit':''}" data-card="${esc(p.id)}" style="--pc:${colourOf(papers,p.id)}">
+<button class="nhead" data-toggle="${esc(p.id)}" aria-expanded="${shown}"><i class="pbadge">${esc(badgeOf(p.name))}</i><span><b>${esc(p.name)}</b><br><span class="mute">${esc(p.date)} · ${count} note${count===1?'':'s'}${p.wrong.length?` · ${p.wrong.length} MCQ wrong`:''}</span></span><span class="num">${total==null?'–':fmt(total)+'%'}</span><span aria-hidden="true">${shown?'▲':'▼'}</span></button>
+${shown?`${noted.map(k=>`<div class="entry"><header>${tag(k)}<span class="mute">${markOf(p,k)}</span>${fbButton(p,k)}</header>${noteBody(p,k)}</div>`).join('')}
 ${p.notes?`<div class="entry"><b>Paper note</b><p class="ntext">${esc(p.notes)}</p></div>`:''}
 <div class="entry"><p class="mute">${bare.length?'No note for: '+bare.map(k=>k==='mcq'?'MCQ':k.toUpperCase()).join(', '):noted.length?'':'Nothing added yet'}</p><div class="bar2" style="margin:8px 0 0">${fbButton(p)}${mine()?`<button data-edit="${esc(p.id)}">${noted.length?'Edit notes':'Add notes'}</button>`:''}</div></div>`:''}</article>`;
 }
 function questionCard(p){
-  return `<article class="ncard ${hit===p.id?'hit':''}" data-card="${esc(p.id)}"><div class="entry" style="border:0;margin:0;padding:0"><header><b>${esc(p.name)}<br><span class="mute">${esc(p.date)}</span></b><span class="num">${markOf(p,noteQ)}</span>${fbButton(p,noteQ)}${mine()?`<button data-edit="${esc(p.id)}">Edit</button>`:''}</header>${noteBody(p,noteQ)}</div></article>`;
+  return `<article class="ncard pcard ${hit===p.id?'hit':''}" data-card="${esc(p.id)}" style="--pc:${colourOf(papers,p.id)}"><div class="entry plain"><header><i class="pbadge">${esc(badgeOf(p.name))}</i><b>${esc(p.name)}<br><span class="mute">${esc(p.date)}</span></b><span class="num">${markOf(p,noteQ)}</span>${fbButton(p,noteQ)}${mine()?`<button data-edit="${esc(p.id)}">Edit</button>`:''}</header>${noteBody(p,noteQ)}</div></article>`;
 }
 function noteList(){
   return noteTab==='paper'?order(papers,p=>score(p).total):order(papers.filter(p=>value(p,noteQ)!=null||hasNote(p,noteQ)),p=>percent(p,noteQ));
@@ -501,6 +534,7 @@ function notesHTML(){
   return `<div class="bar2"><div class="seg">${[['paper','By paper'],['question','By question']].map(([k,l])=>`<button data-tab="${k}" aria-pressed="${k===noteTab}">${l}</button>`).join('')}</div>
 <select id="sort" aria-label="Sort notes">${[['new','Newest first'],['old','Oldest first'],['high','Highest marks'],['low','Lowest marks']].map(([k,l])=>`<option value="${k}" ${k===noteSort?'selected':''}>${l}</option>`).join('')}</select></div>
 ${noteTab==='question'?`${[['MCQ',['mcq']],['Structured',ST.map(n=>'q'+n)],['Essay A',EA.map(n=>'q'+n)],['Essay B',EB.map(n=>'q'+n)]].map(([title,keys])=>`<div class="qsec"><b>${title}</b>${keys.map(k=>`<button data-qkey="${k}" aria-pressed="${k===noteQ}">${k==='mcq'?'MCQ':k.toUpperCase()}</button>`).join('')}</div>`).join('')}${noteQ==='mcq'&&top.length?`<div class="ncard"><b>Most often wrong</b><div class="wrongs">${top.map(([n,c])=>`<span>${n} ×${c}</span>`).join('')}</div></div>`:''}`:''}
+${noteTab==='question'?`<h3 class="qtitle">${tag(noteQ)} notes from each paper</h3>`:''}
 ${list.slice(0,noteLimit).map(noteTab==='paper'?paperCard:questionCard).join('')||'<p class="mute">Nothing here yet.</p>'}
 ${list.length>noteLimit?`<button data-more style="display:block;margin:0 auto">Show more (${list.length-noteLimit})</button>`:''}`;
 }
@@ -527,14 +561,15 @@ const mUI=p=>({id:p.id,part:p.part==='applied'?'applied':'pure',num:Number(p.num
   qnotes:Object.fromEntries(Object.entries(p.qnotes||{}).filter(([,v])=>typeof v==='string'))});
 const msave=p=>api.savePaper({id:p.id,subject:'maths',part:p.part,num:p.num,name:p.name,date:p.date,created:p.created,marks:p.marks,qnotes:p.qnotes});
 const ofPart=part=>sorted(mpapers.filter(p=>p.part===part));
-// Full paper N = Pure N + Applied N+1
+// A full paper is Pure x + Applied x+1. Full papers are numbered 1, 2, 3… whatever x starts at.
+const mnoted=p=>Object.values(p.qnotes).some(Boolean);
 function fulls(){
   return mpapers.filter(p=>p.part==='pure').sort((a,b)=>a.num-b.num).flatMap(a=>{
     const b=mpapers.find(x=>x.part==='applied'&&x.num===a.num+1);
-    return b?[{id:a.id,num:a.num,name:`Full paper ${a.num}`,date:b.date>a.date?b.date:a.date,v:(mscore(a)+mscore(b))/2,pure:a,applied:b}]:[];
-  });
+    return b&&mscore(a)!=null&&mscore(b)!=null?[{id:a.id,sub:`${a.name} + ${b.name}`,note:mnoted(a)||mnoted(b),date:b.date>a.date?b.date:a.date,v:(mscore(a)+mscore(b))/2,pure:a,applied:b}]:[];
+  }).map((f,i)=>({...f,num:i+1,name:`Full paper ${i+1}`}));
 }
-const pointsOf=(list,get)=>list.map(p=>({v:get(p),id:p.id,name:p.name,date:p.date})).filter(d=>d.v!=null);
+const pointsOf=(list,get,note=mnoted)=>list.map(p=>({v:get(p),id:p.id,name:p.name,date:p.date,note:note(p)})).filter(d=>d.v!=null);
 
 function renderMaths(){
   const el=$('subject');
@@ -548,8 +583,8 @@ function renderMaths(){
   const waiting=mpapers.filter(p=>p.part==='pure'&&!full.some(f=>f.id===p.id)).map(p=>`${p.name} (needs Applied ${p.num+1})`);
   const listTop=el.querySelector('.papers')?.scrollTop||0;
   el.innerHTML=top+`<div class="panel"><div class="stats">${stat('latest full paper',v.at(-1))}${stat(`average of last ${Math.min(v.length,4)||4}`,v.length?v.slice(-4).reduce((a,b)=>a+b)/v.slice(-4).length:null)}</div>${waiting.length?`<p class="mute">Waiting: ${esc(waiting.slice(-3).join(', '))}</p>`:''}</div>
-${[['full','Full paper'],['pure','Pure'],['applied','Applied']].map(([k,l])=>`<div class="panel"><h2>${l}</h2><div class="chart" data-main="${k}"></div>${(k==='full'?full.length:ofPart(k).length)?'':`<p class="mute">${k==='full'?'Appears when a Pure paper and the next Applied paper are both saved.':'No papers yet.'}</p>`}</div>`).join('')}
-<h2>Question by question</h2>${toggle}
+${[['full','Full paper'],['pure','Pure'],['applied','Applied']].map(([k,l])=>`<div class="panel"><h2>${l}</h2><div class="chart" data-main="${k}"></div>${k==='full'&&full.length?`<p class="mute">${esc(full.at(-1).name)} is ${esc(full.at(-1).sub)}</p>`:''}${(k==='full'?full.length:ofPart(k).length)?'':`<p class="mute">${k==='full'?'Appears when a Pure paper and the next Applied paper are both saved.':'No papers yet.'}</p>`}</div>`).join('')}
+<h2>Question by question</h2><p class="mute"><span class="key"></span> means there is a note.</p>${toggle}
 <div class="panel" style="margin-top:12px"><h3>Short questions 1 to 10 (out of 250)</h3><div class="chart" id="mshort"></div><p class="mute" id="mlost"></p></div>
 <div class="minis" style="${motion?'':'animation:none'}">${ESSAY.map(n=>{const d=pointsOf(ofPart(mpart),p=>p.marks['e'+n]==null?null:p.marks['e'+n]/1.5),last=d.at(-1);
     return `<article class="mini"><header><h3>Question ${n}</h3><span class="num">${last?fmt(last.v)+'%':'–'}</span></header><div class="mute">${d.length?`${d.length} attempt${d.length>1?'s':''}, best ${fmt(Math.max(...d.map(x=>x.v)))}%`:'Not attempted yet'}</div>${d.length?`<div class="chart" data-essay="${n}"></div>`:''}</article>`}).join('')}</div>
@@ -558,11 +593,11 @@ ${[['full','Full paper'],['pure','Pure'],['applied','Applied']].map(([k,l])=>`<d
     const k=c.dataset.main,data=k==='full'?full:pointsOf(ofPart(k),mscore);
     if(data.length)chart(c,data,{pick:id=>{const p=mpapers.find(x=>x.id===id);mopenNote('paper',id,p.part)}});
   });
-  const short=pointsOf(ofPart(mpart),p=>SHORT.some(n=>p.marks['s'+n]!=null)?shortSum(p)/2.5:null);
+  const short=pointsOf(ofPart(mpart),p=>SHORT.some(n=>p.marks['s'+n]!=null)?shortSum(p)/2.5:null,p=>SHORT.some(n=>p.qnotes['s'+n]));
   if(short.length)chart($('mshort'),short,{h:200,pick:id=>mopenNote('paper',id,mpart)});else $('mshort').innerHTML='<p class="mute">No short question marks yet.</p>';
   const lost=SHORT.map(n=>({n,l:ofPart(mpart).reduce((t,p)=>t+(p.marks['s'+n]==null?0:25-p.marks['s'+n]),0)})).filter(x=>x.l>0).sort((a,b)=>b.l-a.l).slice(0,3);
   $('mlost').textContent=lost.length?'Most marks lost: '+lost.map(x=>`Q${x.n} (${x.l})`).join(', '):'';
-  el.querySelectorAll('[data-essay]').forEach(c=>{const k='e'+c.dataset.essay;chart(c,pointsOf(ofPart(mpart),p=>p.marks[k]==null?null:p.marks[k]/1.5),{h:180,pick:id=>mopenNote('question',id,mpart,k)})});
+  el.querySelectorAll('[data-essay]').forEach(c=>{const k='e'+c.dataset.essay;chart(c,pointsOf(ofPart(mpart),p=>p.marks[k]==null?null:p.marks[k]/1.5,p=>!!p.qnotes[k]),{h:180,pick:id=>mopenNote('question',id,mpart,k)})});
   feedbackCounts();
   const list=el.querySelector('.papers'),rows=list.children;
   if(rows.length>3)list.style.maxHeight=rows[3].offsetTop-rows[0].offsetTop+18+'px';
@@ -581,16 +616,18 @@ function mlist(){
   return mtab==='paper'?order(list,mscore):order(list.filter(p=>p.marks[mkey]!=null||p.qnotes[mkey]),p=>p.marks[mkey]??null);
 }
 function mcard(p){
-  if(mtab==='question')return `<article class="ncard ${hit===p.id?'hit':''}" data-card="${esc(p.id)}"><div class="entry" style="border:0;margin:0;padding:0"><header><b>${esc(p.name)}<br><span class="mute">${esc(p.date)}</span></b><span class="num">${mmark(p,mkey)}</span>${mfb(p,mkey)}${mine()?`<button data-m="edit" data-v="${esc(p.id)}">Edit</button>`:''}</header>${mentry(p,mkey)||'<p class="mute">Full marks, no note</p>'}</div></article>`;
+  const colour=colourOf(mpapers.filter(x=>x.part===p.part),p.id),badge=`<i class="pbadge">${p.num}</i>`;
+  if(mtab==='question')return `<article class="ncard pcard ${hit===p.id?'hit':''}" data-card="${esc(p.id)}" style="--pc:${colour}"><div class="entry plain"><header>${badge}<b>${esc(p.name)}<br><span class="mute">${esc(p.date)}</span></b><span class="num">${mmark(p,mkey)}</span>${mfb(p,mkey)}${mine()?`<button data-m="edit" data-v="${esc(p.id)}">Edit</button>`:''}</header>${mentry(p,mkey)||'<p class="mute">Full marks, no note</p>'}</div></article>`;
   const shown=openNotes.has(p.id),noted=MKEYS.filter(k=>p.qnotes[k]||(p.marks[k]!=null&&p.marks[k]<mmax(k)));
-  return `<article class="ncard ${hit===p.id?'hit':''}" data-card="${esc(p.id)}"><button class="nhead" data-toggle="${esc(p.id)}" aria-expanded="${shown}"><span><b>${esc(p.name)}</b><br><span class="mute">${esc(p.date)} · ${noted.length} to review</span></span><span class="num">${fmt(mscore(p))}%</span><span aria-hidden="true">${shown?'▲':'▼'}</span></button>
-${shown?noted.map(k=>`<div class="entry"><header><b>${mlabel(k)}</b><span class="mute">${mmark(p,k)}</span>${mfb(p,k)}</header>${mentry(p,k)}</div>`).join('')+`<div class="entry"><div class="bar2" style="margin:0">${mfb(p)}${mine()?`<button data-m="edit" data-v="${esc(p.id)}">Edit marks and notes</button>`:''}</div></div>`:''}</article>`;
+  return `<article class="ncard pcard ${hit===p.id?'hit':''}" data-card="${esc(p.id)}" style="--pc:${colour}"><button class="nhead" data-toggle="${esc(p.id)}" aria-expanded="${shown}">${badge}<span><b>${esc(p.name)}</b><br><span class="mute">${esc(p.date)} · ${noted.length} to review</span></span><span class="num">${fmt(mscore(p))}%</span><span aria-hidden="true">${shown?'▲':'▼'}</span></button>
+${shown?noted.map(k=>`<div class="entry"><header>${tag(k)}<span class="mute">${mmark(p,k)}</span>${mfb(p,k)}</header>${mentry(p,k)}</div>`).join('')+`<div class="entry"><div class="bar2" style="margin:0">${mfb(p)}${mine()?`<button data-m="edit" data-v="${esc(p.id)}">Edit marks and notes</button>`:''}</div></div>`:''}</article>`;
 }
 function mnotes(){
   const list=mlist();
   return `<div class="bar2" style="margin-top:12px"><div class="seg">${[['question','By question'],['paper','By paper']].map(([k,l])=>`<button data-m="tab" data-v="${k}" aria-pressed="${k===mtab}">${l}</button>`).join('')}</div>
 <select id="msort" aria-label="Sort notes">${[['new','Newest first'],['old','Oldest first'],['high','Highest marks'],['low','Lowest marks']].map(([k,l])=>`<option value="${k}" ${k===noteSort?'selected':''}>${l}</option>`).join('')}</select></div>
 ${mtab==='question'?[['Short',SHORT.map(n=>['s'+n,n])],['Essays',ESSAY.map(n=>['e'+n,n])]].map(([title,keys])=>`<div class="qsec"><b>${title}</b>${keys.map(([k,n])=>`<button data-m="key" data-v="${k}" aria-pressed="${k===mkey}">${n}</button>`).join('')}</div>`).join(''):''}
+${mtab==='question'?`<h3 class="qtitle">${tag(mkey)} notes from each paper</h3>`:''}
 ${list.slice(0,noteLimit).map(mcard).join('')||'<p class="mute">Nothing here yet.</p>'}
 ${list.length>noteLimit?`<button data-more style="display:block;margin:0 auto">Show more (${list.length-noteLimit})</button>`:''}`;
 }
@@ -617,7 +654,7 @@ const mfield=k=>`<div class="wide"><label>${mlabel(k)} (out of ${mmax(k)})<input
 function mform(){
   $('msteps').innerHTML=['Paper','Short 1–10','Essays'].map((l,i)=>`<button type="button" data-m="step" data-v="${i}" ${i===mstep?'aria-current="step"':''}>${l}</button>`).join('');
   $('mform').innerHTML=`<div class="page">${[
-    ()=>`<div class="chips">${Object.entries(PARTS).map(([k,l])=>`<button type="button" data-m="mpart" data-v="${k}" aria-pressed="${md.part===k}">${l}</button>`).join('')}</div><label>Paper number<input data-md="num" type="number" inputmode="numeric" min="1" value="${esc(md.num)}"></label><label>Date<input data-md="date" type="date" value="${esc(md.date)}"></label><p class="mute">Pure X and Applied (X+1) together make Full paper 1.</p>`,
+    ()=>`<div class="chips">${Object.entries(PARTS).map(([k,l])=>`<button type="button" data-m="mpart" data-v="${k}" aria-pressed="${md.part===k}">${l}</button>`).join('')}</div><label>Paper number<input data-md="num" type="number" inputmode="numeric" min="1" value="${esc(md.num)}"></label><label>Date<input data-md="date" type="date" value="${esc(md.date)}"></label><p class="mute">A Pure paper and the Applied paper with the next number make one full paper. Full papers count from 1.</p>`,
     ()=>`<div><p class="mute">Pick a question and enter its mark. Empty questions count as 0.</p><div class="chips" style="flex-wrap:wrap">${SHORT.map(n=>`<button type="button" data-m="short" data-v="${n}" aria-pressed="${md.short===n}">${n}${md.marks['s'+n]!=null&&md.marks['s'+n]!==''?` · ${esc(md.marks['s'+n])}`:''}</button>`).join('')}</div></div>${mfield('s'+md.short)}<p class="mute" id="mlose"></p>`,
     ()=>`<div><p class="mute">Tap every essay you did. Your best 5 count.</p><div class="chips" style="flex-wrap:wrap">${ESSAY.map(n=>`<button type="button" data-m="essay" data-v="${n}" aria-pressed="${md.essays.includes(n)}">Q${n}</button>`).join('')}</div></div>${[...md.essays].sort((a,b)=>a-b).map(n=>mfield('e'+n)).join('')}`
   ][mstep]()}</div>`;
@@ -706,7 +743,7 @@ function renderSubject(){
   const listTop=el.querySelector('.papers')?.scrollTop||0;
   el.innerHTML=top+`<div class="panel"><div class="stats">${stat('latest total',v.at(-1),diff==null?'':`<b class="${diff<0?'down':'up'}">${diff<0?'▼':'▲'} ${fmt(Math.abs(diff))}</b>`)}${stat(`average of last ${Math.min(v.length,4)||4}`,v.length?v.slice(-4).reduce((a,b)=>a+b)/v.slice(-4).length:null)}</div>
 <div class="head" style="margin-bottom:8px"><h2>Mark progress</h2><div class="seg">${[['total','Total'],['mcq','MCQ'],['p2','Paper II']].map(([k,l])=>`<button data-metric="${k}" aria-pressed="${k===metric}">${l}</button>`).join('')}</div></div><div class="chart" id="main"></div></div>
-<h2>Question by question</h2><p class="mute">Each mark as a percentage of the question's maximum.</p>
+<h2>Question by question</h2><p class="mute">Each mark as a percentage of the question's maximum. <span class="key"></span> means there is a note.</p>
 <div class="seg qtabs">${Object.entries(GROUPS).map(([k,[l]])=>`<button data-group="${k}" aria-pressed="${k===group}">${l}</button>`).join('')}</div><div class="minis" id="minis" style="${motion?'':'animation:none'}"></div>
 <div class="panel"><h2>Your papers (${papers.length})</h2><div class="papers" tabindex="0" role="region" aria-label="Your papers">${sorted().reverse().map(p=>{const s=score(p);return `<div class="row"><div><button class="open" data-goto="${esc(p.id)}"><b>${esc(p.name)}</b></button><div class="mute">${esc(p.date)}, MCQ ${fmt(s.mcq)}, Paper II ${fmt(s.p2)}</div></div><span class="num">${s.total==null?'–':fmt(s.total)+'%'}</span><button data-fb="${esc(p.id)}" aria-label="Feedback on ${esc(p.name)}">💬 </button>${mine()?`<button data-edit="${esc(p.id)}">Edit</button><button data-del="${esc(p.id)}" aria-label="Delete ${esc(p.name)}">✕</button>`:''}</div>`}).join('')}</div></div>`;
   drawMain();drawQuestions();feedbackCounts();
@@ -720,7 +757,7 @@ function drawQuestions(){
   box.innerHTML=nums.map(n=>{
     const d=series(qget(n)),last=d.at(-1),ch=d.length>1?last.v-d.at(-2).v:null;
     return `<article class="mini"><header><h3>${n?'Question '+n:'MCQ'}</h3><span class="num">${last?fmt(last.v)+'%':'–'}</span></header><div class="mute">${ch==null?(d.length?'1 mark so far':'Not attempted yet'):`${ch?`<b class="${ch<0?'down':'up'}">${ch<0?'▼':'▲'} ${fmt(Math.abs(ch))}</b> since last time`:'Same as last time'}, best ${fmt(Math.max(...d.map(x=>x.v)))}%`}</div>${d.length?`<div class="chart" data-q="${n}"></div>`:''}</article>`}).join('');
-  box.querySelectorAll('[data-q]').forEach(c=>chart(c,series(qget(+c.dataset.q)),{h:180,pick:id=>openNote('question',id,+c.dataset.q?'q'+c.dataset.q:'mcq')}));
+  box.querySelectorAll('[data-q]').forEach(c=>chart(c,series(qget(+c.dataset.q),p=>hasNote(p,+c.dataset.q?'q'+c.dataset.q:'mcq')),{h:180,pick:id=>openNote('question',id,+c.dataset.q?'q'+c.dataset.q:'mcq')}));
 }
 function drawMain(){if($('main'))chart($('main'),series(p=>score(p)[metric]),{pick:id=>openNote('paper',id)})}
 
@@ -737,9 +774,9 @@ function render(){
   document.documentElement.style.setProperty('--acc',current?`var(${SUBS[current][1]})`:'var(--chem)');
   current?renderSubject():renderChooser();
 }
+const signature=()=>JSON.stringify([viewing,partnerId,Object.entries(users).map(([id,u])=>[id,u.name,u.pic,u.photo,u.welcomeForPartner]),all,mall]);
 function refresh(){
-  const people=Object.entries(users).map(([id,u])=>[id,u.name,u.pic,u.photo,u.welcomeForPartner]);
-  const next=JSON.stringify([viewing,partnerId,people,all,mall]);
+  const next=signature();
   if(next!==sig){sig=next;motion=false;render()}
   feedbackCounts();
 }
@@ -933,19 +970,73 @@ let rz,width=innerWidth;addEventListener('resize',()=>{clearTimeout(rz);rz=setTi
 const EMOJI=['❤️','😂','😮','😢','👏','🔥'];
 let shown=new Set();
 function badge(){const n=api.unreadCount();$('badge').hidden=!n;$('badge').textContent=n}
-function markRead(){if($('inbox').open)Promise.resolve(api.markRead()).catch(()=>{})}
+function markRead(){if($('inbox').open&&!document.hidden)Promise.resolve(api.markRead()).catch(()=>{})}
+const clock=t=>new Date(t).toLocaleTimeString([], {hour:'numeric',minute:'2-digit'});
+function dayName(t){
+  const d=new Date(t),n=new Date(),days=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5);
+  return days===0?'Today':days===1?'Yesterday':days>1&&days<7?d.toLocaleDateString('en-GB',{weekday:'long'}):d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+}
+let msgSig='';
 function renderMsgs(){
+  const seenAt=users[partnerId]?.readAt||0,next=JSON.stringify([msgs,seenAt,openBar,me,new Date().toDateString()]);
+  if(next===msgSig)return;msgSig=next;
   const box=$('msgs'),atEnd=box.scrollHeight-box.scrollTop-box.clientHeight<80;
+  let day='';
   box.innerHTML=msgs.length?msgs.map(m=>{
     const counts={};Object.values(m.reactions||{}).forEach(r=>{if(EMOJI.includes(r))counts[r]=(counts[r]||0)+1});
     const gif=/^https:\/\//.test(m.gif||'')?`<img src="${esc(m.gif)}" alt="GIF" referrerpolicy="no-referrer">`:'';
-    return `<div class="msg ${m.from===me?'mine':''} ${shown.has(m.id)?'':'new'}">
-<button class="bubble" data-msg="${esc(m.id)}">${m.target?`<span class="ref">📄 ${esc(nameOf(m.target.owner))}: ${esc(m.target.label)}</span>`:''}${gif}${esc(m.text||'')}</button>
+    const d=dayName(m.at),sep=d!==day?`<div class="day">${day=d}</div>`:'';
+    const seen=seenAt>=m.at,ticks=m.from===me?`<span class="tick ${seen?'seen':''}" role="img" aria-label="${seen?'Seen':'Not seen yet'}">${seen?'✓✓':'✓'}</span>`:'';
+    return `${sep}<div class="msg ${m.from===me?'mine':''} ${shown.has(m.id)?'':'new'}">
+<div class="wrap">${m.target?`<button class="ref" data-target="${esc(m.id)}">📄 ${esc(nameOf(m.target.owner))}: ${esc(m.target.label)} ›</button>`:''}<button class="bubble" data-msg="${esc(m.id)}">${gif}${esc(m.text||'')}<span class="meta">${clock(m.at)}${ticks}</span></button></div>
 <div class="reacts">${Object.entries(counts).map(([r,n])=>`<button data-react="${r}" data-id="${esc(m.id)}">${r} ${n>1?n:''}</button>`).join('')}</div>
-${openBar===m.id?`<div class="bar">${EMOJI.map(r=>`<button data-react="${r}" data-id="${esc(m.id)}">${r}</button>`).join('')}${m.from===me?`<button data-unsend="${esc(m.id)}">Delete</button>`:''}</div>`:''}
-<span class="stamp">${esc(nameOf(m.from))}, ${new Date(m.at).toLocaleString([], {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span></div>`}).join(''):'<p class="mute">Say hi, or tap 💬 on a paper to leave feedback. Tap a message to react.</p>';
+${openBar===m.id?`<div class="bar">${EMOJI.map(r=>`<button data-react="${r}" data-id="${esc(m.id)}">${r}</button>`).join('')}${m.from===me?`<button data-unsend="${esc(m.id)}">Delete</button>`:''}</div>`:''}</div>`}).join(''):'<p class="mute">Say hi, or tap 💬 on a paper to leave feedback. Tap a message to react.</p>';
   shown=new Set(msgs.map(m=>m.id));
   if(atEnd)box.scrollTop=box.scrollHeight;
+}
+
+/* online, last seen, typing */
+const isOnline=()=>{const u=users[partnerId];return !!u?.online&&Date.now()-(u.lastSeen||0)<70000};
+function presence(){
+  if(!me)return;
+  const u=users[partnerId]||{},on=isOnline(),typing=on&&Date.now()-(u.typingAt||0)<6000;
+  const name=partnerId?nameOf(partnerId):'Chat';
+  if($('ititle').textContent!==name)$('ititle').textContent=name;
+  const pic=partnerId?face(partnerId):'💬';if($('cava').dataset.v!==pic){$('cava').dataset.v=pic;$('cava').innerHTML=pic}
+  $('presence').textContent=!partnerId?'Waiting for your partner to sign in':typing?'typing…':on?'online':u.lastSeen?`last seen ${dayName(u.lastSeen).replace(/^(Today|Yesterday)$/,x=>x.toLowerCase())} at ${clock(u.lastSeen)}`:'offline';
+  $('presence').classList.toggle('on',on||typing);
+  const box=$('msgs'),atEnd=box.scrollHeight-box.scrollTop-box.clientHeight<80;
+  if($('typing').hidden===typing){$('typing').hidden=!typing;if(atEnd)box.scrollTop=box.scrollHeight}
+  const tabBtn=document.querySelector(`#who [data-view="${CSS.escape(partnerId||'-')}"]`),dot=tabBtn?.querySelector('.dot');
+  if(on&&tabBtn&&!dot){const i=document.createElement('i');i.className='dot';i.title='Online';tabBtn.append(i)}else if(!on&&dot)dot.remove();
+}
+const beat=()=>{if(me&&!document.hidden)api.setStatus({online:true,lastSeen:Date.now()})};
+const away=()=>{if(me){typedAt=0;api.setStatus({online:false,lastSeen:Date.now(),typingAt:0})}};
+let typedAt=0;
+function typing(active){
+  if(!active){if(typedAt){typedAt=0;api.setStatus({typingAt:0})}return}
+  if(Date.now()-typedAt>2500){typedAt=Date.now();api.setStatus({typingAt:typedAt})}
+}
+$('text').addEventListener('input',()=>typing(!!$('text').value.trim()));
+$('inbox').addEventListener('close',()=>typing(false));
+setInterval(beat,25000);setInterval(presence,1500);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)away();else{beat();markRead()}});
+addEventListener('pagehide',away);
+
+/* tapping a tagged paper or question in the chat opens it */
+function openTarget(t){
+  const chem=(all[t.owner]||[]).find(p=>p.id===t.paperId),m=(mall[t.owner]||[]).find(p=>p.id===t.paperId);
+  if(!chem&&!m)return toast('That paper has been deleted');
+  $('inbox').close();
+  viewing=t.owner;current=chem?'chemistry':'maths';view='notes';openNotes.clear();motion=false;hit=null;
+  if(chem){noteTab='paper'}else{mtab='paper';mpart=m.part}
+  render();sig=signature();
+  const k=t.field||'paper';
+  requestAnimationFrame(()=>{
+    if(chem){const q=k==='mcq'||/^q\d+$/.test(k);openNote(q?'question':'paper',chem.id,q?k:undefined)}
+    else{const q=/^[se]\d+$/.test(k);mopenNote(q?'question':'paper',m.id,m.part,q?k:undefined)}
+    feedbackCounts();presence();
+  });
 }
 const FIELDS=[['paper','Whole paper'],['total','Total'],['mcq','MCQ'],['p2','Paper II'],...ALL.map(n=>['q'+n,'Q'+n]),['notes','Notes']];
 function fieldsFor(a){
@@ -961,9 +1052,10 @@ function showAttach(){
     .map(([k,l])=>`<button type="button" data-field="${k}" aria-pressed="${attach.field===k}">${l}</button>`).join('');
 }
 $('fields').onclick=e=>{const k=e.target.closest('[data-field]')?.dataset.field;if(k){attach.field=k;showAttach();$('text').focus()}};
-function openInbox(){showAttach();renderMsgs();if(!$('inbox').open)open($('inbox'));$('msgs').scrollTop=$('msgs').scrollHeight;markRead()}
+function openInbox(){showAttach();renderMsgs();presence();if(!$('inbox').open)open($('inbox'));$('msgs').scrollTop=$('msgs').scrollHeight;markRead()}
 function send(extra){
   const target=attach&&{owner:attach.owner,paperId:attach.paperId,field:attach.field,label:`${attach.name}, ${(fieldsFor(attach)||FIELDS).find(f=>f[0]===attach.field)?.[1]||'Paper'}`};
+  typing(false);
   api.send({target,...extra}).catch(()=>toast('Message not sent. Check your connection and try again.'));
   attach=null;showAttach();
 }
@@ -976,6 +1068,7 @@ $('send').onsubmit=e=>{
 EMOJI.forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x;b.onclick=()=>{$('text').value+=x;$('text').focus()};$('quick').append(b)});
 $('msgs').addEventListener('click',e=>{
   const d=e.target.closest('button')?.dataset;if(!d)return;
+  if(d.target){const m=msgs.find(x=>x.id===d.target);if(m?.target)openTarget(m.target);return}
   if(d.msg){openBar=openBar===d.msg?null:d.msg;renderMsgs()}
   if(d.react){openBar=null;renderMsgs();api.react(d.id,d.react).catch(()=>toast('Could not react'))}
   if(d.unsend){openBar=null;api.deleteMessage(d.unsend).catch(()=>toast('Could not delete'))}
@@ -1009,15 +1102,16 @@ const HELP={
   'permission-denied':'The database refused access. Publish the Firestore rules.',
 };
 const explain=code=>HELP[code]||`Something went wrong: ${code}`;
-const opened=Date.now();let known=new Set();
+const opened=Date.now();let known=new Set(),online=false;
 function loginScreen(text,button){
   $('login').hidden=false;$('signin').hidden=!button;$('status').textContent=text;
   for(const id of['chooser','subject','home','who','inboxbtn','avatar','banner'])$(id).hidden=true;
 }
 $('signin').onclick=()=>api.signIn().catch(e=>$('status').textContent=explain(e.code));
-$('signout').onclick=()=>{close($('profile'));api.signOut()};
+$('signout').onclick=async()=>{close($('profile'));await Promise.race([api.setStatus({online:false,lastSeen:Date.now(),typingAt:0}),new Promise(r=>setTimeout(r,1500))]);api.signOut()};
 api.start(state=>{
   if(state.status!=='ready'){
+    online=false;msgSig='';
     document.querySelectorAll('dialog[open]').forEach(d=>d.close());
     me=viewing=current=partnerId=attach=null;ready=false;users={};all={};mall={};msgs=[];sig='';shown=new Set();known=new Set();
     if(state.error)return loginScreen(explain(state.error),state.error!=='setup/no-config');
@@ -1031,7 +1125,7 @@ api.start(state=>{
   if(state.error)toast("Can't reach some of your data: "+state.error);
   const fresh=msgs.filter(m=>m.from!==me&&m.at>opened&&!known.has(m.id));known=new Set(msgs.map(m=>m.id));
   if($('inbox').open){renderMsgs();markRead()}else if(fresh.length)toast(`New message from ${nameOf(partnerId)}`,'Open',openInbox);
-  refresh();badge();
+  refresh();badge();presence();if(!online){online=true;beat()}
 });
 
 </script>
