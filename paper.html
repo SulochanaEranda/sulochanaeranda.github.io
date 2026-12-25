@@ -891,7 +891,7 @@ function answers(v,key){
   const items=v.items(key),unit=key.startsWith('u:'),n=unit?0:items.filter(i=>i.pct!=null).length;
   noteData={all:v.all,items,pick:v.pick};
   const count={all:items.length,wrong:items.filter(i=>i.pct!=null&&i.pct<100).length,full:items.filter(i=>i.pct>=100).length};
-  const chips=items.length?`<div class="filters"><div class="fchips">${[['all','All'],['wrong','Got wrong'],['full','Full marks']].map(([k,l])=>`<button class="${k}" data-qf="${k}" aria-pressed="${k===qfilter}">${l} <b>${count[k]}</b></button>`).join('')}</div>${v.select}</div>`:'';
+  const chips=items.length?`<div class="filters">${current==='maths'?`<div class="fchips">${[['all','All'],['wrong','Got wrong'],['full','Full marks']].map(([k,l])=>`<button class="${k}" data-qf="${k}" aria-pressed="${k===qfilter}">${l} <b>${count[k]}</b></button>`).join('')}</div>`:''}${v.select}</div>`:'';
   return `${n?'<div class="panel qsmall"><div class="chart" id="qchart"></div></div>':''}${chips}${v.cards()}`;
 }
 
