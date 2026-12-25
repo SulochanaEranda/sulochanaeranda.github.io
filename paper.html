@@ -118,6 +118,20 @@ dialog.closing{animation:pop .22s reverse forwards}
 <p id="err" role="alert"></p>
 <div class="df"><button id="back" type="button">Back</button><span class="mute" id="live"></span><button id="next" type="button" class="go">Next</button></div>
 </dialog>
+<dialog id="pract" aria-labelledby="pract-title">
+<div class="dh"><h2 id="pract-title">Practical</h2><button class="x" data-close aria-label="Close">✕</button></div>
+<div style="padding:0 20px 10px"><input id="psearch" type="search" placeholder="Search unit or practical" aria-label="Search practicals"></div>
+<div class="db" id="plist"></div>
+<div class="df" id="pnone"><button type="button" data-pr="">Remove practical</button></div>
+</dialog>
+<style>
+#pract{height:86vh}#plist details{border:1px solid var(--line);border-radius:14px;margin-bottom:8px;padding:0 10px}
+#plist summary{cursor:pointer;padding:11px 2px;display:flex;flex-direction:column}
+#plist details button{display:block;width:100%;text-align:left;border-radius:12px;margin-bottom:8px;font-weight:500}
+#plist button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}
+.choose{display:block;width:100%;text-align:left;border-radius:12px;margin-bottom:8px;border-style:dashed}.choose.set{border-style:solid;border-color:var(--acc)}
+.pname{margin-top:8px;font-weight:700}.pname .mute{display:block;font-weight:400}
+</style>
 <dialog id="mpaper" aria-labelledby="mtitle">
 <div class="dh"><h2 id="mtitle">Add a maths paper</h2><button class="x" data-close aria-label="Close">✕</button></div>
 <div class="steps" id="msteps"></div>
@@ -333,6 +347,7 @@ async function savePaper(paper) {
     notes: String(paper.notes || ''),
     qnotes: Object.fromEntries(Object.entries(paper.qnotes || {}).filter(([, v]) => typeof v === 'string' && v.trim())),
     wrong: [...new Set((paper.wrong || []).filter(n => Number.isInteger(n) && n >= 1 && n <= 50))].sort((a, b) => a - b),
+    ...(paper.subject === 'physics' && { practicals: paper.practicals || {}, qpart: paper.qpart || {} }),
     created: old?.created || paper.created || new Date().toISOString(),
   });
   return ref.id;
@@ -400,10 +415,15 @@ const setStatus = fields => state.me ? updateDoc(doc(db, 'users', state.me), fie
 return { setStatus, start, signIn, signOut, displayName, picture, saveProfile, pictureFromFile, setWelcomeForPartner, welcomeForMe, savePaper, deletePaper, send, react, deleteMessage, feedbackFor, unreadCount, markRead, downloadBackup, importBackup };
 })();
 
+// [unit number, unit, English unit, [[id, practical, English search words]]]
+const UNITS=[[1,"මිනුම්","Measurements",[[1,"වර්නියර් කැලිපරය භාවිතය","vernier caliper"],[2,"මයික්‍රෝමීටර බෝල්ට් අමානය භාවිතය","micrometer screw gauge"],[3,"ගෝලමානය භාවිතය","spherometer"],[4,"චල අන්වීක්ෂය භාවිතය","travelling microscope"]]],[2,"යාන්ත්‍රික විද්‍යාව","Mechanics",[[5,"බල සමාන්තරාස්‍ර නියමය සත්‍යාපනය කිරීම සහ එය භාවිතයෙන් දුන් වස්තුවක ස්කන්ධය සෙවීම","parallelogram of forces mass"],[6,"ඝූර්ණ පිළිබඳ මූලධර්මය භාවිතයෙන් වස්තුවක ස්කන්ධය නිර්ණය කිරීම","principle of moments mass"],[7,"U නළය භාවිතයෙන් ද්‍රවයක සාපේක්ෂ ඝනත්වය සෙවීම","u tube relative density"],[8,"හැයාර් උපකරණය භාවිතයෙන් ද්‍රවයක සාපේක්ෂ ඝනත්වය සෙවීම","hare apparatus relative density"],[9,"බර යෙදූ පරීක්ෂා නළයක් භාවිතයෙන් ද්‍රවයක ඝනත්වය සෙවීම","loaded test tube density"],[10,"සරල අවලම්බය භාවිතයෙන් ගුරුත්වජ ත්වරණය සෙවීම","simple pendulum gravity g"],[11,"හෙලික්සීය දුන්නකින් අවලම්බනය කර ඇති වස්තුවක ස්කන්ධය හා දෝලන කාලාවර්තය අතර සම්බන්ධතාව සත්‍යාපනය කිරීම","helical spring period mass"]]],[3,"දෝලන හා තරංග","Oscillations and waves",[[12,"ධ්වනිමානය භාවිතයෙන් සරිසුලක සංඛ්‍යාතය සෙවීම","sonometer tuning fork frequency"],[13,"ධ්වනිමානය භාවිතයෙන් ඇදි කම්බියක සංඛ්‍යාතය සහ කම්පන දිග අතර සම්බන්ධතාව සත්‍යාපනය කිරීම","sonometer stretched wire vibrating length"],[14,"සංවෘත නළයක් හා එක් සරිසුලක් භාවිතයෙන් වාතයේ ධ්වනි ප්‍රවේගය සහ නළයේ ආන්ත ශෝධනය සෙවීම","resonance tube one fork speed of sound end correction"],[15,"සංවෘත නළයක් හා සරිසුල් කට්ටලයක් භාවිතයෙන් වාතයේ ධ්වනි ප්‍රවේගය සහ නළයේ ආන්ත ශෝධනය සෙවීම","resonance tube set of forks speed of sound end correction"]]],[4,"ප්‍රකාශ විද්‍යාව","Optics",[[16,"චල අන්වීක්ෂය හා වීදුරු කැටයක් භාවිතයෙන් වීදුරුවල වර්තනාංකය සෙවීම","glass block refractive index travelling microscope"],[17,"ප්‍රිස්මයක් තුළින් සිදු වන කිරණයක අපගමනය පරීක්ෂා කර, එමගින් ප්‍රිස්මයේ අවම අපගමන කෝණය සෙවීම","prism deviation minimum angle"],[18,"අවධි කෝණ ක්‍රමයෙන් ප්‍රිස්මයක් තනා ඇති ද්‍රව්‍යයෙහි වර්තනාංකය සෙවීම","prism critical angle refractive index"],[19,"වර්ණාවලිමානය සීරුමාරු කිරීම සහ එය භාවිතයෙන් ප්‍රිස්මයක වර්තක කෝණය සෙවීම","spectrometer adjustment prism angle"],[20,"වර්ණාවලිමානය භාවිතයෙන් ප්‍රිස්මයක අවම අපගමන කෝණය සෙවීම සහ ප්‍රිස්මය තනා ඇති ද්‍රව්‍යයේ වර්තනාංකය සෙවීම","spectrometer minimum deviation refractive index"],[21,"උත්තල / අවතල කාචයක ප්‍රතිබිම්බවල පිහිටුම් සම්පාත ක්‍රමයෙන් ලබා ගැනීම සහ එමගින් කාචයේ නාභීය දුර සෙවීම","convex concave lens focal length"]]],[5,"තාප භෞතික විද්‍යාව","Thermal physics",[[22,"ක්විල් නළය භාවිතයෙන් වායුගෝලීය පීඩනය සෙවීම","quill tube atmospheric pressure"],[23,"නියත පීඩනයේ දී වායුවක පරිමාව හා උෂ්ණත්වය අතර සම්බන්ධතාව සත්‍යාපනය කිරීම","charles law volume temperature"],[24,"නියත පරිමාවේ දී වායුවක පීඩනය සහ නිරපේක්ෂ උෂ්ණත්වය අතර සම්බන්ධතාව සත්‍යාපනය කිරීම","pressure law absolute temperature"],[25,"මිශ්‍රණ ක්‍රමයෙන් ඝන ද්‍රව්‍යයක විශිෂ්ට තාප ධාරිතාව සෙවීම","specific heat capacity solid method of mixtures"],[26,"සිසිලන ක්‍රමයෙන් ද්‍රවයක විශිෂ්ට තාප ධාරිතාව සෙවීම","specific heat capacity liquid cooling"],[27,"මිශ්‍රණ ක්‍රමයෙන් අයිස්වල විලීනනයේ විශිෂ්ට ගුප්ත තාපය සෙවීම","latent heat of fusion ice"],[28,"මිශ්‍රණ ක්‍රමයෙන් ජලයේ වාෂ්පීකරණයේ විශිෂ්ට ගුප්ත තාපය සෙවීම","latent heat of vaporisation steam"],[29,"ඔප දැමූ කැලරිමීටරයක් ඇසුරෙන් වාතයේ සාපේක්ෂ ආර්ද්‍රතාව සෙවීම","relative humidity polished calorimeter"],[30,"සෝල් ක්‍රමය මගින් ලෝහයක තාප සන්නායකතාව සෙවීම","searle thermal conductivity"]]],[7,"ධාරා විද්‍යුතය","Current electricity",[[31,"වියළි කෝෂයක අභ්‍යන්තර ප්‍රතිරෝධය සහ විද්‍යුත්ගාමක බලය සෙවීම","internal resistance emf dry cell"],[32,"මීටර සේතුව භාවිතයෙන් ලෝහයක (Cu) ප්‍රතිරෝධයේ උෂ්ණත්ව සංගුණකය සෙවීම","metre bridge temperature coefficient resistance"],[33,"විභවමානය භාවිතයෙන් කෝෂ දෙකක විද්‍යුත්ගාමක බල සංසන්දනය කිරීම","potentiometer compare emf"],[34,"විභවමානය භාවිතයෙන් කෝෂයක අභ්‍යන්තර ප්‍රතිරෝධය සෙවීම","potentiometer internal resistance"]]],[8,"ඉලෙක්ට්‍රොනික විද්‍යාව","Electronics",[[35,"අර්ධ සන්නායක ඩයෝඩයක් සඳහා I-V වක්‍රය ලබා ගැනීම (සමුඛ නැඹුරු සඳහා)","diode iv characteristic"],[36,"ට්‍රාන්සිස්ටරයක් භාවිතයෙන් පොදු විමෝචක වින්‍යාසයේ දී IB හා IC අතර සංක්‍රාන්ති ලාක්ෂණික වක්‍රය ලබා ගැනීම","transistor common emitter transfer characteristic"],[37,"සරල මූලික තර්කික ද්වාරවල සත්‍යතා වගු පරීක්ෂණාත්මකව විමසා බැලීම හා තා මගින් දෙන ලද ද්වාර හඳුනා ගැනීම","logic gates truth table"]]],[9,"පදාර්ථයේ යාන්ත්‍රික ගුණ","Mechanical properties of matter",[[38,"කම්බියක ආකාරයෙන් ඇති ලෝහයක (වානේ) යං මාපාංකය සෙවීම","young modulus wire"],[39,"කේශික ප්‍රවාහ ක්‍රමයෙන් ද්‍රවයක (ජලයේ) දුස්ස්‍රාවිතා සංගුණකය සෙවීම","viscosity capillary flow"],[40,"අන්වීක්ෂ ලොඩාවක් භාවිතයෙන් ජලයේ පෘෂ්ඨික ආතතිය සෙවීම","surface tension microscope slide"],[41,"කේශික උද්ගමන ක්‍රමයෙන් ජලයේ පෘෂ්ඨික ආතතිය සෙවීම","surface tension capillary rise"],[42,"ජේගර් ක්‍රමයෙන් ද්‍රවයක පෘෂ්ඨික ආතතිය සෙවීම","jaeger surface tension"]]]];
+const PRACTICAL=Object.fromEntries(UNITS.flatMap(([n,si,,items])=>items.map(([id,name])=>[id,{name,unit:n+'. '+si}])));
 const GIPHY_KEY=''; // optional: free key from developers.giphy.com turns on GIF search
 const $=id=>document.getElementById(id);
 const SUBS={maths:['Combined Maths','--maths'],physics:['Physics','--phys'],chemistry:['Chemistry','--chem']};
 const ST=[1,2,3,4],EA=[5,6,7],EB=[8,9,10],ALL=[...ST,...EA,...EB],max=n=>n<5?100:150;
+// chemistry and physics share MCQ + structured 1-4 + essays; only the essay rules differ
+const CFG={chemistry:{name:'chemistry',parts:[['a','Essay A',[5,6,7],2],['b','Essay B',[8,9,10],2]]},physics:{name:'physics',parts:[['a','Essays',[5,6,7,8,9,10],4]]}};
 let papers=[],ready=false,current=null,metric='total',group='st',sig='';
 let me=null,viewing=null,partnerId=null,users={},all={},msgs=[],attach=null,openBar=null;
 const mine=()=>viewing===me;
@@ -421,10 +441,10 @@ const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4)
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-// all structured questions, plus the two highest essays in each part
+// all structured questions, plus the best essays (chemistry: 2 per part, physics: 4 of 5-10)
+const cfgOf=p=>CFG[p?.subject]||CFG[current]||CFG.chemistry;
 function counted(p){
-  const best=part=>part.filter(n=>p.q?.[n]!=null).sort((a,b)=>p.q[b]-p.q[a]).slice(0,2);
-  return [...ST,...best(EA),...best(EB)];
+  return [...ST,...cfgOf(p).parts.flatMap(([,,nums,take])=>nums.filter(n=>p.q?.[n]!=null).sort((x,y)=>p.q[y]-p.q[x]).slice(0,take))];
 }
 function score(p){
   const q=p.q||{},has=n=>q[n]!=null,sum=a=>a.reduce((t,n)=>t+(q[n]||0),0);
@@ -432,7 +452,7 @@ function score(p){
   return {mcq,p2,total:mcq!=null&&p2!=null?(mcq+p2)/2:null};
 }
 const sorted=(list=papers)=>[...list].sort((a,b)=>(a.date+a.created).localeCompare(b.date+b.created));
-const GROUPS={mcq:['MCQ',[0]],st:['Structured',ST],a:['Essay A',EA],b:['Essay B',EB]};
+const groups=()=>({mcq:['MCQ',[0]],st:['Structured',ST],...Object.fromEntries(cfgOf().parts.map(([k,l,nums])=>[k,[l,nums]]))});
 const qget=n=>n?p=>p.q?.[n]==null?null:p.q[n]/max(n)*100:p=>score(p).mcq;
 const chemNoted=p=>!!p.notes||p.wrong.length>0||Object.values(p.qnotes).some(Boolean);
 const series=(get,note=chemNoted)=>sorted().map(p=>({v:get(p),id:p.id,name:p.name,date:p.date,note:note(p)})).filter(d=>d.v!=null);
@@ -490,13 +510,22 @@ function countUp(root){
 const PAPER_COLOURS=['#3b82f6','#e0526a','#d08700','#12a474','#9466e0','#0c9bb5'];
 const colourOf=(list,id)=>PAPER_COLOURS[Math.max(0,sorted(list).findIndex(p=>p.id===id))%PAPER_COLOURS.length];
 const badgeOf=name=>(String(name).match(/\d+(?!.*\d)/)||[String(name).trim()[0]||'•'])[0].slice(-3);
-const kind=k=>k==='mcq'?['MCQ','#3b82f6']:k[0]==='s'?['Short '+k.slice(1),'#12a474']:k[0]==='e'?['Essay '+k.slice(1),'#9466e0']:+k.slice(1)<5?['Structured '+k.slice(1),'#12a474']:['Essay '+(+k.slice(1)<8?'A':'B')+' · '+k.slice(1),+k.slice(1)<8?'#9466e0':'#d08700'];
-const tag=k=>`<b class="qtag" style="--qc:${kind(k)[1]}">${kind(k)[0]}</b>`;
+const kind=(k,p)=>{
+  if(k==='mcq')return ['MCQ','#3b82f6'];
+  if(k[0]==='s')return ['Short '+k.slice(1),'#12a474'];
+  if(k[0]==='e')return ['Essay '+k.slice(1),'#9466e0'];
+  const n=+k.slice(1);
+  if(n<5)return ['Structured '+n,'#12a474'];
+  if(cfgOf(p).name==='physics')return ['Essay '+n+(p?.qpart?.[k]?' ('+p.qpart[k]+')':''),'#9466e0'];
+  return ['Essay '+(n<8?'A':'B')+' · '+n,n<8?'#9466e0':'#d08700'];
+};
+const tag=(k,p)=>`<b class="qtag" style="--qc:${kind(k,p)[1]}">${kind(k,p)[0]}</b>`;
+const practicalOf=(p,k)=>p.practicals?.[k]?`<p class="pname">🧪 ${esc(PRACTICAL[p.practicals[k]].name)}<span class="mute">${esc(PRACTICAL[p.practicals[k]].unit)}</span></p>`:'';
 const KEYS=['mcq',...ALL.map(n=>'q'+n)];
 const label=k=>k==='mcq'?'MCQ':'Question '+k.slice(1);
 const value=(p,k)=>k==='mcq'?p.mcq:p.q[k.slice(1)];
 const percent=(p,k)=>value(p,k)==null?null:k==='mcq'?p.mcq*2:p.q[k.slice(1)]/max(+k.slice(1))*100;
-const hasNote=(p,k)=>!!p.qnotes[k]||(k==='mcq'&&p.wrong.length>0);
+const hasNote=(p,k)=>!!p.qnotes[k]||!!p.practicals?.[k]||(k==='mcq'&&p.wrong.length>0);
 function order(list,score){
   const when=(a,b)=>(a.date+a.created).localeCompare(b.date+b.created);
   return [...list].sort((a,b)=>{
@@ -507,7 +536,7 @@ function order(list,score){
     return (noteSort==='high'?y-x:x-y)||when(b,a);
   });
 }
-const noteBody=(p,k)=>`${k==='mcq'&&p.wrong.length?`<div class="mute" style="margin-top:8px">Got wrong</div><div class="wrongs">${p.wrong.map(n=>`<span>${n}</span>`).join('')}</div>`:''}${p.qnotes[k]?`<p class="ntext">${esc(p.qnotes[k])}</p>`:hasNote(p,k)?'':'<p class="mute">No note</p>'}`;
+const noteBody=(p,k)=>`${practicalOf(p,k)}${k==='mcq'&&p.wrong.length?`<div class="mute" style="margin-top:8px">Got wrong</div><div class="wrongs">${p.wrong.map(n=>`<span>${n}</span>`).join('')}</div>`:''}${p.qnotes[k]?`<p class="ntext">${esc(p.qnotes[k])}</p>`:k==='mcq'&&p.wrong.length?'':'<p class="mute">No note</p>'}`;
 const markOf=(p,k)=>value(p,k)==null?'no mark':`${value(p,k)}/${k==='mcq'?50:max(+k.slice(1))}${k!=='mcq'&&!counted(p).includes(+k.slice(1))?' (not counted)':''}`;
 const fbButton=(p,k)=>`<button data-fb="${esc(p.id)}${k?':'+k:''}" aria-label="Feedback">💬 </button>`;
 function paperCard(p){
@@ -516,7 +545,7 @@ function paperCard(p){
   const count=Object.keys(p.qnotes).length;
   return `<article class="ncard pcard ${hit===p.id?'hit':''}" data-card="${esc(p.id)}" style="--pc:${colourOf(papers,p.id)}">
 <button class="nhead" data-toggle="${esc(p.id)}" aria-expanded="${shown}"><i class="pbadge">${esc(badgeOf(p.name))}</i><span><b>${esc(p.name)}</b><br><span class="mute">${esc(p.date)} · ${count} note${count===1?'':'s'}${p.wrong.length?` · ${p.wrong.length} MCQ wrong`:''}</span></span><span class="num">${total==null?'–':fmt(total)+'%'}</span><span aria-hidden="true">${shown?'▲':'▼'}</span></button>
-${shown?`${noted.map(k=>`<div class="entry"><header>${tag(k)}<span class="mute">${markOf(p,k)}</span>${fbButton(p,k)}</header>${noteBody(p,k)}</div>`).join('')}
+${shown?`${noted.map(k=>`<div class="entry"><header>${tag(k,p)}<span class="mute">${markOf(p,k)}</span>${fbButton(p,k)}</header>${noteBody(p,k)}</div>`).join('')}
 ${p.notes?`<div class="entry"><b>Paper note</b><p class="ntext">${esc(p.notes)}</p></div>`:''}
 <div class="entry"><p class="mute">${bare.length?'No note for: '+bare.map(k=>k==='mcq'?'MCQ':k.toUpperCase()).join(', '):noted.length?'':'Nothing added yet'}</p><div class="bar2" style="margin:8px 0 0">${fbButton(p)}${mine()?`<button data-edit="${esc(p.id)}">${noted.length?'Edit notes':'Add notes'}</button>`:''}</div></div>`:''}</article>`;
 }
@@ -533,7 +562,7 @@ function notesHTML(){
   setTimeout(feedbackCounts);
   return `<div class="bar2"><div class="seg">${[['paper','By paper'],['question','By question']].map(([k,l])=>`<button data-tab="${k}" aria-pressed="${k===noteTab}">${l}</button>`).join('')}</div>
 <select id="sort" aria-label="Sort notes">${[['new','Newest first'],['old','Oldest first'],['high','Highest marks'],['low','Lowest marks']].map(([k,l])=>`<option value="${k}" ${k===noteSort?'selected':''}>${l}</option>`).join('')}</select></div>
-${noteTab==='question'?`${[['MCQ',['mcq']],['Structured',ST.map(n=>'q'+n)],['Essay A',EA.map(n=>'q'+n)],['Essay B',EB.map(n=>'q'+n)]].map(([title,keys])=>`<div class="qsec"><b>${title}</b>${keys.map(k=>`<button data-qkey="${k}" aria-pressed="${k===noteQ}">${k==='mcq'?'MCQ':k.toUpperCase()}</button>`).join('')}</div>`).join('')}${noteQ==='mcq'&&top.length?`<div class="ncard"><b>Most often wrong</b><div class="wrongs">${top.map(([n,c])=>`<span>${n} ×${c}</span>`).join('')}</div></div>`:''}`:''}
+${noteTab==='question'?`${[['MCQ',['mcq']],['Structured',ST.map(n=>'q'+n)],...cfgOf().parts.map(([,l,nums])=>[l,nums.map(n=>'q'+n)])].map(([title,keys])=>`<div class="qsec"><b>${title}</b>${keys.map(k=>`<button data-qkey="${k}" aria-pressed="${k===noteQ}">${k==='mcq'?'MCQ':k.toUpperCase()}</button>`).join('')}</div>`).join('')}${noteQ==='mcq'&&top.length?`<div class="ncard"><b>Most often wrong</b><div class="wrongs">${top.map(([n,c])=>`<span>${n} ×${c}</span>`).join('')}</div></div>`:''}`:''}
 ${noteTab==='question'?`<h3 class="qtitle">${tag(noteQ)} notes from each paper</h3>`:''}
 ${list.slice(0,noteLimit).map(noteTab==='paper'?paperCard:questionCard).join('')||'<p class="mute">Nothing here yet.</p>'}
 ${list.length>noteLimit?`<button data-more style="display:block;margin:0 auto">Show more (${list.length-noteLimit})</button>`:''}`;
@@ -717,15 +746,15 @@ document.addEventListener('click',async e=>{
 /* subject chooser with flasks */
 const FLASK='M45 8H75M50 8V55L14 128Q8 144 25 144H95Q112 144 106 128L70 55V8';
 function renderChooser(){
-  const t=series(p=>score(p).total),last=t.at(-1)?.v;
+  const of=sub=>sorted((all[viewing]||[]).filter(p=>p.subject===sub));
   $('hello').textContent=mine()?`Hi ${nameOf(me)}, which subject today?`:`${nameOf(viewing)}'s subjects`;
   $('subs').innerHTML=Object.entries(SUBS).map(([k,[name,c]])=>{
-    const v=k==='chemistry'?last:k==='maths'?fulls().at(-1)?.v:null,list=k==='chemistry'?papers:mpapers;
+    const list=k==='maths'?mpapers:of(k),v=k==='maths'?fulls().at(-1)?.v:list.map(p=>score(p).total).filter(x=>x!=null).at(-1);
     return `<button class="sub" data-sub="${k}" style="--c:var(${c})">
 <svg viewBox="0 0 120 150" aria-hidden="true"><clipPath id="clip-${k}"><path d="${FLASK}Z"/></clipPath>
 <g clip-path="url(#clip-${k})"><g class="level" style="transform:translateY(${motion?150:144-(v??8)*1.3}px)" data-y="${144-(v??8)*1.3}"><path class="wave" d="M0 0q15-7 30 0t30 0t30 0t30 0t30 0t30 0V160H0Z" fill="var(${c})" opacity=".8"/></g></g>
 <path d="${FLASK}" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-<h2>${name}</h2>${k!=='physics'?`<span class="num">${v==null?'–':fmt(v)+'%'}</span><span class="mute">${list.length?list.length+(list.length>1?' papers':' paper'):'No papers yet'}</span>`:'<span class="num">–</span><span class="mute">Coming soon</span>'}</button>`}).join('');
+<h2>${name}</h2><span class="num">${v==null?'–':fmt(v)+'%'}</span><span class="mute">${list.length?list.length+(list.length>1?' papers':' paper'):'No papers yet'}</span></button>`}).join('');
   requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.level').forEach(g=>g.style.transform=`translateY(${g.dataset.y}px)`)));
 }
 
@@ -733,7 +762,6 @@ function renderChooser(){
 function renderSubject(){
   const [name,c]=SUBS[current],el=$('subject');
   if(current==='maths')return renderMaths();
-  if(current!=='chemistry'){el.innerHTML=`<h1>${name}</h1><div class="panel empty" style="margin-top:16px"><h2>Coming soon</h2><p class="mute">The paper structure for ${name} isn't set up yet.</p></div>`;return}
   if(!papers.length){el.innerHTML=`<h1>${name}</h1><div class="panel empty" style="margin-top:16px"><h2>${mine()?'Add your first paper':'No papers yet'}</h2><p class="mute">Progress charts appear here after the first paper.</p>${mine()?'<button class="go" data-add>＋ Add paper</button>':''}</div>`;return}
   const t=series(p=>score(p).total),v=t.map(d=>d.v),diff=v.length>1?v.at(-1)-v.at(-2):null;
   const stat=(label,val,extra='')=>`<div><span class="num" ${val==null?'':`data-count="${val}"`}>–</span><span class="mute">${label} ${extra}</span></div>`;
@@ -744,7 +772,7 @@ function renderSubject(){
   el.innerHTML=top+`<div class="panel"><div class="stats">${stat('latest total',v.at(-1),diff==null?'':`<b class="${diff<0?'down':'up'}">${diff<0?'▼':'▲'} ${fmt(Math.abs(diff))}</b>`)}${stat(`average of last ${Math.min(v.length,4)||4}`,v.length?v.slice(-4).reduce((a,b)=>a+b)/v.slice(-4).length:null)}</div>
 <div class="head" style="margin-bottom:8px"><h2>Mark progress</h2><div class="seg">${[['total','Total'],['mcq','MCQ'],['p2','Paper II']].map(([k,l])=>`<button data-metric="${k}" aria-pressed="${k===metric}">${l}</button>`).join('')}</div></div><div class="chart" id="main"></div></div>
 <h2>Question by question</h2><p class="mute">Each mark as a percentage of the question's maximum. <span class="key"></span> means there is a note.</p>
-<div class="seg qtabs">${Object.entries(GROUPS).map(([k,[l]])=>`<button data-group="${k}" aria-pressed="${k===group}">${l}</button>`).join('')}</div><div class="minis" id="minis" style="${motion?'':'animation:none'}"></div>
+<div class="seg qtabs">${Object.entries(groups()).map(([k,[l]])=>`<button data-group="${k}" aria-pressed="${k===group}">${l}</button>`).join('')}</div><div class="minis" id="minis" style="${motion?'':'animation:none'}"></div>
 <div class="panel"><h2>Your papers (${papers.length})</h2><div class="papers" tabindex="0" role="region" aria-label="Your papers">${sorted().reverse().map(p=>{const s=score(p);return `<div class="row"><div><button class="open" data-goto="${esc(p.id)}"><b>${esc(p.name)}</b></button><div class="mute">${esc(p.date)}, MCQ ${fmt(s.mcq)}, Paper II ${fmt(s.p2)}</div></div><span class="num">${s.total==null?'–':fmt(s.total)+'%'}</span><button data-fb="${esc(p.id)}" aria-label="Feedback on ${esc(p.name)}">💬 </button>${mine()?`<button data-edit="${esc(p.id)}">Edit</button><button data-del="${esc(p.id)}" aria-label="Delete ${esc(p.name)}">✕</button>`:''}</div>`}).join('')}</div></div>`;
   drawMain();drawQuestions();feedbackCounts();
   const list=el.querySelector('.papers'),rows=list.children;
@@ -753,11 +781,17 @@ function renderSubject(){
   countUp(el);
 }
 function drawQuestions(){
-  const box=$('minis');if(!box)return;const nums=GROUPS[group][1];
+  const box=$('minis');if(!box)return;if(!groups()[group])group='st';
+  const nums=groups()[group][1];
+  if(current==='physics'&&group==='st'){
+    const d=series(p=>ST.some(n=>p.q[n]!=null)?ST.reduce((t,n)=>t+(p.q[n]||0),0)/4:null,p=>ST.some(n=>p.qnotes['q'+n]));
+    box.innerHTML=`<article class="mini" style="grid-column:1/-1"><header><h3>Structured total, Q1 to Q4</h3><span class="num">${d.length?fmt(d.at(-1).v)+'%':'–'}</span></header><div class="mute">${d.length?`Out of 400, best ${fmt(Math.max(...d.map(x=>x.v)))}%`:'No structured marks yet'}</div>${d.length?'<div class="chart"></div>':''}</article>`;
+    if(d.length)chart(box.querySelector('.chart'),d,{h:220,pick:id=>openNote('paper',id)});return;
+  }
   box.innerHTML=nums.map(n=>{
     const d=series(qget(n)),last=d.at(-1),ch=d.length>1?last.v-d.at(-2).v:null;
     return `<article class="mini"><header><h3>${n?'Question '+n:'MCQ'}</h3><span class="num">${last?fmt(last.v)+'%':'–'}</span></header><div class="mute">${ch==null?(d.length?'1 mark so far':'Not attempted yet'):`${ch?`<b class="${ch<0?'down':'up'}">${ch<0?'▼':'▲'} ${fmt(Math.abs(ch))}</b> since last time`:'Same as last time'}, best ${fmt(Math.max(...d.map(x=>x.v)))}%`}</div>${d.length?`<div class="chart" data-q="${n}"></div>`:''}</article>`}).join('');
-  box.querySelectorAll('[data-q]').forEach(c=>chart(c,series(qget(+c.dataset.q),p=>hasNote(p,+c.dataset.q?'q'+c.dataset.q:'mcq')),{h:180,pick:id=>openNote('question',id,+c.dataset.q?'q'+c.dataset.q:'mcq')}));
+  box.querySelectorAll('[data-q]').forEach(c=>chart(c,series(qget(+c.dataset.q),p=>{const k=+c.dataset.q?'q'+c.dataset.q:'mcq';return !!p.qnotes[k]||(k==='mcq'&&p.wrong.length>0)}),{h:180,pick:id=>openNote('question',id,+c.dataset.q?'q'+c.dataset.q:'mcq')}));
 }
 function drawMain(){if($('main'))chart($('main'),series(p=>score(p)[metric]),{pick:id=>openNote('paper',id)})}
 
@@ -765,7 +799,7 @@ const face=id=>picOf(id)?`<img src="${esc(picOf(id))}" alt="" referrerpolicy="no
 function avatar(){$('avatar').innerHTML=face(me);$('bigava').innerHTML=face(viewing)}
 function render(){
   if(!me)return;
-  papers=all[viewing]||[];mpapers=mall[viewing]||[];
+  papers=(all[viewing]||[]).filter(p=>p.subject===(current==='physics'?'physics':'chemistry'));mpapers=mall[viewing]||[];
   avatar();$('login').hidden=true;$('chooser').hidden=!!current;$('subject').hidden=!current;$('home').hidden=!current;
   for(const id of['who','inboxbtn','avatar'])$(id).hidden=false;
   $('who').innerHTML=`<button data-view="${esc(me)}" aria-pressed="${mine()}">${picOf(me)?face(me):''}Me</button>`+(partnerId?`<button data-view="${esc(partnerId)}" aria-pressed="${!mine()}">${picOf(partnerId)?face(partnerId):''}${esc(nameOf(partnerId))}</button>`:'<button disabled>Partner not joined</button>');
@@ -784,17 +818,19 @@ function feedbackCounts(){
   document.querySelectorAll('[data-fb]').forEach(b=>{const [id,key]=b.dataset.fb.split(':');b.textContent='💬 '+(api.feedbackFor(viewing,id,key).length||'')});
 }
 function animate(){const v=current?$('subject'):$('chooser');v.classList.remove('view');void v.offsetWidth;v.classList.add('view')}
-function go(sub){current=sub;motion=true;view='charts';noteLimit=10;openNotes.clear();render();scrollTo(0,0);animate()}
+function go(sub){current=sub;group='st';noteQ='mcq';motion=true;view='charts';noteLimit=10;openNotes.clear();render();scrollTo(0,0);animate()}
 
 /* saving: the backend uses marks:{mcq,q1..}, the screens use mcq and q */
 const toUI=p=>{
   const num=v=>Number.isFinite(v)?v:null,q={};
   for(const n of ALL)if(num(p.marks?.['q'+n])!=null)q[n]=p.marks['q'+n];
-  return {id:p.id,name:String(p.name||''),date:String(p.date||''),created:String(p.created||''),notes:p.notes||'',mcq:num(p.marks?.mcq),q,
+  return {id:p.id,subject:p.subject==='physics'?'physics':'chemistry',name:String(p.name||''),date:String(p.date||''),created:String(p.created||''),notes:p.notes||'',mcq:num(p.marks?.mcq),q,
+    practicals:Object.fromEntries(Object.entries(p.practicals||{}).filter(([,v])=>PRACTICAL[v])),
+    qpart:Object.fromEntries(Object.entries(p.qpart||{}).filter(([,v])=>v==='a'||v==='b')),
     qnotes:Object.fromEntries(Object.entries(p.qnotes||{}).filter(([,v])=>typeof v==='string')),
     wrong:Array.isArray(p.wrong)?p.wrong.filter(Number.isInteger):[]};
 };
-const save=p=>api.savePaper({id:p.id,subject:'chemistry',name:p.name,date:p.date,created:p.created,notes:p.notes,qnotes:p.qnotes,wrong:p.wrong,
+const save=p=>api.savePaper({id:p.id,subject:p.subject,practicals:p.practicals,qpart:p.qpart,name:p.name,date:p.date,created:p.created,notes:p.notes,qnotes:p.qnotes,wrong:p.wrong,
   marks:{mcq:p.mcq,...Object.fromEntries(Object.entries(p.q).map(([n,v])=>['q'+n,v]))}});
 
 function toast(text,action,fn){
@@ -814,9 +850,25 @@ function confetti(){
 const open=d=>{d.classList.remove('closing');d.showModal()};
 function close(d){if(!d.open||d.classList.contains('closing'))return;if(still)return d.close();d.classList.add('closing');setTimeout(()=>{d.close();d.classList.remove('closing')},220)}
 
+/* physics practical picker: browse by unit, or search by unit or practical name */
+let pkey='q1';
+function listPracticals(){
+  const q=$('psearch').value.trim().toLowerCase(),current=draft.practicals[pkey];
+  $('plist').innerHTML=UNITS.map(([num,si,en,items])=>{
+    const unitHit=(num+' '+si+' '+en).toLowerCase().includes(q);
+    const found=items.filter(([,name,key])=>unitHit||(name+' '+key).toLowerCase().includes(q));
+    if(!found.length)return '';
+    return `<details ${q||found.some(x=>x[0]===current)?'open':''}><summary><b>${num}. ${esc(si)}</b><span class="mute">${en} · ${found.length}</span></summary>${found.map(([id,name])=>`<button type="button" data-pr="${id}" aria-pressed="${id===current}">${esc(name)}</button>`).join('')}</details>`}).join('')||'<p class="mute">No practical matches that.</p>';
+}
+function openPractical(k){
+  pkey=k;$('pract-title').textContent=`Practical for Question ${k.slice(1)}`;$('psearch').value='';
+  $('pnone').hidden=!draft.practicals[k];listPracticals();open($('pract'));
+}
+$('psearch').oninput=listPracticals;
+
 /* add / edit pop-up */
 let draft,step=0,editing=null;
-const blank=()=>({name:'',date:today(),mcq:'',q:{},pick:{a:[],b:[]},qnotes:{},wrong:[],shown:new Set()});
+const blank=()=>({subject:current==='physics'?'physics':'chemistry',name:'',date:today(),mcq:'',q:{},pick:{a:[],b:[]},qnotes:{},wrong:[],practicals:{},qpart:{},shown:new Set()});
 const noteBox=(k,hint)=>draft.shown.has(k)||draft.qnotes[k]
   ?`<textarea data-note="${k}" id="note-${k}" aria-label="Note for ${label(k)}" placeholder="${hint}">${esc(draft.qnotes[k]||'')}</textarea>`
   :`<button type="button" class="addnote" data-open="${k}">＋ Add note</button>`;
@@ -824,37 +876,45 @@ function wrongBox(){
   if(!draft.shown.has('wrong')&&!draft.wrong.length)return '<button type="button" class="addnote" data-open="wrong">＋ Add wrong question numbers</button>';
   return `<div><div class="mute">Tap the numbers you got wrong (<b id="wcount">${draft.wrong.length}</b> picked)</div><div class="grid50">${Array.from({length:50},(_,i)=>`<button type="button" data-wrong="${i+1}" aria-pressed="${draft.wrong.includes(i+1)}">${i+1}</button>`).join('')}</div></div>`;
 }
-const field=n=>`<div class="${draft.shown.has('q'+n)||draft.qnotes['q'+n]?'wide':''}"><label>Question ${n} (out of ${max(n)})<input data-n="${n}" type="number" inputmode="decimal" min="0" max="${max(n)}" value="${esc(draft.q[n]??'')}"></label>${noteBox('q'+n,'What went wrong?')}</div>`;
+const extras=n=>{
+  if(draft.subject!=='physics')return '';
+  const k='q'+n;
+  if(n<5){const p=PRACTICAL[draft.practicals[k]];return `<button type="button" class="choose ${p?'set':''}" data-choose="${k}">${p?'🧪 '+esc(p.name):'🧪 Choose the practical'}</button>`}
+  return n>8?`<div class="chips" style="margin:6px 0 0">${['a','b'].map(x=>`<button type="button" data-qpart="${k}:${x}" aria-pressed="${draft.qpart[k]===x}">${n}(${x})</button>`).join('')}</div>`:'';
+};
+const field=n=>`<div class="${draft.subject==='physics'||draft.shown.has('q'+n)||draft.qnotes['q'+n]?'wide':''}">${draft.subject==='physics'?`<h3 style="margin:4px 0 6px">Question ${n}</h3>${extras(n)}`:''}<label>${draft.subject==='physics'?'Marks':'Question '+n} (out of ${max(n)})<input data-n="${n}" type="number" inputmode="decimal" min="0" max="${max(n)}" value="${esc(draft.q[n]??'')}"></label>${noteBox('q'+n,'What went wrong?')}</div>`;
 function parsed(){
   const q={},active=[...ST,...draft.pick.a,...draft.pick.b];
   for(const n of active)if(draft.q[n]!=null&&draft.q[n]!=='')q[n]=Number(draft.q[n]);
   const qnotes={};
   for(const k of ['mcq',...active.map(n=>'q'+n)])if(draft.qnotes[k]?.trim())qnotes[k]=draft.qnotes[k].trim();
-  return {name:draft.name.trim(),date:draft.date||today(),mcq:draft.mcq===''?null:Number(draft.mcq),q,qnotes,wrong:[...draft.wrong].sort((a,b)=>a-b)};
+  const keys=active.map(n=>'q'+n),keep=o=>Object.fromEntries(Object.entries(o).filter(([k])=>keys.includes(k)));
+  return {subject:draft.subject,practicals:keep(draft.practicals),qpart:keep(draft.qpart),name:draft.name.trim(),date:draft.date||today(),mcq:draft.mcq===''?null:Number(draft.mcq),q,qnotes,wrong:[...draft.wrong].sort((a,b)=>a-b)};
 }
 function problem(at){
   const p=parsed();
   if(!p.name)return [0,'Give the paper a name.'];
   if(p.mcq!=null&&!(Number.isInteger(p.mcq)&&p.mcq>=0&&p.mcq<=50))return [0,'MCQ is a whole number from 0 to 50.'];
   for(const n in p.q)if(!(p.q[n]>=0&&p.q[n]<=max(+n)))return [n<5?1:2,`Question ${n} must be from 0 to ${max(+n)}.`];
+  if(p.subject==='physics')for(const n of [9,10])if((p.q[n]!=null||p.qnotes['q'+n])&&!p.qpart['q'+n])return [2,`Choose ${n}(a) or ${n}(b).`];
   if(at===2&&p.mcq==null&&!Object.keys(p.q).length)return [0,'Enter at least one mark.'];
   return null;
 }
 function live(){const p=parsed(),s=score(p),using=counted(p);
-  for(const [part,nums] of [['a',EA],['b',EB]]){
+  for(const [part,,nums,take] of cfgOf(p).parts){
     const el=$('count-'+part);if(!el)continue;
     const done=nums.filter(n=>p.q[n]!=null);
-    el.textContent=done.length>2?`Counting ${done.filter(n=>using.includes(n)).map(n=>'Q'+n).join(' and ')}. The other one is saved but not counted.`:'';
+    el.textContent=done.length>take?`Counting your best ${take}: ${done.filter(n=>using.includes(n)).map(n=>'Q'+n).join(', ')}. The rest are saved but not counted.`:'';
   }$('live').textContent=s.total!=null?`Total ${fmt(s.total)}%`:s.mcq!=null?`MCQ ${fmt(s.mcq)}%`:s.p2!=null?`Paper II ${fmt(s.p2)}%`:''}
-function essays(part,nums,label){
-  return `<div><h3>Essay ${label}</h3><p class="mute">Tap every question you did. Your best 2 count.</p><div class="chips">${nums.map(n=>`<button type="button" data-chip="${part}${n}" aria-pressed="${draft.pick[part].includes(n)}">Q${n}</button>`).join('')}</div><div class="two">${[...draft.pick[part]].sort((a,b)=>a-b).map(field).join('')}</div><p class="mute" id="count-${part}"></p></div>`;
+function essays([part,label,nums,take]){
+  return `<div><h3>${label}</h3><p class="mute">Tap every question you did. Your best ${take} count.</p><div class="chips" style="flex-wrap:wrap">${nums.map(n=>`<button type="button" data-chip="${part}${n}" aria-pressed="${draft.pick[part].includes(n)}">Q${n}</button>`).join('')}</div><div class="two">${[...draft.pick[part]].sort((a,b)=>a-b).map(field).join('')}</div><p class="mute" id="count-${part}"></p></div>`;
 }
 function renderForm(){
   $('steps').innerHTML=['MCQ','Structured','Essay'].map((l,i)=>`<button type="button" data-step="${i}" ${i===step?'aria-current="step"':''}>${l}</button>`).join('');
   $('form').innerHTML=`<div class="page">${[
     ()=>`<label>Paper name<input data-k="name" maxlength="60" placeholder="Full paper 14" value="${esc(draft.name)}"></label>${!editing&&nextNames().length>1?`<div class="chips" style="margin:-4px 0 0;flex-wrap:wrap">${nextNames().map(n=>`<button type="button" data-name="${esc(n)}" aria-pressed="${n===draft.name}">${esc(n)}</button>`).join('')}</div>`:''}<label>Date<input data-k="date" type="date" value="${esc(draft.date)}"></label><label>MCQ correct answers (out of 50)<input data-k="mcq" type="number" inputmode="numeric" min="0" max="50" value="${esc(draft.mcq)}"></label>${wrongBox()}<div>${noteBox('mcq','Topics to revise')}</div>`,
     ()=>`<p class="mute">Leave a box empty if you have no mark for it.</p><div class="two">${ST.map(field).join('')}</div>`,
-    ()=>essays('a',EA,'Part A')+essays('b',EB,'Part B')
+    ()=>cfgOf(draft).parts.map(essays).join('')
   ][step]()}</div>`;
   $('back').style.visibility=step?'visible':'hidden';$('next').textContent=step===2?'Save paper':'Next';$('err').textContent='';live();
 }
@@ -872,8 +932,8 @@ function nextNames(){
 }
 function openPaper(p){
   editing=p?.id||null;step=0;draft=blank();if(!p)draft.name=nextNames()[0]||'';
-  if(p){Object.assign(draft,{name:p.name,date:p.date,mcq:p.mcq??'',q:{...p.q},qnotes:{...p.qnotes},wrong:[...p.wrong]});draft.pick={a:EA.filter(n=>p.q?.[n]!=null),b:EB.filter(n=>p.q?.[n]!=null)}}
-  $('ptitle').textContent=p?'Edit paper':'Add a paper';renderForm();open($('paper'));
+  if(p){Object.assign(draft,{subject:p.subject,practicals:{...p.practicals},qpart:{...p.qpart},name:p.name,date:p.date,mcq:p.mcq??'',q:{...p.q},qnotes:{...p.qnotes},wrong:[...p.wrong]});draft.pick={a:[],b:[]};for(const [k,,nums] of cfgOf(p).parts)draft.pick[k]=nums.filter(n=>p.q?.[n]!=null||p.qnotes['q'+n])}
+  $('ptitle').textContent=p?'Edit paper':`Add a ${draft.subject} paper`;renderForm();open($('paper'));
 }
 function fail([at,msg]){step=at;renderForm();$('err').textContent=msg;const d=$('paper');d.classList.add('shake');setTimeout(()=>d.classList.remove('shake'),400)}
 async function next(){
@@ -925,6 +985,9 @@ document.addEventListener('click',async e=>{
   if(d.metric){motion=true;metric=d.metric;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawMain()}
   if(d.group){motion=true;group=d.group;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));const m=$('minis');m.style.animation='none';void m.offsetWidth;m.style.animation='';drawQuestions()}
   if(d.name){draft.name=d.name;renderForm()}
+  if(d.choose)openPractical(d.choose);
+  if(d.qpart){const [k,x]=d.qpart.split(':'),at=$('form').scrollTop;draft.qpart[k]=x;renderForm();$('form').scrollTop=at}
+  if('pr' in d){if(d.pr)draft.practicals[pkey]=+d.pr;else delete draft.practicals[pkey];const at=$('form').scrollTop;close($('pract'));renderForm();$('form').scrollTop=at}
   if(d.open){draft.shown.add(d.open);const at=$('form').scrollTop;renderForm();$('form').scrollTop=at;$('note-'+d.open)?.focus()}
   if(d.wrong){const n=+d.wrong,i=draft.wrong.indexOf(n);i<0?draft.wrong.push(n):draft.wrong.splice(i,1);b.setAttribute('aria-pressed',i<0);$('wcount').textContent=draft.wrong.length}
   if(d.step){const bad=problem(0);if(+d.step>step&&bad&&bad[0]<+d.step)return fail(bad);step=+d.step;renderForm()}
@@ -954,8 +1017,8 @@ function download(filename,data){
 $('exjson').onclick=()=>api.downloadBackup();
 $('excsv').onclick=()=>{
   const cell=v=>{let s=String(v??'');if(/^[=+\-@]/.test(s))s="'"+s;return `"${s.replace(/"/g,'""')}"`};
-  const rows=[['Paper','Date','MCQ correct',...ALL.map(n=>'Q'+n),'Paper II','Total'],...sorted(all[me]||[]).map(p=>{const s=score(p);return [p.name,p.date,p.mcq,...ALL.map(n=>p.q?.[n]),s.p2,s.total]})];
-  download(`chemistry-marks-${today()}.csv`,rows.map(r=>r.map(cell).join(',')).join('\r\n'));
+  const rows=[['Subject','Paper','Date','MCQ correct',...ALL.map(n=>'Q'+n),'Paper II','Total'],...sorted(all[me]||[]).map(p=>{const s=score(p);return [p.subject,p.name,p.date,p.mcq,...ALL.map(n=>p.q?.[n]),s.p2,s.total]})];
+  download(`chemistry-physics-marks-${today()}.csv`,rows.map(r=>r.map(cell).join(',')).join('\r\n'));
 };
 $('imp').onclick=()=>$('file').click();
 $('file').onchange=async e=>{
@@ -1028,7 +1091,7 @@ function openTarget(t){
   const chem=(all[t.owner]||[]).find(p=>p.id===t.paperId),m=(mall[t.owner]||[]).find(p=>p.id===t.paperId);
   if(!chem&&!m)return toast('That paper has been deleted');
   $('inbox').close();
-  viewing=t.owner;current=chem?'chemistry':'maths';view='notes';openNotes.clear();motion=false;hit=null;
+  viewing=t.owner;current=chem?chem.subject:'maths';view='notes';openNotes.clear();motion=false;hit=null;
   if(chem){noteTab='paper'}else{mtab='paper';mpart=m.part}
   render();sig=signature();
   const k=t.field||'paper';
@@ -1119,7 +1182,7 @@ api.start(state=>{
     return loginScreen(state.status==='denied'?'That account is not allowed, or the database rules are not published yet.':'Sign in with your own Google account.',true);
   }
   me=state.me;viewing||=me;partnerId=state.partner;users=state.users;msgs=state.messages;
-  all=Object.fromEntries(Object.entries(state.papers).map(([id,list])=>[id,list.filter(p=>p.subject==='chemistry').map(toUI)]));
+  all=Object.fromEntries(Object.entries(state.papers).map(([id,list])=>[id,list.filter(p=>p.subject==='chemistry'||p.subject==='physics').map(toUI)]));
   mall=Object.fromEntries(Object.entries(state.papers).map(([id,list])=>[id,list.filter(p=>p.subject==='maths').map(mUI)]));
   ready=!!state.papers[me];
   if(state.error)toast("Can't reach some of your data: "+state.error);
