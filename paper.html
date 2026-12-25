@@ -114,6 +114,7 @@ dialog.closing{animation:pop .22s reverse forwards}
 <dialog id="paper" aria-labelledby="ptitle">
 <div class="dh"><h2 id="ptitle">Add a paper</h2><button class="x" data-close aria-label="Close">✕</button></div>
 <div class="steps" id="steps"></div>
+<p class="rest" id="rest" hidden><span>Your unsaved entry is back.</span><button type="button" data-fresh="paper">Start fresh</button></p>
 <form id="form" class="db" novalidate></form>
 <p id="err" role="alert"></p>
 <div class="df"><button id="back" type="button">Back</button><span class="mute" id="live"></span><button id="next" type="button" class="go">Next</button></div>
@@ -171,11 +172,18 @@ dialog.closing{animation:pop .22s reverse forwards}
 .ukey{font-size:12px;margin:4px 0 8px}
 .ugrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .utile{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;border-radius:16px;padding:9px 11px;min-width:0}
-.utile.all{background:color-mix(in srgb,#22c55e 38%,var(--card));border-color:#22c55e}
-.utile.err{background:linear-gradient(to top,color-mix(in srgb,#ef4444 40%,var(--card)) var(--w),var(--card) var(--w));border-color:color-mix(in srgb,#ef4444 45%,var(--line))}
-.utile.none{opacity:.6}
+.utile.all{background:color-mix(in srgb,#22c55e 22%,var(--card));border-color:#22c55e}
+.utile.none{opacity:.65}
 .utile[aria-expanded=true]{border:2px solid var(--ink);opacity:1}
-.utop{display:flex;justify-content:space-between;width:100%;align-items:center}
+.utop{display:flex;justify-content:space-between;width:100%;align-items:flex-start;gap:6px}
+.dots{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end;padding-top:4px}
+.dots u,.prl u{width:15px;height:15px;flex:none;border-radius:50%;border:2px solid color-mix(in srgb,var(--ink) 30%,transparent);background:var(--card)}
+.dots u.full,.prl u.full{background:#22c55e;border-color:#16a34a}
+.dots u.part,.prl u.part{border-color:#ef4444;background:linear-gradient(to top,#ef4444 var(--f),var(--card) var(--f))}
+.dots u.seen,.prl u.seen{background:var(--line)}
+.prl{list-style:none;margin:0 0 12px;padding:0}.prl li{display:flex;gap:9px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.prl span{flex:1;min-width:0;line-height:1.4}.prl em{font-style:normal;font-weight:700;font-size:12px;white-space:nowrap}
+.rest{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0;padding:6px 20px;font-size:13px;background:color-mix(in srgb,var(--acc) 14%,transparent)}.rest[hidden]{display:none}
 .utop i{font-style:normal;font-weight:800;font-size:18px}.utop em{font-style:normal;font-size:12px;font-weight:800;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:0 8px}
 .utile b{font-size:12.5px;line-height:1.35}.utile small{font-size:12px;font-weight:700;margin-top:auto}
 #udetail{scroll-margin-top:110px}
@@ -213,6 +221,7 @@ button{transition:background-color .2s,color .2s,border-color .2s,transform .12s
 <dialog id="mpaper" aria-labelledby="mtitle">
 <div class="dh"><h2 id="mtitle">Add a maths paper</h2><button class="x" data-close aria-label="Close">✕</button></div>
 <div class="steps" id="msteps"></div>
+<p class="rest" id="mrest" hidden><span>Your unsaved entry is back.</span><button type="button" data-fresh="maths">Start fresh</button></p>
 <form id="mform" class="db" novalidate></form>
 <p id="merr" role="alert" style="color:var(--bad);font-size:13px;padding:0 20px 6px"></p>
 <div class="df"><button id="mback" type="button">Back</button><span class="mute" id="mlive"></span><button id="mgo" type="button" class="go">Next</button></div>
@@ -499,7 +508,7 @@ const PRACTICAL=Object.fromEntries(UNITS.flatMap(([n,si,,items])=>items.map(([id
 const GIPHY_KEY=''; // optional: free key from developers.giphy.com turns on GIF search
 const $=id=>document.getElementById(id);
 const SUBS={maths:['Combined Maths','--maths'],physics:['Physics','--phys'],chemistry:['Chemistry','--chem']};
-const ST=[1,2,3,4],EA=[5,6,7],EB=[8,9,10],ALL=[...ST,...EA,...EB],max=n=>n<5?100:150;
+const ST=[1,2,3,4],EA=[5,6,7],EB=[8,9,10],ALL=[...ST,...EA,...EB],max=(n,p)=>cfgOf(p).name==='physics'?(n<5?20:30):(n<5?100:150);
 // chemistry and physics share MCQ + structured 1-4 + essays; only the essay rules differ
 const CFG={chemistry:{name:'chemistry',parts:[['a','Essay A',[5,6,7],2],['b','Essay B',[8,9,10],2]]},physics:{name:'physics',parts:[['a','Essays',[5,6,7,8,9,10],4]]}};
 let papers=[],ready=false,current=null,metric='total',group='st',sig='';
@@ -526,12 +535,12 @@ function counted(p){
 }
 function score(p){
   const q=p.q||{},has=n=>q[n]!=null,sum=a=>a.reduce((t,n)=>t+(q[n]||0),0);
-  const mcq=p.mcq==null?null:p.mcq*2,p2=ALL.some(has)?sum(counted(p))/10:null;
+  const mcq=p.mcq==null?null:p.mcq*2,p2=ALL.some(has)?sum(counted(p))/(cfgOf(p).name==='physics'?2:10):null;
   return {mcq,p2,total:mcq==null&&p2==null?null:((mcq||0)+(p2||0))/2};
 }
 const sorted=(list=papers)=>[...list].sort((a,b)=>(a.date+a.created).localeCompare(b.date+b.created));
 const groups=()=>({mcq:['MCQ',[0]],st:['Structured',ST],...Object.fromEntries(cfgOf().parts.map(([k,l,nums])=>[k,[l,nums]]))});
-const qget=n=>n?p=>p.q?.[n]==null?null:p.q[n]/max(n)*100:p=>score(p).mcq;
+const qget=n=>n?p=>p.q?.[n]==null?null:p.q[n]/max(n,p)*100:p=>score(p).mcq;
 const chemNoted=p=>!!p.notes||p.wrong.length>0||Object.values(p.qnotes).some(Boolean);
 const series=(get,note=chemNoted)=>sorted().map(p=>({v:get(p),id:p.id,name:p.name,date:p.date,note:note(p)})).filter(d=>d.v!=null);
 
@@ -614,7 +623,7 @@ const practicalOf=(p,k)=>p.practicals?.[k]?`<p class="pname">🧪 ${esc(PRACTICA
 const KEYS=['mcq',...ALL.map(n=>'q'+n)];
 const label=k=>k==='mcq'?'MCQ':'Question '+k.slice(1);
 const value=(p,k)=>k==='mcq'?p.mcq:p.q[k.slice(1)];
-const percent=(p,k)=>value(p,k)==null?null:k==='mcq'?p.mcq*2:p.q[k.slice(1)]/max(+k.slice(1))*100;
+const percent=(p,k)=>value(p,k)==null?null:k==='mcq'?p.mcq*2:p.q[k.slice(1)]/max(+k.slice(1),p)*100;
 const hasNote=(p,k)=>!!p.qnotes[k]||!!p.practicals?.[k]||(k==='mcq'&&p.wrong.length>0);
 function order(list,score){
   const when=(a,b)=>(a.date+a.created).localeCompare(b.date+b.created);
@@ -626,7 +635,7 @@ function order(list,score){
     return (noteSort==='high'?y-x:x-y)||when(b,a);
   });
 }
-const lostOf=(p,k)=>value(p,k)==null?0:(k==='mcq'?50:max(+k.slice(1)))-value(p,k);
+const lostOf=(p,k)=>value(p,k)==null?0:(k==='mcq'?50:max(+k.slice(1),p))-value(p,k);
 const worth=(p,k)=>hasNote(p,k)||lostOf(p,k)>0;
 const lostChip=(p,k)=>{const l=+lostOf(p,k).toFixed(1);return l>0?`<div class="wrongs"><span>Lost ${l} mark${l===1?'':'s'}</span></div>`:value(p,k)!=null?'<div class="wrongs full"><span>✓ Full marks</span></div>':''};
 const noteBody=(p,k)=>`${lostChip(p,k)}${k==='mcq'&&p.wrong.length?`<div class="mute" style="margin-top:8px">Got wrong</div><div class="wrongs">${p.wrong.map(n=>`<span>${n}</span>`).join('')}</div>`:''}${p.qnotes[k]?`<p class="ntext">${esc(p.qnotes[k])}</p>`:value(p,k)!=null||(k==='mcq'&&p.wrong.length)?'':'<p class="mute">No note</p>'}`;
@@ -649,7 +658,7 @@ function paperBody(p,keys){
     +(st.length?`<h3 class="psec">Structured</h3>${units.map(u=>`<h4 class="punit">${esc(unitName(u))}</h4>${st.filter(k=>unitKey(p,k)===u).map(k=>entry(p,k)).join('')}`).join('')}`:'')
     +(keys.some(k=>k!=='mcq'&&!st.includes(k))?`<h3 class="psec">Essays</h3>${keys.filter(k=>k!=='mcq'&&!st.includes(k)).map(k=>entry(p,k)).join('')}`:'');
 }
-const markOf=(p,k)=>value(p,k)==null?'no mark':`${value(p,k)}/${k==='mcq'?50:max(+k.slice(1))}${k!=='mcq'&&!counted(p).includes(+k.slice(1))?' (not counted)':''}`;
+const markOf=(p,k)=>value(p,k)==null?'no mark':`${value(p,k)}/${k==='mcq'?50:max(+k.slice(1),p)}${k!=='mcq'&&!counted(p).includes(+k.slice(1))?' (not counted)':''}`;
 const fbButton=(p,k)=>`<button data-fb="${esc(p.id)}${k?':'+k:''}" aria-label="Feedback">💬 </button>`;
 /* one thing on screen at a time: a list, then a page for one paper or one question */
 let popen=null,qopen=false,psec='',qsec='',dtab='chart';
@@ -658,7 +667,7 @@ const SEC={mcq:['#3b82f6','☑️'],st:['#12a474','🧩'],s:['#12a474','⚡'],a:
 const secColour=id=>SEC[id][0];
 const secTabs=(attr,list,on)=>`<div class="sectabs">${list.map(([id,l,mark])=>`<button ${attr}="${id}" aria-pressed="${id===on}" style="--sc:${secColour(id)}"><i aria-hidden="true">${SEC[id][1]}</i><b>${l}</b>${mark?`<small>${mark}</small>`:''}</button>`).join('')}</div>`;
 const marksIn=(p,id,keys)=>{const use=(id==='a'||id==='b'||(id==='e'&&cfgOf(p).name==='physics'))?keys.filter(k=>counted(p).includes(+k.slice(1))):keys,have=use.filter(k=>value(p,k)!=null);
-  return have.length?fmt(have.reduce((t,k)=>t+value(p,k),0))+'/'+(id==='a'&&cfgOf(p).name==='physics'?600:({mcq:50,st:400,a:300,b:300})[id]):'–'};
+  return have.length?fmt(have.reduce((t,k)=>t+value(p,k),0))+'/'+(cfgOf(p).name==='physics'?({mcq:50,st:80,a:120}):({mcq:50,st:400,a:300,b:300}))[id]:'–'};
 const toReview=(p,keys)=>keys.filter(k=>lostOf(p,k)>0||p.qnotes[k]||(k==='mcq'&&p.wrong.length)).length;
 const secOf=k=>k==='mcq'?'mcq':k.startsWith('u:')?'st':k[0]==='s'?'s':k[0]==='e'?'e':+k.slice(1)<5?'st':cfgOf().parts.find(x=>x[2].includes(+k.slice(1)))[0];
 const chemSections=()=>[['mcq','MCQ',['mcq']],['st','Structured',ST.map(n=>'q'+n)],...cfgOf().parts.map(([id,l,nums])=>[id,l,nums.map(n=>'q'+n)])];
@@ -846,21 +855,35 @@ function chemView(){
 /* physics: how often each unit is asked, and how you do in it */
 // per unit: the latest try of each practical; red fill = share of marks lost
 function unitState(key){
-  const items=chemItems(key),latest=new Map();
-  for(const i of oldFirst(items))if(i.pct!=null)latest.set(i.p.practicals?.[i.k]||i.p.id+i.k,i.pct);
-  const tries=[...latest.values()];
-  return {items,done:new Set(items.map(i=>i.p.practicals?.[i.k]).filter(Boolean)).size,err:tries.length?tries.reduce((t,v)=>t+100-v,0)/tries.length:null};
+  const items=chemItems(key),latest=new Map(),tried=new Set();
+  for(const i of oldFirst(items)){const id=i.p.practicals?.[i.k]||i.p.id+i.k;tried.add(id);if(i.pct!=null)latest.set(id,i.pct)}
+  const marks=[...latest.values()];
+  return {items,latest,tried,err:marks.length?marks.reduce((t,v)=>t+100-v,0)/marks.length:null};
 }
+/* empty = not done, green = full marks, red fill = share of marks lost */
+const dot=(state,id)=>{
+  const v=state.latest.get(id);
+  if(v==null)return `<u class="${state.tried.has(id)?'seen':''}"></u>`;
+  return v>=100?'<u class="full"></u>':`<u class="part" style="--f:${Math.round(Math.max(25,100-v))}%"></u>`;
+};
 function unitList(v){
   const keys=UNITS.map(u=>'u:'+u[0]);
   if(chemItems('u:0').length)keys.push('u:0');
   const tiles=keys.map(key=>{
-    const u=UNITS.find(x=>'u:'+x[0]===key),{items,done,err}=unitState(key),on=qopen&&key===noteQ;
-    const cls=err==null?'none':err===0?'all':'err',status=err==null?'Not done yet':err===0?'✓ All correct':`${Math.max(1,Math.round(err))}% lost`;
-    return `<button class="utile ${cls}" style="--w:${err?Math.max(err,8):0}%" data-qkey="${key}" aria-expanded="${on}"><span class="utop"><i>${u?u[0]:'?'}</i><em>${u?done+'/'+u[3].length:items.length}</em></span><b>${esc(u?u[1]:'Practical not chosen')}</b><small>${status}${items.length?' · '+items.length+'×':''}</small></button>`}).join('');
-  const open=qopen&&keys.includes(noteQ);
-  return `<p class="mute ukey">2/4 = practicals done in the unit. 3× = times it came. Red = marks lost.</p><div class="ugrid">${tiles}</div>`
-    +(open?`<div id="udetail"><h3 class="qtitle">${esc(unitName(noteQ))}</h3>${chemItems(noteQ).length?answers(v,noteQ):'<p class="mute">No questions from this unit yet.</p>'}</div>`:'');
+    const u=UNITS.find(x=>'u:'+x[0]===key),state=unitState(key),{items,err}=state,on=qopen&&key===noteQ;
+    const done=u?u[3].filter(([id])=>state.tried.has(id)).length:0;
+    const cls=!items.length?'none':u&&u[3].every(([id])=>state.latest.get(id)>=100)?'all':'';
+    const text=!u?`${items.length} without a practical`:!items.length?`${u[3].length} to do`:`${done} of ${u[3].length} done${err?`, <span class="down">${Math.max(1,Math.round(err))}% lost</span>`:''}`;
+    return `<button class="utile ${cls}" data-qkey="${key}" aria-expanded="${on}"><span class="utop"><i>${u?u[0]:'?'}</i>${u?`<span class="dots">${u[3].map(([id])=>dot(state,id)).join('')}</span>`:''}</span><b>${esc(u?u[1]:'Practical not chosen')}</b><small>${text}</small></button>`}).join('');
+  const open=qopen&&keys.includes(noteQ),u=open&&UNITS.find(x=>'u:'+x[0]===noteQ);
+  let detail='';
+  if(open){
+    const state=unitState(noteQ);
+    detail=`<div id="udetail"><h3 class="qtitle">${esc(unitName(noteQ))}</h3>`
+      +(u?`<ul class="prl">${u[3].map(([id,name])=>{const m=state.latest.get(id);return `<li>${dot(state,id)}<span>${esc(name)}</span><em>${m!=null?fmt(m/5)+'/20':state.tried.has(id)?'no mark':'not done'}</em></li>`}).join('')}</ul>`:'')
+      +(state.items.length?answers(v,noteQ):'')+'</div>';
+  }
+  return `<p class="mute ukey">One dot for each practical. Green means full marks, red shows how much was lost, empty is not done yet.</p><div class="ugrid">${tiles}</div>${detail}`;
 }
 
 /* chart, then the notes, right where you are */
@@ -948,7 +971,7 @@ function mopen(p){
   medit=p?.id||null;mstep=0;
   md=p?{part:p.part,num:p.num,date:p.date,marks:{...p.marks},qnotes:{...p.qnotes}}:{...mnext(),date:today(),marks:{},qnotes:{}};
   md.short=1;md.essays=ESSAY.filter(n=>md.marks['e'+n]!=null||md.qnotes['e'+n]);
-  $('mtitle').textContent=p?'Edit paper':'Add a maths paper';mform();open($('mpaper'));
+  $('mtitle').textContent=p?'Edit paper':'Add a maths paper';resume('maths',medit||'new:maths');mform();open($('mpaper'));
 }
 const mfield=k=>`<div class="wide"><label>${mlabel(k)} (out of ${mmax(k)})<input data-mk="${k}" type="number" inputmode="decimal" min="0" max="${mmax(k)}" value="${esc(md.marks[k]??'')}"></label><textarea data-mnote="${k}" style="min-height:${k[0]==='s'?70:90}px" aria-label="Note for ${mlabel(k)}" placeholder="Note (optional)">${esc(md.qnotes[k]||'')}</textarea></div>`;
 function mform(){
@@ -981,7 +1004,7 @@ async function msubmit(){
   if(mpapers.some(x=>x.id!==medit&&x.part===p.part&&x.num===p.num))return $('merr').textContent=`${p.name} already exists. Edit that one or change the number.`;
   if(!ready)return $('merr').textContent='Still loading. Try again in a moment.';
   p.id=medit;p.created=mpapers.find(x=>x.id===medit)?.created||new Date().toISOString();
-  msave(p).catch(()=>toast('That paper could not be saved'));close($('mpaper'));toast('Paper saved');
+  const undo=forget();msave(p).catch(()=>{undo();toast('That paper could not be saved')});close($('mpaper'));toast('Paper saved');
 }
 $('mform').addEventListener('input',e=>{
   const t=e.target;
@@ -1055,8 +1078,8 @@ function drawQuestions(){
   const box=$('minis');if(!box)return;if(!groups()[group])group='st';
   const nums=groups()[group][1];
   if(current==='physics'&&group==='st'){
-    const d=series(p=>ST.some(n=>p.q[n]!=null)?ST.reduce((t,n)=>t+(p.q[n]||0),0)/4:null,p=>ST.some(n=>p.qnotes['q'+n]));
-    box.innerHTML=`<article class="mini" style="grid-column:1/-1"><header><h3>Structured total, Q1 to Q4</h3><span class="num">${d.length?fmt(d.at(-1).v)+'%':'–'}</span></header><div class="mute">${d.length?`Out of 400, best ${fmt(Math.max(...d.map(x=>x.v)))}%`:'No structured marks yet'}</div>${d.length?'<div class="chart"></div>':''}</article>`;
+    const d=series(p=>ST.some(n=>p.q[n]!=null)?ST.reduce((t,n)=>t+(p.q[n]||0),0)/80*100:null,p=>ST.some(n=>p.qnotes['q'+n]));
+    box.innerHTML=`<article class="mini" style="grid-column:1/-1"><header><h3>Structured total, Q1 to Q4</h3><span class="num">${d.length?fmt(d.at(-1).v)+'%':'–'}</span></header><div class="mute">${d.length?`Out of 80, best ${fmt(Math.max(...d.map(x=>x.v)))}%`:'No structured marks yet'}</div>${d.length?'<div class="chart"></div>':''}</article>`;
     if(d.length)chart(box.querySelector('.chart'),d,{h:220,pick:id=>openNote('paper',id)});return;
   }
   box.innerHTML=nums.map(n=>{
@@ -1096,6 +1119,7 @@ function go(sub){qfilter='all';current=sub;noteTab=mtab='paper';popen=null;qopen
 const toUI=p=>{
   const num=v=>Number.isFinite(v)?v:null,q={};
   for(const n of ALL)if(num(p.marks?.['q'+n])!=null)q[n]=p.marks['q'+n];
+  if(p.subject==='physics'&&Object.entries(q).some(([n,v])=>v>(n<5?20:30)))for(const n in q)q[n]=Math.round(q[n]*2)/10;
   return {id:p.id,subject:p.subject==='physics'?'physics':'chemistry',name:String(p.name||''),date:String(p.date||''),created:String(p.created||''),notes:p.notes||'',mcq:num(p.marks?.mcq),q,
     practicals:Object.fromEntries(Object.entries(p.practicals||{}).filter(([,v])=>PRACTICAL[v])),
     qpart:Object.fromEntries(Object.entries(p.qpart||{}).filter(([,v])=>v==='a'||v==='b')),
@@ -1119,7 +1143,7 @@ function confetti(){
     b.animate([{transform:'none',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r+160}px) rotate(${r*3}deg)`,opacity:0}],{duration:1100+Math.random()*500,easing:'cubic-bezier(.1,.7,.4,1)'}).onfinish=()=>b.remove();
   }
 }
-const open=d=>{d.classList.remove('closing');d.showModal()};
+const open=d=>{d.classList.remove('closing');if(!d.open)d.showModal()};
 function close(d){if(!d.open||d.classList.contains('closing'))return;if(still)return d.close();d.classList.add('closing');setTimeout(()=>{d.close();d.classList.remove('closing')},220)}
 
 /* physics practical picker: browse by unit, or search by unit or practical name */
@@ -1154,7 +1178,7 @@ const extras=n=>{
   if(n<5){const p=PRACTICAL[draft.practicals[k]];return `<button type="button" class="choose ${p?'set':''}" data-choose="${k}">${p?'🧪 '+esc(p.name):'🧪 Choose the practical'}</button>`}
   return n>8?`<div class="chips" style="margin:6px 0 0">${['a','b'].map(x=>`<button type="button" data-qpart="${k}:${x}" aria-pressed="${draft.qpart[k]===x}">${n}(${x})</button>`).join('')}</div>`:'';
 };
-const field=n=>`<div class="${draft.subject==='physics'||draft.shown.has('q'+n)||draft.qnotes['q'+n]?'wide':''}">${draft.subject==='physics'?`<h3 style="margin:4px 0 6px">Question ${n}</h3>${extras(n)}`:''}<label>${draft.subject==='physics'?'Marks':'Question '+n} (out of ${max(n)})<input data-n="${n}" type="number" inputmode="decimal" min="0" max="${max(n)}" value="${esc(draft.q[n]??'')}"></label>${noteBox('q'+n,'What went wrong?')}</div>`;
+const field=n=>`<div class="${draft.subject==='physics'||draft.shown.has('q'+n)||draft.qnotes['q'+n]?'wide':''}">${draft.subject==='physics'?`<h3 style="margin:4px 0 6px">Question ${n}</h3>${extras(n)}`:''}<label>${draft.subject==='physics'?'Marks':'Question '+n} (out of ${max(n,draft)})<input data-n="${n}" type="number" inputmode="decimal" min="0" max="${max(n,draft)}" value="${esc(draft.q[n]??'')}"></label>${noteBox('q'+n,'What went wrong?')}</div>`;
 function parsed(){
   const q={},active=[...ST,...draft.pick.a,...draft.pick.b];
   for(const n of active)if(draft.q[n]!=null&&draft.q[n]!=='')q[n]=Number(draft.q[n]);
@@ -1167,7 +1191,7 @@ function problem(at){
   const p=parsed();
   if(!p.name)return [0,'Give the paper a name.'];
   if(p.mcq!=null&&!(Number.isInteger(p.mcq)&&p.mcq>=0&&p.mcq<=50))return [0,'MCQ is a whole number from 0 to 50.'];
-  for(const n in p.q)if(!(p.q[n]>=0&&p.q[n]<=max(+n)))return [n<5?1:2,`Question ${n} must be from 0 to ${max(+n)}.`];
+  for(const n in p.q)if(!(p.q[n]>=0&&p.q[n]<=max(+n,p)))return [n<5?1:2,`Question ${n} must be from 0 to ${max(+n,p)}.`];
   if(p.subject==='physics')for(const n of [9,10])if((p.q[n]!=null||p.qnotes['q'+n])&&!p.qpart['q'+n])return [2,`Choose ${n}(a) or ${n}(b).`];
   if(at===2&&p.mcq==null&&!Object.keys(p.q).length)return [0,'Enter at least one mark.'];
   return null;
@@ -1205,7 +1229,7 @@ function nextNames(){
 function openPaper(p){
   editing=p?.id||null;step=0;draft=blank();if(!p)draft.name=nextNames()[0]||'';
   if(p){Object.assign(draft,{subject:p.subject,practicals:{...p.practicals},qpart:{...p.qpart},name:p.name,date:p.date,mcq:p.mcq??'',q:{...p.q},qnotes:{...p.qnotes},wrong:[...p.wrong]});draft.pick={a:[],b:[]};for(const [k,,nums] of cfgOf(p).parts)draft.pick[k]=nums.filter(n=>p.q?.[n]!=null||p.qnotes['q'+n])}
-  $('ptitle').textContent=p?'Edit paper':`Add a ${draft.subject} paper`;renderForm();open($('paper'));
+  $('ptitle').textContent=p?'Edit paper':`Add a ${draft.subject} paper`;resume('paper',editing||'new:'+draft.subject);renderForm();open($('paper'));
 }
 function fail([at,msg]){step=at;renderForm();$('err').textContent=msg;const d=$('paper');d.classList.add('shake');setTimeout(()=>d.classList.remove('shake'),400)}
 async function next(){
@@ -1219,7 +1243,7 @@ async function next(){
   p.created=old?.created||new Date().toISOString();
   const best=Math.max(-1,...papers.filter(x=>x.id!==id).map(x=>score(x).total??-1)),t=score(p).total;
   $('next').disabled=true;
-  try{save(p).catch(()=>toast('That paper could not be saved'));draft=null;close($('paper'));if(t!=null&&best>=0&&t>best){confetti();toast(`New best: ${fmt(t)}%`)}else toast('Paper saved')}
+  try{const undo=forget();save(p).catch(()=>{undo();toast('That paper could not be saved')});draft=null;close($('paper'));if(t!=null&&best>=0&&t>best){confetti();toast(`New best: ${fmt(t)}%`)}else toast('Paper saved')}
   catch{$('err').textContent='Could not save. Your marks are still here, so try again.'}
   $('next').disabled=false;
 }
@@ -1450,6 +1474,56 @@ $('signin').onclick=()=>api.signIn().catch(e=>$('status').textContent=explain(e.
 $('signout').onclick=async()=>{close($('profile'));await Promise.race([api.setStatus({online:false,lastSeen:Date.now(),typingAt:0}),new Promise(r=>setTimeout(r,1500))]);api.signOut()};
 const mapped=new WeakMap();let stamp=0;
 const convert=list=>{let m=mapped.get(list);if(!m){m={v:++stamp,chem:list.filter(p=>p.subject==='chemistry'||p.subject==='physics').map(toUI),maths:list.filter(p=>p.subject==='maths').map(mUI)};mapped.set(list,m)}return m};
+/* unsaved entries survive closing the form, leaving the app and reloading */
+let slot=null,base='',resumed=false;
+const drafts=()=>{try{return JSON.parse(localStorage.getItem('paperDraft:'+me))||{}}catch{return {}}};
+const putDrafts=d=>{try{localStorage.setItem('paperDraft:'+me,JSON.stringify(d))}catch{}};
+const content=(kind,v)=>JSON.stringify(kind==='maths'?[v.part,String(v.num),v.date,v.marks,v.qnotes,v.essays]:[v.name,v.date,String(v.mcq),v.q,v.qnotes,v.wrong,v.practicals,v.qpart,v.pick]);
+function resume(kind,id){
+  slot=id;base=content(kind,kind==='maths'?md:draft);
+  const all=drafts(),s=all[id],ok=!!s&&(id.startsWith('new:')||s.base===base);
+  if(ok){
+    if(kind==='maths'){md=s.data;mstep=s.step}else{draft={...s.data,shown:new Set(s.data.shown)};step=s.step}
+    all.open={kind,slot:id};putDrafts(all);
+  }
+  $(kind==='maths'?'mrest':'rest').hidden=!ok;
+}
+function keep(kind){
+  const d=$(kind==='maths'?'mpaper':'paper'),data=kind==='maths'?md:draft;
+  if(!d.open||d.classList.contains('closing')||!data)return;
+  const all=drafts();
+  if(content(kind,data)===base){delete all[slot];delete all.open}
+  else{
+    all[slot]={base,step:kind==='maths'?mstep:step,data:kind==='maths'?data:{...data,shown:[...data.shown]}};
+    all.open={kind,slot};
+  }
+  putDrafts(all);
+}
+/* drops the draft; the returned function puts it back if saving fails */
+function forget(){
+  const all=drafts(),id=slot,was=all[id];delete all[id];delete all.open;putDrafts(all);
+  return ()=>{if(was){const now=drafts();now[id]=was;putDrafts(now)}};
+}
+function reopen(){
+  const {open:o,...all}=drafts(),s=o&&all[o.slot];if(!s||viewing!==me)return;
+  const fresh=o.slot.startsWith('new:');
+  go(o.kind==='maths'?'maths':s.data.subject);
+  const old=fresh?undefined:(o.kind==='maths'?mpapers:papers).find(p=>p.id===o.slot);
+  if(fresh||old)(o.kind==='maths'?mopen:openPaper)(old);
+}
+$('paper').addEventListener('input',()=>keep('paper'));
+$('mpaper').addEventListener('input',()=>keep('maths'));
+for(const id of['paper','mpaper'])$(id).addEventListener('close',()=>{if(!me||$(id).open)return;const all=drafts();delete all.open;putDrafts(all)});
+document.addEventListener('click',e=>{
+  const kind=e.target.closest('[data-fresh]')?.dataset.fresh;
+  if(kind){
+    forget();
+    if(kind==='maths')mopen(mpapers.find(p=>p.id===medit));else openPaper(papers.find(p=>p.id===editing));
+    return;
+  }
+  keep('paper');keep('maths');
+});
+
 api.start(state=>{
   if(state.status!=='ready'){
     online=false;msgSig='';
@@ -1468,6 +1542,7 @@ api.start(state=>{
   const fresh=msgs.filter(m=>m.from!==me&&m.at>opened&&!known.has(m.id));known=new Set(msgs.map(m=>m.id));
   if($('inbox').open){renderMsgs();markRead()}else if(fresh.length)toast(`New message from ${nameOf(partnerId)}`,'Open',openInbox);
   refresh();badge();presence();if(!online){online=true;beat()}
+  if(ready&&!resumed){resumed=true;reopen()}
 });
 
 </script>
