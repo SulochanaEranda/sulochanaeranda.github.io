@@ -16,9 +16,9 @@
 <meta name="robots" content="noindex">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
 <style>
-:root{--bg:#eef1fa;--card:#fff;--ink:#141a33;--mute:#5a6284;--line:#dde1ef;--chem:#0a8f7a;--maths:#2f63d8;--phys:#8a47c4;--acc:var(--chem);--bad:#c0362c;--on:#fff;--ease:cubic-bezier(.2,.8,.2,1)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1122;--card:#171c33;--ink:#e9ecfa;--mute:#9aa2c4;--line:#2a3150;--chem:#2fbfa3;--maths:#6f9bff;--phys:#bd85ee;--bad:#ff8b80;--on:#0d1122}}
-:root[data-theme=dark]{--bg:#0d1122;--card:#171c33;--ink:#e9ecfa;--mute:#9aa2c4;--line:#2a3150;--chem:#2fbfa3;--maths:#6f9bff;--phys:#bd85ee;--bad:#ff8b80;--on:#0d1122;color-scheme:dark}:root[data-theme=light]{color-scheme:light}
+:root{--bg:#eef1fa;--card:#fff;--ink:#141a33;--mute:#5a6284;--line:#dde1ef;--chem:#0a8f7a;--maths:#2f63d8;--appl:#c05a12;--phys:#8a47c4;--acc:var(--chem);--bad:#c0362c;--on:#fff;--ease:cubic-bezier(.2,.8,.2,1)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1122;--card:#171c33;--ink:#e9ecfa;--mute:#9aa2c4;--line:#2a3150;--chem:#2fbfa3;--maths:#6f9bff;--appl:#ff9f5c;--phys:#bd85ee;--bad:#ff8b80;--on:#0d1122}}
+:root[data-theme=dark]{--bg:#0d1122;--card:#171c33;--ink:#e9ecfa;--mute:#9aa2c4;--line:#2a3150;--chem:#2fbfa3;--maths:#6f9bff;--appl:#ff9f5c;--phys:#bd85ee;--bad:#ff8b80;--on:#0d1122;color-scheme:dark}:root[data-theme=light]{color-scheme:light}
 *{box-sizing:border-box;margin:0;padding:0}body{background:var(--bg);color:var(--ink);font:15px/1.5 Figtree,system-ui,sans-serif;min-height:100vh}
 h1,h2,h3,.num{font-family:"Bricolage Grotesque",Figtree,sans-serif;line-height:1.15}h1{font-size:clamp(28px,6vw,42px);font-weight:800}h2{font-size:19px}h3{font-size:15px}
 .mute{color:var(--mute);font-size:13px}.num{font-variant-numeric:tabular-nums;font-weight:800}
@@ -56,7 +56,7 @@ textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(
 #home{font-weight:700}.ava{width:46px;height:46px;border-radius:50%;padding:0;overflow:hidden;background:var(--acc);color:var(--on);font-weight:800;font-size:18px;border:2px solid var(--card)}
 .ava img{width:100%;height:100%;object-fit:cover;display:block}
 .view{animation:enter .45s var(--ease)}@keyframes enter{from{opacity:0;transform:translateY(14px)}}
-.subs{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:26px}@media(max-width:640px){.subs{grid-template-columns:1fr}}
+.subs{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:26px}@media(max-width:900px){.subs{grid-template-columns:1fr 1fr}}@media(max-width:640px){.subs{grid-template-columns:1fr}}
 .sub{--acc:var(--c);text-align:left;border-radius:24px;padding:20px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
 .sub:hover{transform:translateY(-6px)}.sub svg{width:120px;height:150px}.sub .num{font-size:30px;color:var(--c)}
 .wave{animation:wave 3.2s linear infinite}@keyframes wave{to{transform:translateX(-60px)}}
@@ -507,7 +507,7 @@ const UNITS=[[1,"මිනුම්","Measurements",[[1,"වර්නියර�
 const PRACTICAL=Object.fromEntries(UNITS.flatMap(([n,si,,items])=>items.map(([id,name])=>[id,{name,un:n,unit:n+'. '+si}])));
 const GIPHY_KEY=''; // optional: free key from developers.giphy.com turns on GIF search
 const $=id=>document.getElementById(id);
-const SUBS={maths:['Combined Maths','--maths'],physics:['Physics','--phys'],chemistry:['Chemistry','--chem']};
+const SUBS={pure:['Pure Maths','--maths'],applied:['Applied Maths','--appl'],physics:['Physics','--phys'],chemistry:['Chemistry','--chem']};
 const ST=[1,2,3,4],EA=[5,6,7],EB=[8,9,10],ALL=[...ST,...EA,...EB],max=(n,p)=>cfgOf(p).name==='physics'?(n<5?20:30):(n<5?100:150);
 // chemistry and physics share MCQ + structured 1-4 + essays; only the essay rules differ
 const CFG={chemistry:{name:'chemistry',parts:[['a','Essay A',[5,6,7],2],['b','Essay B',[8,9,10],2]]},physics:{name:'physics',parts:[['a','Essays',[5,6,7,8,9,10],4]]}};
@@ -549,6 +549,7 @@ const later=new WeakMap();
 const nearby='IntersectionObserver' in window?new IntersectionObserver(found=>found.forEach(e=>{
   if(!e.isIntersecting)return;nearby.unobserve(e.target);const [data,opts]=later.get(e.target)||[];if(data){later.delete(e.target);e.target.style.minHeight='';chart(e.target,data,opts)}
 }),{rootMargin:'300px'}):null;
+const outOf50=v=>fmt(v/2)+'/50';
 function chart(el,data,opts={}){
   const {h=240,mini=false,color='var(--acc)',target=null,pick=null}=opts;
   if(nearby&&el.getBoundingClientRect().top>innerHeight+300){el.style.minHeight=h+'px';later.set(el,[data,opts]);nearby.observe(el);return}
@@ -570,7 +571,7 @@ function chart(el,data,opts={}){
   el.onpointermove=el.onpointerdown=e=>{
     const px=e.clientX-el.getBoundingClientRect().left;
     const i=data.reduce((b,_,j)=>Math.abs(x(j)-px)<Math.abs(x(b)-px)?j:b,0),d=data[i];
-    tip.textContent=`${d.name}${d.sub?' = '+d.sub:''}: ${fmt(d.v)}% (${d.date})${d.note?' 🟠 note':''}`;tip.hidden=false;
+    tip.textContent=`${d.name}${d.sub?' = '+d.sub:''}: ${opts.show?opts.show(d.v):fmt(d.v)+'%'} (${d.date})${d.note?' 🟠 note':''}`;tip.hidden=false;
     const half=tip.offsetWidth/2;tip.style.left=Math.min(W-half,Math.max(half,x(i)))+'px';tip.style.top=Math.max(30,y(d.v))+'px';
     cross.setAttribute('x1',x(i));cross.setAttribute('x2',x(i));cross.setAttribute('visibility','visible');
   };
@@ -742,6 +743,7 @@ const mUI=p=>({id:p.id,part:p.part==='applied'?'applied':'pure',num:Number(p.num
   marks:Object.fromEntries(MKEYS.filter(k=>Number.isFinite(p.marks?.[k])).map(k=>[k,p.marks[k]])),
   qnotes:Object.fromEntries(Object.entries(p.qnotes||{}).filter(([,v])=>typeof v==='string'))});
 const msave=p=>api.savePaper({id:p.id,subject:'maths',part:p.part,num:p.num,name:p.name,date:p.date,created:p.created,marks:p.marks,qnotes:p.qnotes});
+const isMaths=()=>current==='pure'||current==='applied';
 const ofPart=part=>sorted(mpapers.filter(p=>p.part===part));
 // A full paper is Pure x + Applied x+1. Full papers are numbered 1, 2, 3… whatever x starts at.
 const mnoted=p=>Object.values(p.qnotes).some(Boolean);
@@ -754,27 +756,26 @@ function fulls(){
 const pointsOf=(list,get,note=mnoted)=>list.map(p=>({v:get(p),id:p.id,name:p.name,date:p.date,note:note(p)})).filter(d=>d.v!=null);
 
 function renderMaths(){
-  const el=$('subject');
-  const top=`<div class="head"><h1>Combined Maths</h1>${mine()?'<button class="go" data-m="add">＋ Add paper</button>':''}</div>
+  const el=$('subject');mpart=current;
+  const mineList=ofPart(mpart),[title]=SUBS[current];
+  const top=`<div class="head"><h1>${title}</h1>${mine()?'<button class="go" data-m="add">＋ Add paper</button>':''}</div>
 <div class="seg views">${[['charts','Charts'],['notes','Notes']].map(([k,l])=>`<button data-page="${k}" aria-pressed="${k===view}">${l}</button>`).join('')}</div>`;
-  if(!mpapers.length){el.innerHTML=top+`<div class="panel empty"><h2>${mine()?'Add your first paper':'No papers yet'}</h2><p class="mute">Start with a Pure paper. Charts appear after you save it.</p></div>`;return}
-  const toggle=`<div class="subtabs">${Object.entries(PARTS).map(([k,l])=>`<button data-m="part" data-v="${k}" aria-pressed="${k===mpart}">${l}</button>`).join('')}</div>`;
-  if(view==='notes'){const typing=document.activeElement?.id==='nsearch';el.innerHTML=top+toggle+mnotes();drawNoteChart();if(typing)$('nsearch')?.focus();setTimeout(feedbackCounts);return}
-  const full=fulls(),v=full.map(f=>f.v);
+  if(!mineList.length){el.innerHTML=top+`<div class="panel empty"><h2>${mine()?'Add your first paper':'No papers yet'}</h2><p class="mute">Charts appear after you save a ${PARTS[mpart]} paper.</p></div>`;return}
+  if(view==='notes'){const typing=document.activeElement?.id==='nsearch';el.innerHTML=top+mnotes();drawNoteChart();if(typing)$('nsearch')?.focus();setTimeout(feedbackCounts);return}
+  const full=fulls(),v=mineList.map(mscore).filter(x=>x!=null);
   const stat=(text,val)=>`<div><span class="num" ${val==null?'':`data-count="${val}"`}>–</span><span class="mute">${text}</span></div>`;
-  const waiting=mpapers.filter(p=>p.part==='pure'&&!full.some(f=>f.id===p.id)).map(p=>`${p.name} (needs Applied ${p.num+1})`);
+  const waiting=ofPart('pure').filter(p=>!full.some(f=>f.id===p.id)).map(p=>`${p.name} (needs Applied ${p.num+1})`);
   const listTop=el.querySelector('.papers')?.scrollTop||0;
-  el.innerHTML=top+`<div class="panel"><div class="stats">${stat('latest full paper',v.at(-1))}${stat(`average of last ${Math.min(v.length,4)||4}`,v.length?v.slice(-4).reduce((a,b)=>a+b)/v.slice(-4).length:null)}</div>${waiting.length?`<p class="mute">Waiting: ${esc(waiting.slice(-3).join(', '))}</p>`:''}</div>
-<div class="panel"><h2>Full paper</h2><div class="chart" data-main="full"></div>${full.length?`<p class="mute">${esc(full.at(-1).name)} is ${esc(full.at(-1).sub)}</p>`:'<p class="mute">Appears when a Pure paper and the next Applied paper are both saved.</p>'}</div>
-<div class="duo">${Object.entries(PARTS).map(([k,l])=>{const last=ofPart(k).at(-1);return `<div class="panel"><h2>${l}<span class="num">${last?fmt(mscore(last))+'%':''}</span></h2><div class="chart" data-main="${k}"></div>${last?'':'<p class="mute">No papers yet.</p>'}</div>`}).join('')}</div>
-<h2>Question by question</h2><p class="mute"><span class="key"></span> means there is a note.</p>${toggle}
+  el.innerHTML=top+`<div class="panel"><div class="stats">${stat('latest paper',v.at(-1))}${stat(`average of last ${Math.min(v.length,4)||4}`,v.length?v.slice(-4).reduce((a,b)=>a+b)/v.slice(-4).length:null)}</div><h2>Mark progress</h2><div class="chart" data-main="${mpart}"></div></div>
+<div class="panel"><h2>Full paper (Pure + Applied)</h2><div class="chart" data-main="full"></div>${full.length?`<p class="mute">${esc(full.at(-1).name)} is ${esc(full.at(-1).sub)}</p>`:'<p class="mute">Appears when a Pure paper and the next Applied paper are both saved.</p>'}${waiting.length?`<p class="mute">Waiting: ${esc(waiting.slice(-3).join(', '))}</p>`:''}</div>
+<h2>Question by question</h2><p class="mute"><span class="key"></span> means there is a note.</p>
 <div class="panel" style="margin-top:12px"><h3>Short questions 1 to 10 (out of 250)</h3><div class="chart" id="mshort"></div><p class="mute" id="mlost"></p></div>
 <div class="minis" style="${motion?'':'animation:none'}">${ESSAY.map(n=>{const d=pointsOf(ofPart(mpart),p=>p.marks['e'+n]==null?null:p.marks['e'+n]/1.5),last=d.at(-1);
     return `<article class="mini"><header><h3>Question ${n}</h3><span class="num">${last?fmt(last.v)+'%':'–'}</span></header><div class="mute">${d.length?`${d.length} attempt${d.length>1?'s':''}, best ${fmt(Math.max(...d.map(x=>x.v)))}%`:'Not attempted yet'}</div>${d.length?`<div class="chart" data-essay="${n}"></div>`:''}</article>`}).join('')}</div>
-<div class="panel"><h2>Your papers (${mpapers.length})</h2><div class="papers" tabindex="0">${sorted(mpapers).reverse().map(p=>`<div class="row"><div><button class="open" data-m="goto" data-v="${esc(p.id)}"><b>${esc(p.name)}</b></button><div class="mute">${esc(p.date)}, short ${shortSum(p)}/250</div></div><span class="num">${fmt(mscore(p))}%</span><button data-fb="${esc(p.id)}" aria-label="Feedback">💬 </button>${mine()?`<button data-m="edit" data-v="${esc(p.id)}">Edit</button><button data-m="del" data-v="${esc(p.id)}" aria-label="Delete">✕</button>`:''}</div>`).join('')}</div></div>`;
+<div class="panel"><h2>Your papers (${mineList.length})</h2><div class="papers" tabindex="0">${[...mineList].reverse().map(p=>`<div class="row"><div><button class="open" data-m="goto" data-v="${esc(p.id)}"><b>${esc(p.name)}</b></button><div class="mute">${esc(p.date)}, short ${shortSum(p)}/250</div></div><span class="num">${fmt(mscore(p))}%</span><button data-fb="${esc(p.id)}" aria-label="Feedback">💬 </button>${mine()?`<button data-m="edit" data-v="${esc(p.id)}">Edit</button><button data-m="del" data-v="${esc(p.id)}" aria-label="Delete">✕</button>`:''}</div>`).join('')}</div></div>`;
   el.querySelectorAll('[data-main]').forEach(c=>{
     const k=c.dataset.main,data=k==='full'?full:pointsOf(ofPart(k),mscore);
-    if(data.length)chart(c,data,{h:k==='full'?240:150,pick:id=>{const p=mpapers.find(x=>x.id===id);mopenNote('paper',id,p.part)}});
+    if(data.length)chart(c,data,{h:k==='full'?150:240,pick:id=>{const p=mpapers.find(x=>x.id===id);mopenNote('paper',id,p.part)}});
   });
   const short=pointsOf(ofPart(mpart),p=>SHORT.some(n=>p.marks['s'+n]!=null)?shortSum(p)/2.5:null,p=>SHORT.some(n=>p.qnotes['s'+n]));
   if(short.length)chart($('mshort'),short,{h:200,pick:id=>mopenNote('paper',id,mpart)});else $('mshort').innerHTML='<p class="mute">No short question marks yet.</p>';
@@ -891,7 +892,7 @@ function answers(v,key){
   const items=v.items(key),unit=key.startsWith('u:'),n=unit?0:items.filter(i=>i.pct!=null).length;
   noteData={all:v.all,items,pick:v.pick};
   const count={all:items.length,wrong:items.filter(i=>i.pct!=null&&i.pct<100).length,full:items.filter(i=>i.pct>=100).length};
-  const chips=items.length?`<div class="filters">${current==='maths'?`<div class="fchips">${[['all','All'],['wrong','Got wrong'],['full','Full marks']].map(([k,l])=>`<button class="${k}" data-qf="${k}" aria-pressed="${k===qfilter}">${l} <b>${count[k]}</b></button>`).join('')}</div>`:''}${v.select}</div>`:'';
+  const chips=items.length?`<div class="filters">${isMaths()?`<div class="fchips">${[['all','All'],['wrong','Got wrong'],['full','Full marks']].map(([k,l])=>`<button class="${k}" data-qf="${k}" aria-pressed="${k===qfilter}">${l} <b>${count[k]}</b></button>`).join('')}</div>`:''}${v.select}</div>`:'';
   return `${n?'<div class="panel qsmall"><div class="chart" id="qchart"></div></div>':''}${chips}${v.cards()}`;
 }
 
@@ -899,7 +900,7 @@ function mathsItems(key){
   return mpapers.filter(p=>p.part===mpart&&(p.marks[key]!=null||p.qnotes[key])).map(p=>({p,k:key,pct:p.marks[key]==null?null:p.marks[key]/mmax(key)*100,note:!!p.qnotes[key]}));
 }
 function mathsView(){
-  const all=mpapers.flatMap(p=>MKEYS.filter(k=>p.marks[k]!=null||p.qnotes[k]).map(k=>({p,k,
+  const all=ofPart(mpart).flatMap(p=>MKEYS.filter(k=>p.marks[k]!=null||p.qnotes[k]).map(k=>({p,k,
     hay:[p.part,mlabel(k),k[0]==='e'?'q'+k.slice(1):'short q'+k.slice(1),p.qnotes[k],p.name,p.date].join(' ').toLowerCase(),
     heading:tag(k),mark:mmark(p,k),body:mentry(p,k),jump:`data-jump="${k}" data-id="${esc(p.id)}"`})));
   return {
@@ -921,7 +922,7 @@ function qview(v,tabs){
     if(!keys.includes(v.key))v.key=keys.find(k=>v.items(k).length)||keys[0];
     const key=v.key,st=statsOf(v.items(key));
     body=(keys.length>1?`<div class="qgrid">${keys.map(k=>tile(v.attr(k),k===key,'Q'+k.slice(1),statsOf(v.items(k)))).join('')}</div>`:'')
-      +`<h3 class="qtitle">${v.title(key)}${st.last==null?'':`<span class="mute">last ${Math.round(st.last)}%</span>`}</h3>`+answers(v,key);
+      +`<h3 class="qtitle">${v.title(key)}${st.last==null?'':`<span class="mute">last ${key==='mcq'?outOf50(st.last):Math.round(st.last)+'%'}</span>`}</h3>`+answers(v,key);
   }
   return tabs+`<input id="nsearch" type="search" placeholder="Search notes" aria-label="Search notes" value="${esc(nq)}" autocomplete="off">
 <div id="nresults" ${nq.trim()?'':'hidden'}>${nq.trim()?resultsHTML():''}</div>
@@ -937,7 +938,7 @@ function resultsHTML(){
 function drawNoteChart(){
   const el=$('qchart');if(!el||!noteData)return;
   const data=oldFirst(noteData.items).filter(i=>i.pct!=null).map(i=>({v:i.pct,id:i.p.id,name:i.p.name,date:i.p.date,note:i.note}));
-  chart(el,data,{h:120,pick:noteData.pick});
+  chart(el,data,{h:120,pick:noteData.pick,show:noteData.items[0]?.k==='mcq'?outOf50:null});
 }
 const toTop=()=>{const el=document.querySelector('#subject .views');if(el&&el.getBoundingClientRect().top<0)scrollTo(0,el.offsetTop-110)};
 $('subject').addEventListener('input',e=>{
@@ -948,13 +949,13 @@ $('subject').addEventListener('input',e=>{
 });
 $('subject').addEventListener('click',e=>{
   const d=e.target.closest('[data-jump]')?.dataset;if(!d)return;
-  if(current==='maths'){const p=mpapers.find(x=>x.id===d.id);mopenNote('question',d.id,p.part,d.jump)}
+  if(isMaths()){const p=mpapers.find(x=>x.id===d.id);mopenNote('question',d.id,p.part,d.jump)}
   else openNote('question',d.id,d.jump);
 });
 
 function mopenNote(tab,id,part,key){
   qfilter='all';
-  view='notes';nq='';mtab=tab;mpart=part;noteSort='new';hit=null;popen=null;qopen=false;
+  view='notes';nq='';mtab=tab;mpart=current=part;document.documentElement.style.setProperty('--acc',`var(${SUBS[part][1]})`);noteSort='new';hit=null;popen=null;qopen=false;
   if(tab==='paper'){popen=id;psec=key?secOf(key):'s'}
   else{mkey=key;qsec=secOf(key);hit=id;noteLimit=Math.max(10,mlist().findIndex(p=>p.id===id)+1)}
   motion=false;renderMaths();
@@ -964,14 +965,17 @@ function mopenNote(tab,id,part,key){
 /* maths pop-up */
 let md,mstep=0,medit=null;
 const mnext=()=>{
-  const last=[...mpapers].sort((a,b)=>b.num-a.num)[0];
-  return last?{part:last.part==='pure'?'applied':'pure',num:last.num+1}:{part:'pure',num:1};
+  const nums=part=>mpapers.filter(p=>p.part===part).map(p=>p.num).sort((a,b)=>a-b);
+  const pure=nums('pure'),applied=nums('applied');
+  if(mpart==='pure')return {part:'pure',num:pure.length?pure.at(-1)+2:1};
+  const open=pure.find(n=>!applied.includes(n+1));
+  return {part:'applied',num:open!=null?open+1:applied.length?applied.at(-1)+2:2};
 };
 function mopen(p){
   medit=p?.id||null;mstep=0;
   md=p?{part:p.part,num:p.num,date:p.date,marks:{...p.marks},qnotes:{...p.qnotes}}:{...mnext(),date:today(),marks:{},qnotes:{}};
   md.short=1;md.essays=ESSAY.filter(n=>md.marks['e'+n]!=null||md.qnotes['e'+n]);
-  $('mtitle').textContent=p?'Edit paper':'Add a maths paper';resume('maths',medit||'new:maths');mform();open($('mpaper'));
+  $('mtitle').textContent=p?'Edit paper':`Add ${md.part==='applied'?'an':'a'} ${PARTS[md.part].toLowerCase()} maths paper`;resume('maths',medit||'new:'+md.part);mform();open($('mpaper'));
 }
 const mfield=k=>`<div class="wide"><label>${mlabel(k)} (out of ${mmax(k)})<input data-mk="${k}" type="number" inputmode="decimal" min="0" max="${mmax(k)}" value="${esc(md.marks[k]??'')}"></label><textarea data-mnote="${k}" style="min-height:${k[0]==='s'?70:90}px" aria-label="Note for ${mlabel(k)}" placeholder="Note (optional)">${esc(md.qnotes[k]||'')}</textarea></div>`;
 function mform(){
@@ -1004,7 +1008,7 @@ async function msubmit(){
   if(mpapers.some(x=>x.id!==medit&&x.part===p.part&&x.num===p.num))return $('merr').textContent=`${p.name} already exists. Edit that one or change the number.`;
   if(!ready)return $('merr').textContent='Still loading. Try again in a moment.';
   p.id=medit;p.created=mpapers.find(x=>x.id===medit)?.created||new Date().toISOString();
-  const undo=forget();msave(p).catch(()=>{undo();toast('That paper could not be saved')});close($('mpaper'));toast('Paper saved');
+  const undo=forget();msave(p).catch(()=>{undo();toast('That paper could not be saved')});close($('mpaper'));toast(`${p.name} saved`);
 }
 $('mform').addEventListener('input',e=>{
   const t=e.target;
@@ -1043,7 +1047,7 @@ function renderChooser(){
   const of=sub=>sorted((all[viewing]||[]).filter(p=>p.subject===sub));
   $('hello').textContent=mine()?`Hi ${nameOf(me)}, which subject today?`:`${nameOf(viewing)}'s subjects`;
   $('subs').innerHTML=Object.entries(SUBS).map(([k,[name,c]])=>{
-    const list=k==='maths'?mpapers:of(k),v=k==='maths'?fulls().at(-1)?.v:list.map(p=>score(p).total).filter(x=>x!=null).at(-1);
+    const m=k==='pure'||k==='applied',list=m?ofPart(k):of(k),v=list.map(m?mscore:p=>score(p).total).filter(x=>x!=null).at(-1);
     return `<button class="sub" data-sub="${k}" style="--c:var(${c})">
 <svg viewBox="0 0 120 150" aria-hidden="true"><clipPath id="clip-${k}"><path d="${FLASK}Z"/></clipPath>
 <g clip-path="url(#clip-${k})"><g class="level" style="transform:translateY(${motion?150:144-(v??8)*1.3}px)" data-y="${144-(v??8)*1.3}"><path class="wave" d="M0 0q15-7 30 0t30 0t30 0t30 0t30 0t30 0V160H0Z" fill="var(${c})" opacity=".8"/></g></g>
@@ -1055,7 +1059,7 @@ function renderChooser(){
 /* subject page */
 function renderSubject(){
   const [name,c]=SUBS[current],el=$('subject');
-  if(current==='maths')return renderMaths();
+  if(isMaths())return renderMaths();
   if(!papers.length){el.innerHTML=`<h1>${name}</h1><div class="panel empty" style="margin-top:16px"><h2>${mine()?'Add your first paper':'No papers yet'}</h2><p class="mute">Progress charts appear here after the first paper.</p>${mine()?'<button class="go" data-add>＋ Add paper</button>':''}</div>`;return}
   const t=series(p=>score(p).total),v=t.map(d=>d.v),diff=v.length>1?v.at(-1)-v.at(-2):null;
   const stat=(label,val,extra='')=>`<div><span class="num" ${val==null?'':`data-count="${val}"`}>–</span><span class="mute">${label} ${extra}</span></div>`;
@@ -1067,7 +1071,7 @@ function renderSubject(){
 <div class="head" style="margin-bottom:8px"><h2>Mark progress</h2><div class="seg">${[['total','Total'],['mcq','MCQ'],['p2','Paper II']].map(([k,l])=>`<button data-metric="${k}" aria-pressed="${k===metric}">${l}</button>`).join('')}</div></div><div class="chart" id="main"></div></div>
 <h2>Question by question</h2><p class="mute">Each mark as a percentage of the question's maximum. <span class="key"></span> means there is a note.</p>
 <div class="seg qtabs">${Object.entries(groups()).map(([k,[l]])=>`<button data-group="${k}" aria-pressed="${k===group}">${l}</button>`).join('')}</div><div class="minis" id="minis" style="${motion?'':'animation:none'}"></div>
-<div class="panel"><h2>Your papers (${papers.length})</h2><div class="papers" tabindex="0" role="region" aria-label="Your papers">${sorted().reverse().map(p=>{const s=score(p);return `<div class="row"><div><button class="open" data-goto="${esc(p.id)}"><b>${esc(p.name)}</b></button><div class="mute">${esc(p.date)}, MCQ ${fmt(s.mcq)}, Paper II ${fmt(s.p2)}</div></div><span class="num">${s.total==null?'–':fmt(s.total)+'%'}</span><button data-fb="${esc(p.id)}" aria-label="Feedback on ${esc(p.name)}">💬 </button>${mine()?`<button data-edit="${esc(p.id)}">Edit</button><button data-del="${esc(p.id)}" aria-label="Delete ${esc(p.name)}">✕</button>`:''}</div>`}).join('')}</div></div>`;
+<div class="panel"><h2>Your papers (${papers.length})</h2><div class="papers" tabindex="0" role="region" aria-label="Your papers">${sorted().reverse().map(p=>{const s=score(p);return `<div class="row"><div><button class="open" data-goto="${esc(p.id)}"><b>${esc(p.name)}</b></button><div class="mute">${esc(p.date)}, MCQ ${p.mcq==null?'–':p.mcq+'/50'}, Paper II ${fmt(s.p2)}</div></div><span class="num">${s.total==null?'–':fmt(s.total)+'%'}</span><button data-fb="${esc(p.id)}" aria-label="Feedback on ${esc(p.name)}">💬 </button>${mine()?`<button data-edit="${esc(p.id)}">Edit</button><button data-del="${esc(p.id)}" aria-label="Delete ${esc(p.name)}">✕</button>`:''}</div>`}).join('')}</div></div>`;
   drawMain();drawQuestions();feedbackCounts();
   const list=el.querySelector('.papers'),rows=list.children;
   if(rows.length>3)list.style.maxHeight=rows[3].offsetTop-rows[0].offsetTop+18+'px';
@@ -1083,11 +1087,11 @@ function drawQuestions(){
     if(d.length)chart(box.querySelector('.chart'),d,{h:220,pick:id=>openNote('paper',id)});return;
   }
   box.innerHTML=nums.map(n=>{
-    const d=series(qget(n)),last=d.at(-1),ch=d.length>1?last.v-d.at(-2).v:null;
-    return `<article class="mini"><header><h3>${n?'Question '+n:'MCQ'}</h3><span class="num">${last?fmt(last.v)+'%':'–'}</span></header><div class="mute">${ch==null?(d.length?'1 mark so far':'Not attempted yet'):`${ch?`<b class="${ch<0?'down':'up'}">${ch<0?'▼':'▲'} ${fmt(Math.abs(ch))}</b> since last time`:'Same as last time'}, best ${fmt(Math.max(...d.map(x=>x.v)))}%`}</div>${d.length?`<div class="chart" data-q="${n}"></div>`:''}</article>`}).join('');
-  box.querySelectorAll('[data-q]').forEach(c=>chart(c,series(qget(+c.dataset.q),p=>{const k=+c.dataset.q?'q'+c.dataset.q:'mcq';return !!p.qnotes[k]||(k==='mcq'&&p.wrong.length>0)}),{h:180,pick:id=>openNote('question',id,+c.dataset.q?'q'+c.dataset.q:'mcq')}));
+    const d=series(qget(n)),last=d.at(-1),show=v=>n?fmt(v)+'%':outOf50(v),size=v=>n?fmt(v):fmt(v/2),ch=d.length>1?last.v-d.at(-2).v:null;
+    return `<article class="mini"><header><h3>${n?'Question '+n:'MCQ'}</h3><span class="num">${last?show(last.v):'–'}</span></header><div class="mute">${ch==null?(d.length?'1 mark so far':'Not attempted yet'):`${ch?`<b class="${ch<0?'down':'up'}">${ch<0?'▼':'▲'} ${size(Math.abs(ch))}</b> since last time`:'Same as last time'}, best ${show(Math.max(...d.map(x=>x.v)))}`}</div>${d.length?`<div class="chart" data-q="${n}"></div>`:''}</article>`}).join('');
+  box.querySelectorAll('[data-q]').forEach(c=>chart(c,series(qget(+c.dataset.q),p=>{const k=+c.dataset.q?'q'+c.dataset.q:'mcq';return !!p.qnotes[k]||(k==='mcq'&&p.wrong.length>0)}),{h:180,show:+c.dataset.q?null:outOf50,pick:id=>openNote('question',id,+c.dataset.q?'q'+c.dataset.q:'mcq')}));
 }
-function drawMain(){if($('main'))chart($('main'),series(p=>score(p)[metric]),{pick:id=>openNote('paper',id)})}
+function drawMain(){if($('main'))chart($('main'),series(p=>score(p)[metric]),{show:metric==='mcq'?outOf50:null,pick:id=>openNote('paper',id)})}
 
 const face=id=>picOf(id)?`<img src="${esc(picOf(id))}" alt="" referrerpolicy="no-referrer">`:esc(nameOf(id)[0].toUpperCase());
 function avatar(){$('avatar').innerHTML=face(me);$('bigava').innerHTML=face(viewing)}
@@ -1113,7 +1117,7 @@ function feedbackCounts(){
   document.querySelectorAll('[data-fb]').forEach(b=>{const [id,key]=b.dataset.fb.split(':');b.textContent='💬 '+(api.feedbackFor(viewing,id,key).length||'')});
 }
 function animate(){const v=current?$('subject'):$('chooser');v.classList.remove('view');void v.offsetWidth;v.classList.add('view')}
-function go(sub){qfilter='all';current=sub;noteTab=mtab='paper';popen=null;qopen=false;psec=qsec='';nq='';group='st';noteQ='mcq';motion=true;view='charts';noteLimit=10;openNotes.clear();render();scrollTo(0,0);animate()}
+function go(sub){qfilter='all';current=sub;if(sub==='pure'||sub==='applied')mpart=sub;noteTab=mtab='paper';popen=null;qopen=false;psec=qsec='';nq='';group='st';noteQ='mcq';motion=true;view='charts';noteLimit=10;openNotes.clear();render();scrollTo(0,0);animate()}
 
 /* saving: the backend uses marks:{mcq,q1..}, the screens use mcq and q */
 const toUI=p=>{
@@ -1391,7 +1395,7 @@ function openTarget(t){
   const chem=(all[t.owner]||[]).find(p=>p.id===t.paperId),m=(mall[t.owner]||[]).find(p=>p.id===t.paperId);
   if(!chem&&!m)return toast('That paper has been deleted');
   $('inbox').close();
-  viewing=t.owner;current=chem?chem.subject:'maths';view='notes';openNotes.clear();motion=false;hit=null;
+  viewing=t.owner;current=chem?chem.subject:m.part;view='notes';openNotes.clear();motion=false;hit=null;
   popen=null;qopen=false;if(chem){noteTab='paper'}else{mtab='paper';mpart=m.part}
   render();sig=signature();
   const k=t.field||'paper';
@@ -1507,7 +1511,7 @@ function forget(){
 function reopen(){
   const {open:o,...all}=drafts(),s=o&&all[o.slot];if(!s||viewing!==me)return;
   const fresh=o.slot.startsWith('new:');
-  go(o.kind==='maths'?'maths':s.data.subject);
+  go(o.kind==='maths'?(fresh&&SUBS[o.slot.slice(4)]?o.slot.slice(4):s.data.part):s.data.subject);
   const old=fresh?undefined:(o.kind==='maths'?mpapers:papers).find(p=>p.id===o.slot);
   if(fresh||old)(o.kind==='maths'?mopen:openPaper)(old);
 }
@@ -1546,15 +1550,5 @@ api.start(state=>{
 });
 
 </script>
-
-  <script src="https://www.kirupa.com/js/falling-snow.js"
-        data-count="400"
-        data-size="6"
-        data-shape="flake"
-        data-opacity="1"
-        data-speed="2"
-        data-sway="2"
-        defer></script>
-  
 </body>
 </html>
