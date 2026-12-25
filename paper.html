@@ -14,7 +14,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js">
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{--bg:#eef1fa;--card:#fff;--ink:#141a33;--mute:#5a6284;--line:#dde1ef;--chem:#0a8f7a;--maths:#2f63d8;--phys:#8a47c4;--acc:var(--chem);--bad:#c0362c;--on:#fff;--ease:cubic-bezier(.2,.8,.2,1)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1122;--card:#171c33;--ink:#e9ecfa;--mute:#9aa2c4;--line:#2a3150;--chem:#2fbfa3;--maths:#6f9bff;--phys:#bd85ee;--bad:#ff8b80;--on:#0d1122}}
@@ -168,6 +168,20 @@ dialog.closing{animation:pop .22s reverse forwards}
 .qe header{display:flex;justify-content:space-between;gap:8px}
 .qline{display:flex;gap:6px;align-items:center;margin-top:6px}.qline b{flex:1}.qline button{padding:3px 10px;font-size:13px}
 .psec{margin-top:16px}
+.ukey{font-size:12px;margin:4px 0 8px}
+.ugrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.utile{display:flex;flex-direction:column;gap:4px;align-items:flex-start;text-align:left;border-radius:16px;padding:9px 11px;min-width:0}
+.utile.all{background:color-mix(in srgb,#22c55e 38%,var(--card));border-color:#22c55e}
+.utile.err{background:linear-gradient(to top,color-mix(in srgb,#ef4444 40%,var(--card)) var(--w),var(--card) var(--w));border-color:color-mix(in srgb,#ef4444 45%,var(--line))}
+.utile.none{opacity:.6}
+.utile[aria-expanded=true]{border:2px solid var(--ink);opacity:1}
+.utop{display:flex;justify-content:space-between;width:100%;align-items:center}
+.utop i{font-style:normal;font-weight:800;font-size:18px}.utop em{font-style:normal;font-size:12px;font-weight:800;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:0 8px}
+.utile b{font-size:12.5px;line-height:1.35}.utile small{font-size:12px;font-weight:700;margin-top:auto}
+#udetail{scroll-margin-top:110px}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:8px 0 10px}
+.fchips{display:flex;gap:6px;flex-wrap:wrap}.fchips button{padding:5px 11px;font-size:13px}
+.fchips button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .acc .nhead>span:nth-of-type(1){flex:1;min-width:0;display:flex;flex-direction:column;text-align:left}
 .sectabs button{min-width:0}.sectabs button b{font-size:12px}
 *{-webkit-tap-highlight-color:transparent}
@@ -513,7 +527,7 @@ function counted(p){
 function score(p){
   const q=p.q||{},has=n=>q[n]!=null,sum=a=>a.reduce((t,n)=>t+(q[n]||0),0);
   const mcq=p.mcq==null?null:p.mcq*2,p2=ALL.some(has)?sum(counted(p))/10:null;
-  return {mcq,p2,total:mcq!=null&&p2!=null?(mcq+p2)/2:null};
+  return {mcq,p2,total:mcq==null&&p2==null?null:((mcq||0)+(p2||0))/2};
 }
 const sorted=(list=papers)=>[...list].sort((a,b)=>(a.date+a.created).localeCompare(b.date+b.created));
 const groups=()=>({mcq:['MCQ',[0]],st:['Structured',ST],...Object.fromEntries(cfgOf().parts.map(([k,l,nums])=>[k,[l,nums]]))});
@@ -522,7 +536,13 @@ const chemNoted=p=>!!p.notes||p.wrong.length>0||Object.values(p.qnotes).some(Boo
 const series=(get,note=chemNoted)=>sorted().map(p=>({v:get(p),id:p.id,name:p.name,date:p.date,note:note(p)})).filter(d=>d.v!=null);
 
 /* charts: one series each, 0-100 % */
-function chart(el,data,{h=240,mini=false,color='var(--acc)',target=null,pick=null}={}){
+const later=new WeakMap();
+const nearby='IntersectionObserver' in window?new IntersectionObserver(found=>found.forEach(e=>{
+  if(!e.isIntersecting)return;nearby.unobserve(e.target);const [data,opts]=later.get(e.target)||[];if(data){later.delete(e.target);e.target.style.minHeight='';chart(e.target,data,opts)}
+}),{rootMargin:'300px'}):null;
+function chart(el,data,opts={}){
+  const {h=240,mini=false,color='var(--acc)',target=null,pick=null}=opts;
+  if(nearby&&el.getBoundingClientRect().top>innerHeight+300){el.style.minHeight=h+'px';later.set(el,[data,opts]);nearby.observe(el);return}
   const W=Math.max(el.clientWidth,160),L=mini?3:30,R=mini?7:12,T=14,B=mini?5:24,n=data.length;
   const x=i=>n<2?(W+L-R)/2:L+i*(W-L-R)/(n-1),y=v=>T+(100-v)*(h-T-B)/100;
   let s=`<svg height="${h}" viewBox="0 0 ${W} ${h}" role="img" aria-label="${n?'Latest '+fmt(data[n-1].v)+'% of '+n+' marks':'No marks'}">`;
@@ -665,17 +685,16 @@ const qcard=(p,colour,rows)=>`<article class="ncard qe ${hit===p.id?'hit':''}" d
 const qrow=(p,mark,buttons,body,first)=>`${first?`<header><b>${esc(p.name)}</b><span class="mute">${esc(p.date)}</span></header>`:''}<div class="qline"><b>${mark}</b>${buttons}</div>${body}`;
 const editBtn=(attr,p)=>mine()?`<button ${attr}="${esc(p.id)}" aria-label="Edit ${esc(p.name)}">✏️</button>`:'';
 function questionCard(p){
-  const keys=isUnit()?inUnit(p,noteQ):[noteQ];
+  const keys=(isUnit()?inUnit(p,noteQ):[noteQ]).filter(k=>passes(percent(p,k)));
   return qcard(p,colourOf(papers,p.id),keys.map((k,i)=>{
     const structured=isPhys()&&/^q[1-4]$/.test(k);
     return qrow(p,markOf(p,k),fbButton(p,k)+(i?'':editBtn('data-edit',p)),(structured?practicalOf(p,k):'')+noteBody(structured?{...p,practicals:{}}:p,k),!i)}).join(''));
 }
 function noteList(){
   fixNoteKey();
-  if(noteTab==='question'&&isUnit()){
-    return order(papers.filter(p=>inUnit(p,noteQ).length),p=>{const v=inUnit(p,noteQ).map(k=>percent(p,k)).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b)/v.length:null});
-  }
-  return noteTab==='paper'?order(papers,p=>score(p).total):order(papers.filter(p=>value(p,noteQ)!=null||hasNote(p,noteQ)),p=>percent(p,noteQ));
+  if(noteTab==='paper')return order(papers,p=>score(p).total);
+  const keys=p=>isUnit()?inUnit(p,noteQ):value(p,noteQ)!=null||hasNote(p,noteQ)?[noteQ]:[];
+  return order(papers.filter(p=>keys(p).some(k=>passes(percent(p,k)))),p=>{const v=keys(p).map(k=>percent(p,k)).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b)/v.length:null});
 }
 const ssort=`<select id="sort" aria-label="Sort notes">`;
 const sortOptions=()=>[['new','Newest first'],['old','Oldest first'],['high','Highest marks'],['low','Lowest marks']].map(([k,l])=>`<option value="${k}" ${k===noteSort?'selected':''}>${l}</option>`).join('');
@@ -690,6 +709,7 @@ function notesHTML(){
 }
 /* jump from a chart or a paper row straight to its note */
 function openNote(tab,id,key){
+  qfilter='all';
   view='notes';noteTab=tab;nq='';noteSort='new';hit=null;popen=null;qopen=false;
   if(tab==='paper'){popen=id;psec=key?secOf(key):'mcq'}
   else{const p=papers.find(x=>x.id===id);noteQ=isPhys()&&p&&/^q[1-4]$/.test(key)?unitKey(p,key):key;qsec=secOf(noteQ);qopen=true;hit=id;
@@ -767,7 +787,7 @@ const mmark=(p,k)=>p.marks[k]==null?'no mark':`${p.marks[k]}/${mmax(k)}${k[0]===
 const mfb=(p,k)=>`<button data-fb="${esc(p.id)}${k?':'+k:''}" aria-label="Feedback">💬 </button>`;
 function mlist(){
   const list=mpapers.filter(p=>p.part===mpart);
-  return mtab==='paper'?order(list,mscore):order(list.filter(p=>p.marks[mkey]!=null||p.qnotes[mkey]),p=>p.marks[mkey]??null);
+  return mtab==='paper'?order(list,mscore):order(list.filter(p=>(p.marks[mkey]!=null||p.qnotes[mkey])&&passes(p.marks[mkey]==null?null:p.marks[mkey]/mmax(mkey)*100)),p=>p.marks[mkey]??null);
 }
 function mcard(p){
   const colour=colourOf(mpapers.filter(x=>x.part===p.part),p.id),badge=`<i class="pbadge">${p.num}</i>`;
@@ -793,7 +813,8 @@ function mnotes(){
 }
 
 /* ---------- the "by question" screen, shared by all subjects ---------- */
-let nq='',noteData=null;
+let nq='',noteData=null,qfilter='all';
+const passes=pct=>qfilter==='all'||(pct!=null&&(qfilter==='wrong'?pct<100:pct>=100));
 const levelOf=v=>v==null?['none','No marks']:v>=75?['good','Strong']:v>=50?['mid','Okay']:['low','Weak'];
 // strength always comes from the latest mark, never an average
 const statsOf=items=>{const m=oldFirst(items).filter(i=>i.pct!=null),end=m.at(-1);return {n:m.length,last:end?end.pct:null,where:end?end.p.name:'',best:m.length?Math.max(...m.map(i=>i.pct)):null,notes:items.filter(i=>i.note).length}};
@@ -823,20 +844,32 @@ function chemView(){
 }
 
 /* physics: how often each unit is asked, and how you do in it */
-function unitList(v){
-  const rows=[...UNITS.map(u=>'u:'+u[0]),'u:0'].map((key,i)=>{const items=chemItems(key);return {key,i,times:items.length,...statsOf(items)}});
-  const done=rows.filter(r=>r.times).sort((a,b)=>b.times-a.times||a.i-b.i),most=Math.max(1,...done.map(r=>r.times));
-  const rest=rows.filter(r=>!r.times&&r.key!=='u:0').map(r=>unitName(r.key));
-  return (done.map(r=>{const on=qopen&&r.key===noteQ,[cls,word]=levelOf(r.last);
-    return `<button class="ubar ${cls}" data-qkey="${r.key}" aria-expanded="${on}"><span class="uname">${esc(unitName(r.key))}</span><span class="uscore level">${r.last==null?'No mark':word+' '+Math.round(r.last)+'%'}</span><span class="utimes">Asked ${r.times} time${r.times>1?'s':''} ${on?'▲':'▼'}</span><span class="utrack"><i style="width:${r.times/most*100}%"></i></span></button>${on?`<div class="unitbody">${answers(v,r.key)}</div>`:''}`}).join('')
-    ||'<p class="mute">Choose a practical when you add a paper, and its unit shows here.</p>')
-    +(rest.length&&done.length?`<details class="rest"><summary>${rest.length} unit${rest.length>1?'s':''} not asked yet</summary><p class="mute">${rest.map(esc).join('<br>')}</p></details>`:'');
+// per unit: the latest try of each practical; red fill = share of marks lost
+function unitState(key){
+  const items=chemItems(key),latest=new Map();
+  for(const i of oldFirst(items))if(i.pct!=null)latest.set(i.p.practicals?.[i.k]||i.p.id+i.k,i.pct);
+  const tries=[...latest.values()];
+  return {items,done:new Set(items.map(i=>i.p.practicals?.[i.k]).filter(Boolean)).size,err:tries.length?tries.reduce((t,v)=>t+100-v,0)/tries.length:null};
 }
+function unitList(v){
+  const keys=UNITS.map(u=>'u:'+u[0]);
+  if(chemItems('u:0').length)keys.push('u:0');
+  const tiles=keys.map(key=>{
+    const u=UNITS.find(x=>'u:'+x[0]===key),{items,done,err}=unitState(key),on=qopen&&key===noteQ;
+    const cls=err==null?'none':err===0?'all':'err',status=err==null?'Not done yet':err===0?'✓ All correct':`${Math.max(1,Math.round(err))}% lost`;
+    return `<button class="utile ${cls}" style="--w:${err?Math.max(err,8):0}%" data-qkey="${key}" aria-expanded="${on}"><span class="utop"><i>${u?u[0]:'?'}</i><em>${u?done+'/'+u[3].length:items.length}</em></span><b>${esc(u?u[1]:'Practical not chosen')}</b><small>${status}${items.length?' · '+items.length+'×':''}</small></button>`}).join('');
+  const open=qopen&&keys.includes(noteQ);
+  return `<p class="mute ukey">2/4 = practicals done in the unit. 3× = times it came. Red = marks lost.</p><div class="ugrid">${tiles}</div>`
+    +(open?`<div id="udetail"><h3 class="qtitle">${esc(unitName(noteQ))}</h3>${chemItems(noteQ).length?answers(v,noteQ):'<p class="mute">No questions from this unit yet.</p>'}</div>`:'');
+}
+
 /* chart, then the notes, right where you are */
 function answers(v,key){
-  const items=v.items(key),n=items.filter(i=>i.pct!=null).length;
+  const items=v.items(key),unit=key.startsWith('u:'),n=unit?0:items.filter(i=>i.pct!=null).length;
   noteData={all:v.all,items,pick:v.pick};
-  return `${n?'<div class="panel qsmall"><div class="chart" id="qchart"></div></div>':''}${items.length>1?`<div class="bar2 sortbar">${v.select}</div>`:''}${v.cards()}`;
+  const count={all:items.length,wrong:items.filter(i=>i.pct!=null&&i.pct<100).length,full:items.filter(i=>i.pct>=100).length};
+  const chips=items.length?`<div class="filters"><div class="fchips">${[['all','All'],['wrong','Got wrong'],['full','Full marks']].map(([k,l])=>`<button class="${k}" data-qf="${k}" aria-pressed="${k===qfilter}">${l} <b>${count[k]}</b></button>`).join('')}</div>${v.select}</div>`:'';
+  return `${n?'<div class="panel qsmall"><div class="chart" id="qchart"></div></div>':''}${chips}${v.cards()}`;
 }
 
 function mathsItems(key){
@@ -897,6 +930,7 @@ $('subject').addEventListener('click',e=>{
 });
 
 function mopenNote(tab,id,part,key){
+  qfilter='all';
   view='notes';nq='';mtab=tab;mpart=part;noteSort='new';hit=null;popen=null;qopen=false;
   if(tab==='paper'){popen=id;psec=key?secOf(key):'s'}
   else{mkey=key;qsec=secOf(key);hit=id;noteLimit=Math.max(10,mlist().findIndex(p=>p.id===id)+1)}
@@ -970,7 +1004,7 @@ document.addEventListener('click',async e=>{
   if(m==='edit')mopen(mpapers.find(p=>p.id===v));
   if(m==='part'){mpart=v;popen=null;qopen=false;hit=null;noteLimit=10;soft(renderMaths)}
   if(m==='tab'){mtab=v;popen=null;qopen=false;hit=null;noteLimit=10;soft(renderMaths)}
-  if(m==='key'){mkey=v;hit=null;noteLimit=10;soft(renderMaths)}
+  if(m==='key'){qfilter='all';mkey=v;hit=null;noteLimit=10;soft(renderMaths)}
   if(m==='goto'){mopenNote('paper',v,mpapers.find(p=>p.id===v).part)}
   if(m==='del'){const p=mpapers.find(x=>x.id===v);
     try{await api.deletePaper(v);toast('Paper deleted','Undo',()=>msave(p).catch(()=>toast('Could not restore it')))}catch{toast('Could not delete. Try again.')}}
@@ -1045,7 +1079,8 @@ function render(){
   document.documentElement.style.setProperty('--acc',current?`var(${SUBS[current][1]})`:'var(--chem)');
   current?renderSubject():renderChooser();
 }
-const signature=()=>JSON.stringify([viewing,partnerId,Object.entries(users).map(([id,u])=>[id,u.name,u.pic,u.photo,u.welcomeForPartner]),all,mall]);
+let dataStamp='';
+const signature=()=>JSON.stringify([viewing,partnerId,Object.entries(users).map(([id,u])=>[id,u.name,u.pic,u.photo,u.welcomeForPartner]),dataStamp]);
 function refresh(){
   const next=signature();
   if(next!==sig){sig=next;motion=false;render()}
@@ -1055,7 +1090,7 @@ function feedbackCounts(){
   document.querySelectorAll('[data-fb]').forEach(b=>{const [id,key]=b.dataset.fb.split(':');b.textContent='💬 '+(api.feedbackFor(viewing,id,key).length||'')});
 }
 function animate(){const v=current?$('subject'):$('chooser');v.classList.remove('view');void v.offsetWidth;v.classList.add('view')}
-function go(sub){current=sub;noteTab=mtab='paper';popen=null;qopen=false;psec=qsec='';nq='';group='st';noteQ='mcq';motion=true;view='charts';noteLimit=10;openNotes.clear();render();scrollTo(0,0);animate()}
+function go(sub){qfilter='all';current=sub;noteTab=mtab='paper';popen=null;qopen=false;psec=qsec='';nq='';group='st';noteQ='mcq';motion=true;view='charts';noteLimit=10;openNotes.clear();render();scrollTo(0,0);animate()}
 
 /* saving: the backend uses marks:{mcq,q1..}, the screens use mcq and q */
 const toUI=p=>{
@@ -1211,10 +1246,11 @@ document.addEventListener('click',async e=>{
   if(d.sub)go(d.sub);
   if(d.page){view=d.page;hit=null;soft(renderSubject)}
   if(d.tab){noteTab=d.tab;popen=null;qopen=false;hit=null;noteLimit=10;soft(renderSubject)}
-  if(d.qkey){qopen=!(qopen&&noteQ===d.qkey&&d.qkey.startsWith('u:'));noteQ=d.qkey;hit=null;noteLimit=10;soft(renderSubject)}
+  if(d.qkey){qopen=!(qopen&&noteQ===d.qkey&&d.qkey.startsWith('u:'));noteQ=d.qkey;qfilter='all';hit=null;noteLimit=10;soft(()=>{renderSubject();if(qopen&&noteQ.startsWith('u:'))$('udetail')?.scrollIntoView({block:'start'})})}
   if('popen' in d){popen=popen===d.popen?null:d.popen;psec='';hit=null;soft(()=>{renderSubject();document.querySelector(`#subject [data-card="${CSS.escape(d.popen)}"]`)?.scrollIntoView({block:'nearest'})})}
   if(d.psec){psec=d.psec;soft(renderSubject)}
-  if(d.qsec){qsec=d.qsec;qopen=false;hit=null;nq='';soft(renderSubject)}
+  if(d.qf){qfilter=d.qf;noteLimit=10;soft(renderSubject)}
+  if(d.qsec){qfilter='all';qsec=d.qsec;qopen=false;hit=null;nq='';soft(renderSubject)}
   if(d.toggle){openNotes.has(d.toggle)?openNotes.delete(d.toggle):openNotes.add(d.toggle);hit=null;renderSubject()}
   if('more' in d){noteLimit+=10;renderSubject()}
   if(d.goto)openNote('paper',d.goto);
@@ -1412,6 +1448,8 @@ function loginScreen(text,button){
 }
 $('signin').onclick=()=>api.signIn().catch(e=>$('status').textContent=explain(e.code));
 $('signout').onclick=async()=>{close($('profile'));await Promise.race([api.setStatus({online:false,lastSeen:Date.now(),typingAt:0}),new Promise(r=>setTimeout(r,1500))]);api.signOut()};
+const mapped=new WeakMap();let stamp=0;
+const convert=list=>{let m=mapped.get(list);if(!m){m={v:++stamp,chem:list.filter(p=>p.subject==='chemistry'||p.subject==='physics').map(toUI),maths:list.filter(p=>p.subject==='maths').map(mUI)};mapped.set(list,m)}return m};
 api.start(state=>{
   if(state.status!=='ready'){
     online=false;msgSig='';
@@ -1422,8 +1460,9 @@ api.start(state=>{
     return loginScreen(state.status==='denied'?'That account is not allowed, or the database rules are not published yet.':'Sign in with your own Google account.',true);
   }
   me=state.me;viewing||=me;partnerId=state.partner;users=state.users;msgs=state.messages;
-  all=Object.fromEntries(Object.entries(state.papers).map(([id,list])=>[id,list.filter(p=>p.subject==='chemistry'||p.subject==='physics').map(toUI)]));
-  mall=Object.fromEntries(Object.entries(state.papers).map(([id,list])=>[id,list.filter(p=>p.subject==='maths').map(mUI)]));
+  const lists=Object.entries(state.papers).map(([id,list])=>[id,convert(list)]);
+  all=Object.fromEntries(lists.map(([id,m])=>[id,m.chem]));mall=Object.fromEntries(lists.map(([id,m])=>[id,m.maths]));
+  dataStamp=lists.map(([id,m])=>id+m.v).join();
   ready=!!state.papers[me];
   if(state.error)toast("Can't reach some of your data: "+state.error);
   const fresh=msgs.filter(m=>m.from!==me&&m.at>opened&&!known.has(m.id));known=new Set(msgs.map(m=>m.id));
