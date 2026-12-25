@@ -149,15 +149,6 @@ dialog.closing{animation:pop .22s reverse forwards}
 .level{border-radius:99px;padding:3px 12px;font-size:13px;font-weight:800;color:var(--lv);background:color-mix(in srgb,var(--lv) 15%,transparent)}
 .ptitle{margin:14px 0 4px;font-size:14px}.prow{display:flex;justify-content:space-between;gap:10px;align-items:center;border-left:5px solid var(--lv);padding:6px 0 6px 10px;margin-top:8px;font-size:13px}.prow b{white-space:nowrap;font-size:12px}.prow.none{opacity:.65}
 .result header{display:flex;justify-content:space-between;gap:8px}.rline{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.rline .ptag{flex:1 1 100%}.rline button{margin-left:auto;padding:4px 14px;font-size:13px}
-.prowbtn{display:flex;width:100%;gap:12px;align-items:center;text-align:left;margin-bottom:10px!important;padding:12px 14px}
-.prowbtn>span:nth-of-type(1),.phead>span:nth-of-type(1){flex:1;min-width:0;display:flex;flex-direction:column}
-.phead{display:flex;gap:12px;align-items:center;margin-bottom:12px!important}
-.backbtn{margin:12px 0 10px}
-.sectabs{display:flex;gap:4px;background:var(--card);border-radius:16px;padding:4px;margin:10px 0 14px}
-.sectabs button{flex:1;border:0;background:none;border-radius:12px;padding:10px 4px;font-size:14px;font-weight:700;color:var(--mute);min-width:0}
-.sectabs button[aria-pressed=true]{background:var(--acc);color:var(--on)}
-.sectabs button span{margin-left:5px;font-size:11px;border-radius:99px;padding:0 6px;background:color-mix(in srgb,currentColor 18%,transparent)}
-.sheet .entry{background:var(--card)!important}.sheet>.punit:first-child{margin-top:0}
 .psec{margin-top:16px}.punit{margin-top:10px;font-size:13px;color:var(--acc)}
 .pcard .entry header .ptag{flex:1 1 100%;font-size:14px}
 .qsec.units b{width:100%}.qsec.units button{border-radius:12px;padding:6px 11px;font-size:13px;text-align:left}.qsec.units button span{margin-left:6px;font-weight:800;opacity:.75}
@@ -592,36 +583,14 @@ function paperBody(p,keys){
 }
 const markOf=(p,k)=>value(p,k)==null?'no mark':`${value(p,k)}/${k==='mcq'?50:max(+k.slice(1))}${k!=='mcq'&&!counted(p).includes(+k.slice(1))?' (not counted)':''}`;
 const fbButton=(p,k)=>`<button data-fb="${esc(p.id)}${k?':'+k:''}" aria-label="Feedback">💬 </button>`;
-/* one thing on screen at a time: a list, then a page for one paper or one question */
-let popen=null,qopen=false,psec='',qsec='',dtab='chart';
-const paperRow=(p,list,sub,score)=>`<button class="ncard pcard prowbtn" data-popen="${esc(p.id)}" style="--pc:${colourOf(list,p.id)}"><i class="pbadge">${esc(badgeOf(p.name))}</i><span><b>${esc(p.name)}</b><span class="mute">${esc(p.date)} · ${sub}</span></span><span class="num">${score}</span><span aria-hidden="true">›</span></button>`;
-const secTabs=(attr,list,on)=>`<div class="sectabs">${list.map(([id,l,n])=>`<button ${attr}="${id}" aria-pressed="${id===on}">${l}${n?`<span>${n}</span>`:''}</button>`).join('')}</div>`;
-const toReview=(p,keys)=>keys.filter(k=>lostOf(p,k)>0||p.qnotes[k]||(k==='mcq'&&p.wrong.length)).length;
-const secOf=k=>k==='mcq'?'mcq':k.startsWith('u:')?'st':k[0]==='s'?'s':k[0]==='e'?'e':+k.slice(1)<5?'st':cfgOf().parts.find(x=>x[2].includes(+k.slice(1)))[0];
-const chemSections=()=>[['mcq','MCQ',['mcq']],['st','Structured',ST.map(n=>'q'+n)],...cfgOf().parts.map(([id,l,nums])=>[id,l,nums.map(n=>'q'+n)])];
 function paperCard(p){
-  const total=score(p).total,n=toReview(p,KEYS);
-  return paperRow(p,papers,n?n+' to review':'nothing to review',total==null?'–':fmt(total)+'%');
-}
-function pageHead(p,list,score,back){
-  return `<button class="backbtn" data-pback>‹ All ${back}</button>
-<div class="ncard pcard phead" style="--pc:${colourOf(list,p.id)}"><i class="pbadge">${esc(badgeOf(p.name))}</i><span><b>${esc(p.name)}</b><span class="mute">${esc(p.date)}</span></span><span class="num">${score}</span></div>`;
-}
-function paperPage(p){
-  const total=score(p).total,secs=chemSections();
-  const listed=keys=>keys.filter(k=>worth(p,k)||value(p,k)!=null);
-  if(!secs.some(x=>x[0]===psec))psec='mcq';
-  const keys=listed(secs.find(x=>x[0]===psec)[2]);
-  let body;
-  if(isPhys()&&psec==='st'){
-    const units=[...new Set(keys.map(k=>unitKey(p,k)))].sort((a,b)=>(+a.slice(2)||99)-(+b.slice(2)||99));
-    body=units.map(u=>`<h4 class="punit">${esc(unitName(u))}</h4>${keys.filter(k=>unitKey(p,k)===u).map(k=>entry(p,k)).join('')}`).join('');
-  }else body=keys.map(k=>entry(p,k)).join('');
-  return pageHead(p,papers,total==null?'–':fmt(total)+'%','papers')
-    +secTabs('data-psec',secs.map(([id,l,k])=>[id,l,toReview(p,k)]),psec)
-    +`<div class="pcard sheet" style="--pc:${colourOf(papers,p.id)}">${body||'<p class="mute">No marks in this section.</p>'}</div>`
-    +(p.notes?`<div class="ncard"><b>Paper note</b><p class="ntext">${esc(p.notes)}</p></div>`:'')
-    +`<div class="bar2">${fbButton(p)}${mine()?`<button data-edit="${esc(p.id)}">Edit marks and notes</button>`:''}</div>`;
+  const shown=openNotes.has(p.id),total=score(p).total;
+  const noted=KEYS.filter(k=>worth(p,k)),listed=KEYS.filter(k=>worth(p,k)||value(p,k)!=null);
+  return `<article class="ncard pcard ${hit===p.id?'hit':''}" data-card="${esc(p.id)}" style="--pc:${colourOf(papers,p.id)}">
+<button class="nhead" data-toggle="${esc(p.id)}" aria-expanded="${shown}"><i class="pbadge">${esc(badgeOf(p.name))}</i><span><b>${esc(p.name)}</b><br><span class="mute">${esc(p.date)} · ${noted.length} to review${p.wrong.length?` · ${p.wrong.length} MCQ wrong`:''}</span></span><span class="num">${total==null?'–':fmt(total)+'%'}</span><span aria-hidden="true">${shown?'▲':'▼'}</span></button>
+${shown?`${paperBody(p,listed)}
+${p.notes?`<div class="entry"><b>Paper note</b><p class="ntext">${esc(p.notes)}</p></div>`:''}
+<div class="entry">${listed.length?'':'<p class="mute">No marks yet</p>'}<div class="bar2" style="margin:8px 0 0">${fbButton(p)}${mine()?`<button data-edit="${esc(p.id)}">${noted.length?'Edit notes':'Add notes'}</button>`:''}</div></div>`:''}</article>`;
 }
 function questionCard(p){
   if(isUnit())return `<article class="ncard pcard ${hit===p.id?'hit':''}" data-card="${esc(p.id)}" style="--pc:${colourOf(papers,p.id)}"><div class="entry plain"><header><i class="pbadge">${esc(badgeOf(p.name))}</i><b>${esc(p.name)}<br><span class="mute">${esc(p.date)}</span></b>${mine()?`<button data-edit="${esc(p.id)}">Edit</button>`:''}</header></div>${inUnit(p,noteQ).map(k=>entry(p,k)).join('')}</article>`;
@@ -636,28 +605,23 @@ function noteList(){
 }
 const ssort=`<select id="sort" aria-label="Sort notes">`;
 const sortOptions=()=>[['new','Newest first'],['old','Oldest first'],['high','Highest marks'],['low','Lowest marks']].map(([k,l])=>`<option value="${k}" ${k===noteSort?'selected':''}>${l}</option>`).join('');
-const moreBtn=list=>list.length>noteLimit?`<button data-more style="display:block;margin:0 auto">Show more (${list.length-noteLimit})</button>`:'';
 function notesHTML(){
-  if(noteTab==='question'){if(!qsec)qsec='st';if(qsec==='mcq'){noteQ='mcq';qopen=true}fixNoteKey()}
+  fixNoteKey();
+  const list=noteList(),byQ=noteTab==='question';
   setTimeout(feedbackCounts);
-  const open=noteTab==='paper'&&papers.find(p=>p.id===popen);
-  if(open)return paperPage(open);
-  const tabs=`<div class="bar2"><div class="seg">${[['paper','By paper'],['question','By question']].map(([k,l])=>`<button data-tab="${k}" aria-pressed="${k===noteTab}">${l}</button>`).join('')}</div>${noteTab==='paper'?ssort+sortOptions()+'</select>':''}</div>`;
-  const list=noteList();
-  if(noteTab==='paper')return tabs+(list.slice(0,noteLimit).map(paperCard).join('')||'<p class="mute">Nothing here yet.</p>')+moreBtn(list);
-  const cards=(list.slice(0,noteLimit).map(questionCard).join('')||'<p class="mute">Nothing here yet.</p>')+moreBtn(list);
-  return qview(chemView(),ssort+sortOptions()+'</select>',cards,tabs);
+  const tabs=`<div class="bar2"><div class="seg">${[['paper','By paper'],['question','By question']].map(([k,l])=>`<button data-tab="${k}" aria-pressed="${k===noteTab}">${l}</button>`).join('')}</div>${byQ?'':ssort+sortOptions()+'</select>'}</div>`;
+  const cards=`${list.slice(0,noteLimit).map(byQ?questionCard:paperCard).join('')||'<p class="mute">Nothing here yet.</p>'}
+${list.length>noteLimit?`<button data-more style="display:block;margin:0 auto">Show more (${list.length-noteLimit})</button>`:''}`;
+  return tabs+(byQ?qview(chemView(),ssort+sortOptions()+'</select>',cards):cards);
 }
 /* jump from a chart or a paper row straight to its note */
 function openNote(tab,id,key){
-  view='notes';noteTab=tab;nq='';noteSort='new';hit=null;popen=null;qopen=false;
-  if(tab==='paper'){popen=id;psec=key?secOf(key):'mcq'}
-  else{const p=papers.find(x=>x.id===id);noteQ=isPhys()&&p&&/^q[1-4]$/.test(key)?unitKey(p,key):key;qsec=secOf(noteQ);qopen=true;dtab='notes';hit=id;
-    noteLimit=Math.max(10,noteList().findIndex(p=>p.id===id)+1)}
+  view='notes';noteTab=tab;nq='';
+  if(key){const p=papers.find(x=>x.id===id);noteQ=isPhys()&&p&&/^q[1-4]$/.test(key)?unitKey(p,key):key}noteSort='new';hit=id;openNotes.add(id);
+  noteLimit=Math.max(10,noteList().findIndex(p=>p.id===id)+1);
   motion=false;renderSubject();
-  showNote(id);
+  document.querySelector(`[data-card="${CSS.escape(id)}"]`)?.scrollIntoView({block:'center',behavior:still?'auto':'smooth'});
 }
-const showNote=id=>requestAnimationFrame(()=>(document.querySelector(`#subject [data-card="${CSS.escape(id)}"]`)||document.querySelector('.backbtn'))?.scrollIntoView({block:'center',behavior:still?'auto':'smooth'}));
 $('subject').addEventListener('change',e=>{if(e.target.id==='sort'){noteSort=e.target.value;noteLimit=10;renderSubject()}});
 
 /* ===== Combined Maths: Pure and Applied ===== */
@@ -731,36 +695,25 @@ function mlist(){
 function mcard(p){
   const colour=colourOf(mpapers.filter(x=>x.part===p.part),p.id),badge=`<i class="pbadge">${p.num}</i>`;
   if(mtab==='question')return `<article class="ncard pcard ${hit===p.id?'hit':''}" data-card="${esc(p.id)}" style="--pc:${colour}"><div class="entry plain"><header>${badge}<b>${esc(p.name)}<br><span class="mute">${esc(p.date)}</span></b><span class="num">${mmark(p,mkey)}</span>${mfb(p,mkey)}${mine()?`<button data-m="edit" data-v="${esc(p.id)}">Edit</button>`:''}</header>${mentry(p,mkey)}</div></article>`;
-  const n=mReview(p,MKEYS);
-  return paperRow(p,mpapers.filter(x=>x.part===p.part),n?n+' to review':'nothing to review',fmt(mscore(p))+'%');
-}
-const mReview=(p,keys)=>keys.filter(k=>p.qnotes[k]||(p.marks[k]!=null&&p.marks[k]<mmax(k))).length;
-function mpaperPage(p){
-  const secs=[['s','Short 1–10',SHORT.map(n=>'s'+n)],['e','Essays',ESSAY.map(n=>'e'+n)]];
-  if(!secs.some(x=>x[0]===psec))psec='s';
-  const list=mpapers.filter(x=>x.part===p.part),keys=secs.find(x=>x[0]===psec)[2].filter(k=>p.qnotes[k]||p.marks[k]!=null);
-  return pageHead(p,list,fmt(mscore(p))+'%','papers')
-    +secTabs('data-psec',secs.map(([id,l,k])=>[id,l,mReview(p,k)]),psec)
-    +`<div class="pcard sheet" style="--pc:${colourOf(list,p.id)}">${keys.map(k=>`<div class="entry"><header>${tag(k)}<span class="mute">${mmark(p,k)}</span>${mfb(p,k)}</header>${mentry(p,k)}</div>`).join('')||'<p class="mute">No marks in this section.</p>'}</div>
-<div class="bar2">${mfb(p)}${mine()?`<button data-m="edit" data-v="${esc(p.id)}">Edit marks and notes</button>`:''}</div>`;
+  const shown=openNotes.has(p.id),noted=MKEYS.filter(k=>p.qnotes[k]||(p.marks[k]!=null&&p.marks[k]<mmax(k))),listed=MKEYS.filter(k=>p.qnotes[k]||p.marks[k]!=null);
+  return `<article class="ncard pcard ${hit===p.id?'hit':''}" data-card="${esc(p.id)}" style="--pc:${colour}"><button class="nhead" data-toggle="${esc(p.id)}" aria-expanded="${shown}">${badge}<span><b>${esc(p.name)}</b><br><span class="mute">${esc(p.date)} · ${noted.length} to review</span></span><span class="num">${fmt(mscore(p))}%</span><span aria-hidden="true">${shown?'▲':'▼'}</span></button>
+${shown?listed.map(k=>`<div class="entry"><header>${tag(k)}<span class="mute">${mmark(p,k)}</span>${mfb(p,k)}</header>${mentry(p,k)}</div>`).join('')+`<div class="entry"><div class="bar2" style="margin:0">${mfb(p)}${mine()?`<button data-m="edit" data-v="${esc(p.id)}">Edit marks and notes</button>`:''}</div></div>`:''}</article>`;
 }
 function mnotes(){
-  if(mtab==='question'&&!qsec)qsec='s';
-  const open=mtab==='paper'&&mpapers.find(p=>p.id===popen&&p.part===mpart);
-  if(open)return mpaperPage(open);
-  const list=mlist(),select=`<select id="msort" aria-label="Sort notes">${sortOptions()}</select>`;
-  const tabs=`<div class="bar2" style="margin-top:12px"><div class="seg">${[['paper','By paper'],['question','By question']].map(([k,l])=>`<button data-m="tab" data-v="${k}" aria-pressed="${k===mtab}">${l}</button>`).join('')}</div>${mtab==='paper'?select:''}</div>`;
-  const cards=(list.slice(0,noteLimit).map(mcard).join('')||'<p class="mute">Nothing here yet.</p>')+moreBtn(list);
-  return mtab==='paper'?tabs+cards:qview(mathsView(),select,cards,tabs);
+  const list=mlist(),byQ=mtab==='question';
+  const select=`<select id="msort" aria-label="Sort notes">${sortOptions()}</select>`;
+  const cards=`${list.slice(0,noteLimit).map(mcard).join('')||'<p class="mute">Nothing here yet.</p>'}
+${list.length>noteLimit?`<button data-more style="display:block;margin:0 auto">Show more (${list.length-noteLimit})</button>`:''}`;
+  return `<div class="bar2" style="margin-top:12px"><div class="seg">${[['paper','By paper'],['question','By question']].map(([k,l])=>`<button data-m="tab" data-v="${k}" aria-pressed="${k===mtab}">${l}</button>`).join('')}</div>${byQ?'':select}</div>`+(byQ?qview(mathsView(),select,cards):cards);
 }
 
 /* ---------- the "by question" screen, shared by all subjects ---------- */
 let nq='',noteData=null;
 const levelOf=v=>v==null?['none','No marks']:v>=75?['good','Strong']:v>=50?['mid','Okay']:['low','Weak'];
-// strength always comes from the latest mark, never an average
-const statsOf=items=>{const m=oldFirst(items).filter(i=>i.pct!=null),end=m.at(-1);return {n:m.length,last:end?end.pct:null,where:end?end.p.name:'',best:m.length?Math.max(...m.map(i=>i.pct)):null,notes:items.filter(i=>i.note).length}};
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+const statsOf=items=>{const v=items.map(i=>i.pct).filter(x=>x!=null);return {n:v.length,avg:mean(v),best:v.length?Math.max(...v):null,notes:items.filter(i=>i.note).length}};
 const oldFirst=items=>[...items].sort((a,b)=>(a.p.date+a.p.created).localeCompare(b.p.date+b.p.created));
-const tile=(attrs,on,name,st)=>`<button class="qtile ${levelOf(st.last)[0]}" ${attrs} aria-pressed="${on}"><b>${name}</b><span class="num">${st.last==null?'–':Math.round(st.last)+'%'}</span><i style="--w:${st.last||0}%"></i>${st.notes?`<em>📝${st.notes}</em>`:''}</button>`;
+const tile=(attrs,on,name,st)=>`<button class="qtile ${levelOf(st.avg)[0]}" ${attrs} aria-pressed="${on}"><b>${name}</b><span class="num">${st.avg==null?'–':Math.round(st.avg)+'%'}</span><i style="--w:${st.avg||0}%"></i>${st.notes?`<em>📝${st.notes}</em>`:''}</button>`;
 
 function chemItems(key){
   const list=key.startsWith('u:')?papers.flatMap(p=>inUnit(p,key).map(k=>({p,k}))):papers.filter(p=>value(p,key)!=null||hasNote(p,key)).map(p=>({p,k:key}));
@@ -768,6 +721,7 @@ function chemItems(key){
 }
 function chemView(){
   const phys=isPhys();
+  const groupsList=[['MCQ',['mcq']],...(phys?[]:[['Structured',ST.map(n=>'q'+n)]]),...cfgOf().parts.map(([,l,nums])=>[l,nums.map(n=>'q'+n)])];
   const often={};papers.forEach(p=>p.wrong.forEach(n=>often[n]=(often[n]||0)+1));
   const top=Object.entries(often).filter(([,c])=>c>1).sort((a,b)=>b[1]-a[1]).slice(0,10);
   const all=papers.flatMap(p=>KEYS.filter(k=>value(p,k)!=null||hasNote(p,k)).map(k=>{
@@ -779,7 +733,7 @@ function chemView(){
   }));
   return {
     all,selected:noteQ,title:isUnit()?esc(unitName(noteQ)):kind(noteQ)[0],items:chemItems(noteQ),
-    sections:chemSections().map(([id,title,keys])=>[id,title,id==='st'&&phys?unitBars():`<div class="qgrid">${keys.map(k=>tile(`data-qkey="${k}"`,false,'Q'+k.slice(1),statsOf(chemItems(k)))).join('')}</div>`]),
+    picker:`${phys?unitBars():''}${groupsList.map(([title,keys])=>`<div class="qgroup"><h4>${title}</h4><div class="qgrid">${keys.map(k=>tile(`data-qkey="${k}"`,k===noteQ,k==='mcq'?'MCQ':'Q'+k.slice(1),statsOf(chemItems(k)))).join('')}</div></div>`).join('')}`,
     extra:isUnit()?practicalTable(noteQ):noteQ==='mcq'&&top.length?`<p class="mute">Most often wrong</p><div class="wrongs">${top.map(([n,c])=>`<span>${n} ×${c}</span>`).join('')}</div>`:'',
     pick:id=>openNote('question',id,noteQ)
   };
@@ -790,14 +744,14 @@ function unitBars(){
   const rows=[...UNITS.map(u=>'u:'+u[0]),'u:0'].map((key,i)=>{const items=chemItems(key);return {key,i,times:items.length,...statsOf(items)}}).filter(r=>r.key!=='u:0'||r.times);
   const most=Math.max(1,...rows.map(r=>r.times));
   rows.sort((a,b)=>b.times-a.times||a.i-b.i);
-  return `<div class="qgroup"><p class="mute">Longer bar = asked more often. Colour = how you do.</p>${rows.map(r=>{const [cls,word]=levelOf(r.last);
-    return `<button class="ubar ${cls}" data-qkey="${r.key}" aria-pressed="false"><span class="uname">${esc(unitName(r.key))}</span><span class="uscore">${r.last==null?'':word+' '+Math.round(r.last)+'%'}</span><span class="utrack"><i style="width:${r.times/most*100}%"></i></span><span class="utimes">${r.times?r.times+'×':'not yet'}</span></button>`}).join('')}</div>`;
+  return `<div class="qgroup"><h4>Structured, by unit</h4><p class="mute">Longer bar = asked more often. Colour = how you do.</p>${rows.map(r=>{const [cls,word]=levelOf(r.avg);
+    return `<button class="ubar ${cls}" data-qkey="${r.key}" aria-pressed="${r.key===noteQ}"><span class="uname">${esc(unitName(r.key))}</span><span class="uscore">${r.avg==null?'':word+' '+Math.round(r.avg)+'%'}</span><span class="utrack"><i style="width:${r.times/most*100}%"></i></span><span class="utimes">${r.times?r.times+'×':'not yet'}</span></button>`}).join('')}</div>`;
 }
 function practicalTable(key){
   const unit=UNITS.find(u=>'u:'+u[0]===key);if(!unit)return '';
   const items=chemItems(key);
-  return `${unit[3].map(([id,name])=>{const mine=items.filter(i=>i.p.practicals?.[i.k]===id),st=statsOf(mine),[cls,word]=levelOf(st.last);
-    return `<div class="prow ${cls}"><span>${esc(name)}</span><b>${mine.length?`${mine.length}× · ${st.last==null?'no mark':word+' '+Math.round(st.last)+'%'}`:'not yet'}</b></div>`}).join('')}`;
+  return `<h4 class="ptitle">Practicals in this unit</h4>${unit[3].map(([id,name])=>{const mine=items.filter(i=>i.p.practicals?.[i.k]===id),st=statsOf(mine),[cls,word]=levelOf(st.avg);
+    return `<div class="prow ${cls}"><span>${esc(name)}</span><b>${mine.length?`${mine.length}× · ${st.avg==null?'no mark':word+' '+Math.round(st.avg)+'%'}`:'not yet'}</b></div>`}).join('')}`;
 }
 
 function mathsItems(key){
@@ -809,29 +763,20 @@ function mathsView(){
     heading:tag(k),mark:mmark(p,k),body:mentry(p,k),jump:`data-jump="${k}" data-id="${esc(p.id)}"`})));
   return {
     all,selected:mkey,title:mlabel(mkey)+', '+PARTS[mpart],items:mathsItems(mkey),extra:'',
-    sections:[['s','Short 1–10',SHORT.map(n=>'s'+n)],['e','Essays',ESSAY.map(n=>'e'+n)]].map(([id,title,keys])=>[id,title,`<div class="qgrid">${keys.map(k=>tile(`data-m="key" data-v="${k}"`,false,'Q'+k.slice(1),statsOf(mathsItems(k)))).join('')}</div>`]),
+    picker:[['Short questions',SHORT.map(n=>'s'+n)],['Essays',ESSAY.map(n=>'e'+n)]].map(([title,keys])=>`<div class="qgroup"><h4>${title}</h4><div class="qgrid">${keys.map(k=>tile(`data-m="key" data-v="${k}"`,k===mkey,'Q'+k.slice(1),statsOf(mathsItems(k)))).join('')}</div></div>`).join(''),
     pick:id=>mopenNote('question',id,mpart,mkey)
   };
 }
 
-function qview(v,select,cards,tabs){
+function qview(v,select,cards){
   noteData=v;
-  if(!v.sections.some(x=>x[0]===qsec))qsec=v.sections[1]?v.sections[1][0]:v.sections[0][0];
-  const single=qsec==='mcq',section=v.sections.find(x=>x[0]===qsec);
-  const bar=secTabs('data-qsec',v.sections.map(([id,l])=>[id,l]),qsec);
-  if(!qopen&&!single)return tabs+`<input id="nsearch" type="search" placeholder="Search notes, questions, papers" aria-label="Search notes" value="${esc(nq)}" autocomplete="off">
+  const st=statsOf(v.items),[cls,word]=levelOf(st.avg);
+  return `<input id="nsearch" type="search" placeholder="Search notes, questions, papers" aria-label="Search notes" value="${esc(nq)}" autocomplete="off">
 <div id="nresults" ${nq.trim()?'':'hidden'}>${nq.trim()?resultsHTML():''}</div>
-<div id="nbrowse" ${nq.trim()?'hidden':''}>${bar}${section[2]}</div>`;
-  const st=statsOf(v.items),[cls,word]=levelOf(st.last),unit=!!v.extra&&!single;
-  const views=[['chart','Chart'],['notes','Notes',v.items.length],...(unit?[['prac','Practicals']]:[])];
-  if(!views.some(x=>x[0]===dtab))dtab='chart';
-  return (single?tabs+bar:`<button class="backbtn" data-qback>‹ All ${qsec==='st'&&isPhys()&&current!=='maths'?'units':'questions'}</button>`)
-    +`<div class="qhead"><h2>${v.title}</h2>${st.last==null?'':`<span class="level ${cls}">${word}</span>`}</div>
-<p class="mute">${st.n?`Last ${Math.round(st.last)}% in ${esc(st.where)}, best ${Math.round(st.best)}%, ${st.n} attempt${st.n>1?'s':''}`:'No marks for this yet.'}</p>`
-    +secTabs('data-dtab',views,dtab)
-    +(dtab==='chart'?`<div class="panel">${st.n?'<div class="chart" id="qchart"></div><p class="mute">Tap a point to open its note.</p>':'<p class="mute">The chart appears after your first mark.</p>'}${single?v.extra:''}</div>`
-     :dtab==='prac'?`<div class="panel">${v.extra}</div>`
-     :`<div class="bar2">${select}</div>${cards}`);
+<div id="nbrowse" ${nq.trim()?'hidden':''}>${v.picker}
+<div class="panel qpanel" id="qpanel"><div class="qhead"><h2>${v.title}</h2>${st.avg==null?'':`<span class="level ${cls}">${word}</span>`}</div>
+${st.n?`<p class="mute">Average ${Math.round(st.avg)}%, best ${Math.round(st.best)}%, ${st.n} attempt${st.n>1?'s':''}</p><div class="chart" id="qchart"></div>`:'<p class="mute">No marks for this yet.</p>'}${v.extra}</div>
+<div class="bar2">${select}</div>${cards}</div>`;
 }
 function resultsHTML(){
   const words=nq.trim().toLowerCase().split(/\s+/);
@@ -845,7 +790,7 @@ function drawNoteChart(){
   const data=oldFirst(noteData.items).filter(i=>i.pct!=null).map(i=>({v:i.pct,id:i.p.id,name:i.p.name,date:i.p.date,note:i.note}));
   chart(el,data,{h:190,pick:noteData.pick});
 }
-const toTop=()=>{const el=document.querySelector('#subject .views');if(el&&el.getBoundingClientRect().top<0)scrollTo(0,el.offsetTop-110)};
+const toPanel=()=>$('qpanel')?.scrollIntoView({block:'start',behavior:still?'auto':'smooth'});
 $('subject').addEventListener('input',e=>{
   if(e.target.id!=='nsearch')return;
   nq=e.target.value;const on=!!nq.trim();
@@ -859,11 +804,10 @@ $('subject').addEventListener('click',e=>{
 });
 
 function mopenNote(tab,id,part,key){
-  view='notes';nq='';mtab=tab;mpart=part;noteSort='new';hit=null;popen=null;qopen=false;
-  if(tab==='paper'){popen=id;psec=key?secOf(key):'s'}
-  else{mkey=key;qsec=secOf(key);qopen=true;dtab='notes';hit=id;noteLimit=Math.max(10,mlist().findIndex(p=>p.id===id)+1)}
+  view='notes';nq='';mtab=tab;mpart=part;if(key)mkey=key;noteSort='new';hit=id;openNotes.add(id);
+  noteLimit=Math.max(10,mlist().findIndex(p=>p.id===id)+1);
   motion=false;renderMaths();
-  showNote(id);
+  document.querySelector(`[data-card="${CSS.escape(id)}"]`)?.scrollIntoView({block:'center',behavior:still?'auto':'smooth'});
 }
 
 /* maths pop-up */
@@ -930,9 +874,9 @@ document.addEventListener('click',async e=>{
   const b=e.target.closest('[data-m]');if(!b)return;const {m,v}=b.dataset;
   if(m==='add')mopen();
   if(m==='edit')mopen(mpapers.find(p=>p.id===v));
-  if(m==='part'){mpart=v;popen=null;qopen=false;hit=null;noteLimit=10;motion=true;renderMaths()}
-  if(m==='tab'){mtab=v;popen=null;qopen=false;hit=null;noteLimit=10;renderMaths()}
-  if(m==='key'){mkey=v;qopen=true;dtab='chart';hit=null;noteLimit=10;motion=true;renderMaths();toTop()}
+  if(m==='part'){mpart=v;hit=null;noteLimit=10;motion=true;renderMaths()}
+  if(m==='tab'){mtab=v;hit=null;noteLimit=10;renderMaths()}
+  if(m==='key'){mkey=v;hit=null;noteLimit=10;motion=true;renderMaths();toPanel()}
   if(m==='goto'){mopenNote('paper',v,mpapers.find(p=>p.id===v).part)}
   if(m==='del'){const p=mpapers.find(x=>x.id===v);
     try{await api.deletePaper(v);toast('Paper deleted','Undo',()=>msave(p).catch(()=>toast('Could not restore it')))}catch{toast('Could not delete. Try again.')}}
@@ -1017,7 +961,7 @@ function feedbackCounts(){
   document.querySelectorAll('[data-fb]').forEach(b=>{const [id,key]=b.dataset.fb.split(':');b.textContent='💬 '+(api.feedbackFor(viewing,id,key).length||'')});
 }
 function animate(){const v=current?$('subject'):$('chooser');v.classList.remove('view');void v.offsetWidth;v.classList.add('view')}
-function go(sub){current=sub;noteTab=mtab='paper';popen=null;qopen=false;psec=qsec='';nq='';group='st';noteQ='mcq';motion=true;view='charts';noteLimit=10;openNotes.clear();render();scrollTo(0,0);animate()}
+function go(sub){current=sub;noteTab=mtab='paper';nq='';group='st';noteQ='mcq';motion=true;view='charts';noteLimit=10;openNotes.clear();render();scrollTo(0,0);animate()}
 
 /* saving: the backend uses marks:{mcq,q1..}, the screens use mcq and q */
 const toUI=p=>{
@@ -1172,14 +1116,8 @@ document.addEventListener('click',async e=>{
   if('close' in d)close(b.closest('dialog'));
   if(d.sub)go(d.sub);
   if(d.page){view=d.page;hit=null;motion=true;renderSubject()}
-  if(d.tab){noteTab=d.tab;popen=null;qopen=false;if(qsec==='mcq')qsec='st';hit=null;noteLimit=10;renderSubject()}
-  if(d.qkey){noteQ=d.qkey;qopen=true;dtab='chart';hit=null;noteLimit=10;motion=true;renderSubject();toTop()}
-  if('popen' in d){popen=d.popen;psec='';hit=null;renderSubject();toTop()}
-  if('pback' in d){popen=null;hit=null;renderSubject();toTop()}
-  if('qback' in d){qopen=false;hit=null;renderSubject();toTop()}
-  if(d.psec){psec=d.psec;renderSubject()}
-  if(d.qsec){qsec=d.qsec;qopen=false;dtab='chart';hit=null;nq='';motion=true;renderSubject()}
-  if(d.dtab){dtab=d.dtab;hit=null;motion=true;renderSubject()}
+  if(d.tab){noteTab=d.tab;hit=null;noteLimit=10;renderSubject()}
+  if(d.qkey){noteQ=d.qkey;hit=null;noteLimit=10;motion=true;renderSubject();toPanel()}
   if(d.toggle){openNotes.has(d.toggle)?openNotes.delete(d.toggle):openNotes.add(d.toggle);hit=null;renderSubject()}
   if('more' in d){noteLimit+=10;renderSubject()}
   if(d.goto)openNote('paper',d.goto);
@@ -1297,7 +1235,7 @@ function openTarget(t){
   if(!chem&&!m)return toast('That paper has been deleted');
   $('inbox').close();
   viewing=t.owner;current=chem?chem.subject:'maths';view='notes';openNotes.clear();motion=false;hit=null;
-  popen=null;qopen=false;if(chem){noteTab='paper'}else{mtab='paper';mpart=m.part}
+  if(chem){noteTab='paper'}else{mtab='paper';mpart=m.part}
   render();sig=signature();
   const k=t.field||'paper';
   requestAnimationFrame(()=>{
