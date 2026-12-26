@@ -351,6 +351,18 @@ button{transition:background-color .2s,color .2s,border-color .2s,transform .12s
 .ebar{font-size:12px;display:flex;justify-content:space-between;align-items:center}.ebar button{padding:1px 8px}
 .am{cursor:pointer}.am .q{display:block;font-size:12px;opacity:.8;border-left:3px solid currentColor;padding-left:7px;margin-bottom:4px}.amr{align-self:flex-start;font-size:12px;padding:3px 10px;margin-top:-6px;flex:none}.amr.user{align-self:flex-end}
 #fpicbox .line{display:flex;gap:8px;margin-bottom:12px}#fpicbox[hidden]{display:none}
+#felixv{position:relative}
+#voice{position:absolute;inset:0;z-index:3;background:radial-gradient(circle at 50% 36%,#10304a,#060b16 70%);color:#e8f6ff;display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px;overflow-y:auto}#voice[hidden]{display:none}
+#voice .aifine{color:#8fa9bd;text-align:center}.vpick{align-self:flex-end;display:flex;gap:6px;align-items:center;font-size:13px}.vpick select{width:auto;background:#0d1a2c;color:inherit;border:1px solid #2b4a66;border-radius:10px;padding:5px 8px}
+#orb{cursor:pointer;--l:0;width:190px;height:190px;position:relative;flex:none;margin:auto 0 0}
+#orb i{position:absolute;inset:0;border-radius:50%;border:2px solid #49d6ff}
+#orb i:nth-child(1){inset:52px;border:0;background:radial-gradient(circle at 40% 35%,#fff,#49d6ff 35%,#0b6ea8);box-shadow:0 0 calc(24px + var(--l)*60px) #49d6ff;scale:calc(1 + var(--l)*.45)}
+#orb i:nth-child(2){inset:30px;border-style:dashed;opacity:.8;animation:spin 9s linear infinite;scale:calc(1 + var(--l)*.2)}
+#orb i:nth-child(3){inset:6px;border-color:#49d6ff55;border-top-color:#49d6ff;border-bottom-color:#49d6ff;animation:spin 14s linear infinite reverse;scale:calc(1 + var(--l)*.1)}
+@keyframes spin{to{rotate:360deg}}
+#voice.wait #orb{opacity:.45}
+#vstate{margin:0;font-weight:700}#vcaps{margin-bottom:auto;width:100%;text-align:center;overflow-wrap:anywhere}#vcaps p{margin:4px 0}#vyou{color:#8fa9bd;font-size:13px}
+.vbtns{display:flex;gap:10px}.vbtns button{min-width:118px;background:#0d1a2c;color:#e8f6ff;border:1px solid #2b4a66}.vbtns #vend{background:#c62f3f;border-color:#c62f3f;color:#fff}.vbtns #vmute[aria-pressed=true]{background:#e8f6ff;color:#0d1a2c}
 </style>
 <dialog id="inbox" aria-label="Chats">
 <div id="chatlist" class="pane"><div class="dh"><h2>Chats</h2><button class="x" data-close aria-label="Close">✕</button></div><div id="rows"></div></div>
@@ -367,6 +379,16 @@ button{transition:background-color .2s,color .2s,border-color .2s,transform .12s
 </div>
 </div>
 <div id="felixv" class="pane" hidden>
+<div id="voice" hidden role="group" aria-label="Voice call with Felix">
+<label class="vpick">Voice <select id="vvoice"><option value="Algieba">Smooth</option><option value="Charon">Deep and clear</option><option value="Iapetus">Crisp</option><option value="Orus">Firm</option></select></label>
+<div id="orb" role="button" tabindex="0" aria-label="Interrupt Felix, or send what you said"><i></i><i></i><i></i></div>
+<p id="vstate" role="status"></p>
+<div id="vcaps" aria-live="polite"><p id="vyou"></p><p id="vfelix"></p></div>
+<p class="mute" id="vnote" hidden>Using your device's own voice for now.</p>
+<p class="mute aifine">Pause and he answers. Tap the orb to cut in.</p>
+<div class="vbtns"><button type="button" id="vmute" aria-pressed="false">Mute</button><button type="button" id="vend">End call</button></div>
+<p class="mute aifine">What you say is sent to an AI service to answer. He can be wrong.</p>
+</div>
 <div class="dh chathead"><button type="button" class="x back" aria-label="All chats">‹</button><span class="cava" id="fava">✨</span><div><h2>Felix</h2><p class="mute">Study buddy</p></div><div class="aitools"><button type="button" class="x clear" id="ainew" aria-label="Clear history" title="Clear history">🗑</button><button type="button" class="x" id="aiset" aria-label="Felix settings" aria-pressed="false">⚙️</button><button class="x" type="button" data-close aria-label="Close">✕</button></div></div>
 <div id="aimem" hidden>
 <div id="fpicbox" hidden><h3>Felix's picture</h3><p class="mute">You both see it.</p><div class="line"><button type="button" id="fpick">Change picture</button><button type="button" id="fnopic">Use ✨</button></div><input type="file" id="fpic" accept="image/*" hidden></div>
@@ -377,7 +399,7 @@ button{transition:background-color .2s,color .2s,border-color .2s,transform .12s
 <div id="ailog" aria-live="polite"></div>
 <div class="aiasks" id="aiasks"></div>
 <div class="replybar" id="aireply" hidden></div>
-<form id="aiform"><button type="button" class="emo" id="aiemo" aria-label="All emoji" title="All emoji">😊</button><textarea id="aiq" rows="1" maxlength="1000" placeholder="Talk to Felix" aria-label="Your question"></textarea><button class="go" id="aisend" aria-label="Send">➤</button></form>
+<form id="aiform"><button type="button" class="emo" id="aiemo" aria-label="All emoji" title="All emoji">😊</button><button type="button" class="emo" id="aimic" aria-label="Talk to Felix out loud" title="Talk to Felix out loud">🎤</button><textarea id="aiq" rows="1" maxlength="1000" placeholder="Talk to Felix" aria-label="Your question"></textarea><button class="go" id="aisend" aria-label="Send">➤</button></form>
 <p class="mute aifine">To answer, Felix sends your question, both your marks and notes, and his memory to an AI service. Your messages to each other aren't sent. He can be wrong.</p>
 </div>
 </dialog>
@@ -1478,9 +1500,9 @@ function typing(active){
   if(Date.now()-typedAt>2500){typedAt=Date.now();api.setStatus({typingAt:typedAt})}
 }
 $('text').addEventListener('input',()=>typing(!!$('text').value.trim()));
-$('inbox').addEventListener('close',()=>typing(false));
+$('inbox').addEventListener('close',()=>{typing(false);endVoice()});
 setInterval(beat,25000);setInterval(presence,1500);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)away();else{beat();markRead()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){away();endVoice()}else{beat();markRead()}});
 addEventListener('pagehide',away);
 
 /* tapping a tagged paper or question in the chat opens it */
@@ -1512,7 +1534,7 @@ function showAttach(){
     .map(([k,l])=>`<button type="button" data-field="${k}" aria-pressed="${attach.field===k}">${l}</button>`).join('');
 }
 $('fields').onclick=e=>{const k=e.target.closest('[data-field]')?.dataset.field;if(k){attach.field=k;showAttach();$('text').focus()}};
-const pane=id=>{closeEmoji();clearReply();aiReplyClear();for(const x of['chatlist','dm','felixv'])$(x).hidden=x!==id};
+const pane=id=>{endVoice();closeEmoji();clearReply();aiReplyClear();for(const x of['chatlist','dm','felixv'])$(x).hidden=x!==id};
 const backDot=()=>document.querySelectorAll('#inbox .back').forEach(b=>b.classList.toggle('new',!$('felixv').hidden&&api.unreadCount()>0));
 function drawChats(){
   const last=chatMsgs().at(-1),n=api.unreadCount(),felix=aiLog.filter(m=>m.role!=='bad').at(-1);
@@ -1944,11 +1966,206 @@ $('ailog').onclick=e=>{
   aiDraw();$('ailog').scrollTop=top;$('ailog').querySelector('.amr')?.scrollIntoView({block:'nearest'});
 };
 
+/* ---------- talking to Felix out loud ----------
+   Listen until you pause, send that clip to Felix, then speak his answer. These are
+   ordinary requests, so the security check applies (the live-call mode can't send it). */
+const TTS_MODELS=['gemini-3.8-flash-lite-tts','gemini-3.8-flash-tts'];
+let call=null;
+/* turns the microphone into 16 kHz 16-bit samples, about ten chunks a second */
+const MIC_WORKLET=`registerProcessor('mic',class extends AudioWorkletProcessor{
+  constructor(){super();this.out=new Int16Array(1600);this.n=0;this.sum=0;this.count=0;this.pos=0}
+  process(inputs){const ch=inputs[0][0];if(!ch)return true;const step=sampleRate/16000;
+    for(const v of ch){this.sum+=v;this.count++;this.pos++;
+      if(this.pos>=step){this.pos-=step;const x=Math.max(-1,Math.min(1,this.sum/this.count));this.sum=this.count=0;this.out[this.n++]=x*32767;
+        if(this.n===1600){this.port.postMessage(this.out.slice(0));this.n=0}}}
+    return true}
+});`;
+const b64=buf=>{const a=new Uint8Array(buf);let t='';for(let i=0;i<a.length;i+=8192)t+=String.fromCharCode(...a.subarray(i,i+8192));return btoa(t)};
+const loudness=(node,data)=>{node.getByteTimeDomainData(data);let sum=0;for(const v of data)sum+=(v-128)**2;return Math.sqrt(sum/data.length)/128};
+const wav=chunks=>{
+  const n=chunks.reduce((a,c)=>a+c.length,0),buf=new ArrayBuffer(44+n*2),v=new DataView(buf),str=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+  str(0,'RIFF');v.setUint32(4,36+n*2,true);str(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,16000,true);v.setUint32(28,32000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);str(36,'data');v.setUint32(40,n*2,true);
+  let o=44;for(const c of chunks)for(const x of c){v.setInt16(o,x,true);o+=2}
+  return b64(buf);
+};
+const voiceBrief=()=>`${aiBrief()}
+
+THIS IS A SPOKEN VOICE CALL, so ignore anything above about written formatting. You are like a calm, composed personal AI butler in the spirit of a film assistant: polished British manner, dry wit, quietly teasing. Address ${forHer()?'her as "ma\'am"':'him as "sir"'} now and then. Keep answers to one to three short sentences unless asked for more. No lists, symbols or emoji. Answer in the language they speak (English, Sinhala or a mix).
+The newest message is a recording of them speaking. Reply in exactly this form: first line "HEARD:" followed by the words they said, then a new line with only your spoken answer. If there are no clear words, reply only "HEARD:".`;
+function vstate(text,mode){$('vstate').textContent=text;$('voice').classList.toggle('wait',mode==='wait')}
+function hush(c){c.sources.forEach(x=>{try{x.stop()}catch{}});c.sources.clear();c.next=0;window.speechSynthesis?.cancel()}
+function endVoice(){
+  if(!call){$('voice').hidden=true;return}
+  const c=call;call=null;
+  cancelAnimationFrame(c.frame);hush(c);
+  c.stream?.getTracks().forEach(t=>t.stop());
+  c.node?.port&&(c.node.port.onmessage=null);
+  c.ctx?.close().catch(()=>{});
+  $('voice').hidden=true;aiDraw();
+}
+function speak(c,data){
+  const raw=atob(data),skip=raw.startsWith('RIFF')?44:0,n=(raw.length-skip)>>1;if(n<1)return;
+  const buf=c.ctx.createBuffer(1,n,24000),out=buf.getChannelData(0);
+  for(let i=0;i<n;i++){const v=raw.charCodeAt(skip+2*i)|raw.charCodeAt(skip+2*i+1)<<8;out[i]=(v>32767?v-65536:v)/32768}
+  const src=c.ctx.createBufferSource();src.buffer=buf;src.connect(c.speaker);
+  c.next=Math.max(c.ctx.currentTime+.03,c.next);src.start(c.next);c.next+=buf.duration;
+  c.sources.add(src);src.onended=()=>{c.sources.delete(src);c.drained?.()};
+}
+/* the phone's own voice, for when the AI voice is used up or unavailable */
+const deviceSpeak=text=>new Promise(done=>{
+  const tts=window.speechSynthesis;if(!tts)return done();
+  const u=new SpeechSynthesisUtterance(text),all=tts.getVoices(),si=/[\u0D80-\u0DFF]/.test(text);
+  const pick=si?all.find(v=>v.lang.startsWith('si')):all.find(v=>/Daniel|UK English Male|Ryan|George/i.test(v.name))||all.find(v=>v.lang==='en-GB');
+  if(pick)u.voice=pick;u.pitch=.9;u.rate=1;
+  const t=setTimeout(done,Math.max(4000,text.length*110));
+  u.onend=u.onerror=()=>{clearTimeout(t);done()};tts.speak(u);
+});
+async function sayAloud(c,text){
+  c.mode='speak';c.stopped=false;const turn=++c.turn,live=()=>call===c&&c.turn===turn&&!c.stopped;
+  vstate('One moment\u2026','wait');
+  for(const name of c.plainVoice?[]:TTS_MODELS){
+    let got=false;
+    try{
+      const model=c.sdk.getGenerativeModel(c.ai,{model:name,generationConfig:{responseModalities:[c.sdk.ResponseModality.AUDIO],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:$('vvoice').value}}}}});
+      const result=await within(model.generateContentStream(text),15,'making the voice');
+      const chunks=result.stream[Symbol.asyncIterator]();
+      for(;;){
+        const {done,value}=await within(chunks.next(),15,'making the voice');
+        if(!live())return;
+        if(done)break;
+        for(const part of value.inlineDataParts?.()||[]){got=true;speak(c,part.inlineData.data)}
+      }
+      if(got){
+        while(live()&&c.sources.size)await new Promise(z=>{c.drained=z;setTimeout(z,500)});
+        return;
+      }
+    }catch(e){c.voiceError=String(e?.message||e);if(got)return}
+  }
+  if(!live())return;
+  c.plainVoice=true;$('vnote').hidden=false;c.talking=true;
+  await deviceSpeak(text);c.talking=false;
+}
+function listen(c){
+  if(call!==c)return;
+  c.turn++;c.mode='listen';c.pre=[];c.clip=[];c.voiced=0;c.quiet=0;
+  vstate(c.muted?'Muted':'Listening');
+}
+/* one chunk is a tenth of a second */
+function hear(c,pcm){
+  if(c.mode!=='listen'||c.muted)return;
+  let sum=0;for(const x of pcm)sum+=x*x;const rms=Math.sqrt(sum/pcm.length)/32768;
+  c.floor=Math.min(rms,(c.floor??rms)*1.02+.0002);
+  const loud=rms>Math.max(.018,c.floor*3);
+  if(!c.clip.length){
+    c.pre.push(pcm);if(c.pre.length>4)c.pre.shift();
+    if(loud){c.clip=c.pre;c.pre=[];c.voiced=1;c.quiet=0}
+    return;
+  }
+  c.clip.push(pcm);
+  if(loud){c.voiced++;c.quiet=0}else c.quiet++;
+  if(c.quiet>=12||c.clip.length>=300){
+    if(c.voiced<3&&c.quiet>=12){c.clip=[];return}
+    answer(c);
+  }
+}
+async function answer(c){
+  const clip=c.clip;c.clip=[];c.mode='think';const turn=++c.turn,live=()=>call===c&&c.turn===turn;
+  vstate('Thinking\u2026','wait');
+  try{
+    const history=aiLog.filter(m=>m.role!=='bad').filter((m,i,a)=>m.role==='model'||a[i+1]?.role==='model').slice(-8);
+    while(history.length&&history[0].role!=='user')history.shift();
+    const contents=[...history.map(m=>({role:m.role,parts:[{text:m.text}]})),{role:'user',parts:[{inlineData:{mimeType:'audio/wav',data:wav(clip)}}]}];
+    let text='',failure;
+    for(const name of MODELS){
+      try{
+        const model=c.sdk.getGenerativeModel(c.ai,{model:name,systemInstruction:voiceBrief()});
+        text=(await within(model.generateContent({contents}),name.includes('lite')?25:40,'waiting for an answer')).response.text();
+        failure=null;break;
+      }catch(e){failure=e}
+    }
+    if(!live())return;
+    if(failure)throw failure;
+    const parts=/^\s*HEARD:[ \t]*(.*?)(?:\r?\n([\s\S]*))?$/.exec(text),you=parts?parts[1].trim():'',reply=(parts?parts[2]||'':text).trim();
+    if(!reply)return listen(c);
+    $('vyou').textContent=you.slice(-160);$('vfelix').textContent=reply.slice(0,400);
+    aiLog.push({role:'user',text:you||'(spoken)'},{role:'model',text:reply});aiKeep();
+    await sayAloud(c,reply);
+    if(call===c&&c.mode==='speak')listen(c);
+  }catch(e){
+    if(!live())return;
+    $('vyou').textContent='';$('vfelix').textContent=aiWhy(e);listen(c);
+  }
+}
+function voiceFail(e){
+  const t=String(e?.message||e),name=e?.name;
+  const text=name==='NotAllowedError'?'The microphone is blocked. Allow it for this site in your browser settings, then try again.':name==='NotFoundError'?'No microphone was found.':'The call could not start.';
+  endVoice();$('voice').hidden=false;vstate(text,'wait');
+  $('vfelix').textContent=name==='NotAllowedError'?'':aiWhy(e);$('vyou').textContent='';
+}
+async function startVoice(){
+  if(call)return;
+  if(!ready)return toast('Your marks are still loading');
+  if(!navigator.mediaDevices?.getUserMedia||!window.AudioWorkletNode)return toast('This browser cannot do voice calls. Try Chrome or Safari.');
+  closeEmoji();
+  const c=call={turn:0,sources:new Set(),next:0,muted:false,mode:'wait'};
+  $('voice').hidden=false;$('vyou').textContent=$('vfelix').textContent='';$('vnote').hidden=true;$('vmute').setAttribute('aria-pressed',false);vstate('Connecting\u2026','wait');
+  try{
+    /* created during the tap, or phones stay silent */
+    c.ctx=new AudioContext();c.ctx.resume();window.speechSynthesis?.getVoices();
+    const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+    if(call!==c)return stream.getTracks().forEach(t=>t.stop());
+    c.stream=stream;
+    const url=URL.createObjectURL(new Blob([MIC_WORKLET],{type:'text/javascript'}));
+    await c.ctx.audioWorklet.addModule(url);URL.revokeObjectURL(url);
+    const {sdk,ai}=await within(loadAI(),20,'loading the AI code');
+    if(call!==c)return;
+    c.sdk=sdk;c.ai=ai;
+    const mic=c.ctx.createMediaStreamSource(stream);
+    c.node=new AudioWorkletNode(c.ctx,'mic',{numberOfOutputs:0});
+    c.ears=c.ctx.createAnalyser();c.speaker=c.ctx.createAnalyser();c.ears.fftSize=c.speaker.fftSize=256;
+    mic.connect(c.node);mic.connect(c.ears);c.speaker.connect(c.ctx.destination);
+    c.node.port.onmessage=e=>{if(call===c)hear(c,e.data)};
+    const data=new Uint8Array(256);let level=0;
+    const draw=()=>{
+      if(call!==c)return;
+      const talking=c.sources.size>0||c.talking;
+      let now=0;if(c.sources.size)now=loudness(c.speaker,data)*4;else if(c.talking)now=.3+.2*Math.sin(Date.now()/90);else if(c.mode==='listen'&&!c.muted)now=loudness(c.ears,data)*4;
+      level+=(Math.min(1,now)-level)*.3;$('orb').style.setProperty('--l',level.toFixed(3));
+      if(talking&&$('vstate').textContent!=='Felix is speaking')vstate('Felix is speaking');
+      c.frame=requestAnimationFrame(draw);
+    };
+    draw();
+    const hello=forHer()?'At your service, ma\'am.':'At your service, sir.';
+    $('vfelix').textContent=hello;
+    await sayAloud(c,hello);
+    if(call===c&&c.mode==='speak')listen(c);
+  }catch(e){if(call===c)voiceFail(e)}
+}
+$('aimic').onclick=startVoice;
+$('vend').onclick=()=>{if(call)endVoice();else $('voice').hidden=true};
+$('vmute').onclick=()=>{
+  if(!call)return;call.muted=!call.muted;$('vmute').setAttribute('aria-pressed',call.muted);
+  if(call.mode==='listen'){call.clip=[];vstate(call.muted?'Muted':'Listening')}
+};
+/* tap the orb: while he talks, to cut in; while you talk, to send straight away */
+$('orb').onclick=()=>{
+  const c=call;if(!c)return;
+  if(c.mode==='speak'){c.stopped=true;hush(c);c.talking=false;listen(c)}
+  else if(c.mode==='listen'&&c.clip.length)answer(c);
+};
+try{$('vvoice').value=localStorage.getItem('paperVoice')||'Algieba'}catch{}
+$('vvoice').onchange=()=>{try{localStorage.setItem('paperVoice',$('vvoice').value)}catch{}};
+
+/* if something breaks while you use the site, say what, so it can be fixed */
+function bug(message,line){if(me&&!forHer()&&message&&!/ResizeObserver|AbortError|Transition/i.test(message))toast(`Bug: ${String(message).slice(0,140)}${line?` (line ${line})`:''}`)}
+addEventListener('error',e=>bug(e.message,e.lineno));
+addEventListener('unhandledrejection',e=>bug(e.reason?.message||e.reason));
+
 api.start(state=>{
   if(state.status!=='ready'){
     online=false;msgSig='';
     document.querySelectorAll('dialog[open]').forEach(d=>d.close());
-    delivered=false;announced=false;aiRun++;aiBusy=false;aiLog=[];
+    endVoice();delivered=false;announced=false;aiRun++;aiBusy=false;aiLog=[];
     me=viewing=current=partnerId=attach=null;ready=false;users={};all={};mall={};msgs=[];sig='';shown=new Set();known=new Set();
     if(state.error)return loginScreen(explain(state.error),state.error!=='setup/no-config');
     if(state.status==='loading')return loginScreen('Loading…',false);
