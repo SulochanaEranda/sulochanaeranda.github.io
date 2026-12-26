@@ -1887,17 +1887,17 @@ async function ask(question){
     for(const name of MODELS){
       try{
         const model=sdk.getGenerativeModel(ai,{model:name,systemInstruction:aiBrief()});
-        const result=await within(model.generateContentStream({contents:history.map(m=>({role:m.role,parts:[{text:m.quote?`(Replying to this earlier message: "${m.quote}")\n${m.text}`:m.text}]}))}),40,'waiting for an answer');
+        const result=await within(model.generateContentStream({contents:history.map(m=>({role:m.role,parts:[{text:m.quote?`(Replying to this earlier message: "${m.quote}")\n${m.text}`:m.text}]}))}),name.includes('lite')?25:40,'waiting for an answer');
         const chunks=result.stream[Symbol.asyncIterator]();
         for(;;){
-          const {done,value}=await within(chunks.next(),40,'waiting for an answer');
+          const {done,value}=await within(chunks.next(),name.includes('lite')?25:40,'waiting for an answer');
           if(run!==aiRun)return;
           if(done)break;
           reply.text+=value.text();aiDraw();
         }
         if(!reply.text)throw new Error('Empty answer');
         failure=null;break;
-      }catch(e){failure=e;if(reply.text||/Timed out/.test(e?.message))break}
+      }catch(e){failure=e;if(reply.text)break}
     }
     if(run!==aiRun)return;
     if(failure){if(!reply.text)aiLog.splice(aiLog.indexOf(reply),1);aiLog.push({role:'bad',text:aiWhy(checkProblem?new Error(`${failure.message||failure} | Security check: ${checkProblem}`):failure)})}
