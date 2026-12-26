@@ -1776,7 +1776,7 @@ festive();
 
 /* ---------- study assistant (Gemini through Firebase AI Logic, protected by App Check) ---------- */
 const SITE_KEY='6LcvGVEuAAAAAAv74qp5fxNhpE67ajrASauixfIb';
-const MODELS=['gemini-helium','gemini-3.5-flash-lite'];
+const MODELS=['gemini-helium','gemini-4-hydrogen','gemini-3.8-flash','gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-3-flash','gemini-2.5-flash-lite'];
 const CDN='https://www.gstatic.com/firebasejs/13.5.1/';
 const ASKS=['Just chat with me','Where am I weak?','What should I revise next?','Make me a study plan','Which practicals need work?','Tease us a little'];
 let aiSdk=null,aiLog=[],aiBusy=false,aiRun=0;
@@ -1988,7 +1988,7 @@ function drawOrb(mode,level,time){
     g.lineWidth=1.5;g.strokeStyle=colour;g.stroke();
   });
 }
-const TTS_MODELS=['gemini-3.8-flash-lite-tts','gemini-3.8-flash-tts'];
+const TTS_MODELS=['gemini-3.8-flash-tts','gemini-3.8-flash-lite-tts','gemini-3.1-flash-tts','gemini-2.5-flash-tts'];
 let call=null;
 /* turns the microphone into 16 kHz 16-bit samples, about ten chunks a second */
 const MIC_WORKLET=`registerProcessor('mic',class extends AudioWorkletProcessor{
@@ -2042,7 +2042,7 @@ const deviceSpeak=text=>new Promise(done=>{
 async function sayAloud(c,text){
   c.mode='speak';c.stopped=false;const turn=++c.turn,live=()=>call===c&&c.turn===turn&&!c.stopped;
   vstate('One moment\u2026');
-  for(const name of c.plainVoice?[]:TTS_MODELS){
+  for(const name of Date.now()<(c.plainUntil||0)?[]:TTS_MODELS){
     let got=false;
     try{
       const model=c.sdk.getGenerativeModel(c.ai,{model:name,generationConfig:{responseModalities:[c.sdk.ResponseModality.AUDIO],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName}}}}});
@@ -2059,13 +2059,15 @@ async function sayAloud(c,text){
         for(const part of value.inlineDataParts?.()||[]){got=true;speak(c,part.inlineData.data)}
       }
       if(got){
+        $('vnote').hidden=true;
         while(live()&&c.sources.size)await new Promise(z=>{c.drained=z;setTimeout(z,500)});
         return;
       }
     }catch(e){c.voiceError=String(e?.message||e);if(got)return}
   }
   if(!live())return;
-  c.plainVoice=true;c.talking=true;$('vnote').hidden=false;
+  /* a per-minute limit clears by itself, so try the AI voice again after a minute */
+  if(!(Date.now()<c.plainUntil))c.plainUntil=Date.now()+60000;c.talking=true;$('vnote').hidden=false;
   const why=c.voiceError||'';
   $('vnote').textContent=(/429|quota|exhausted/i.test(why)?"The AI voice hit its free limit, so this is your device's voice.":"The AI voice didn't work, so this is your device's voice.")+(forHer()||!why?'':` Details: ${why.replace(/google[\w.-]*|gemini[\w.-]*/gi,'AI').slice(0,220)}`);
   await deviceSpeak(text);c.talking=false;
@@ -2187,7 +2189,7 @@ $('vvoice').onclick=e=>{
   const v=e.target.closest('[data-v]')?.dataset.v;if(!v||v===voiceName)return;
   voiceName=v;showVoice();try{localStorage.setItem('paperVoice2',v)}catch{}
   const c=call;if(!c?.sdk||c.mode==='think')return;
-  c.stopped=true;hush(c);c.talking=false;c.plainVoice=false;$('vnote').hidden=true;
+  c.stopped=true;hush(c);c.talking=false;c.plainUntil=0;$('vnote').hidden=true;
   $('vyou').textContent='';$('vfelix').textContent="How's this one?";
   sayAloud(c,"How's this one?").then(()=>{if(call===c&&c.mode==='speak')listen(c)});
 };
