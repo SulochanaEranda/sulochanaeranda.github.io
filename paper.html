@@ -107,7 +107,7 @@ textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(
 .mem{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.mem span{flex:1;min-width:0;overflow-wrap:anywhere}
 .aifine{font-size:11px;padding:4px 16px 12px;margin:0;flex:none}
 </style>
-<header class="top"><div class="lights" id="lights" aria-hidden="true" hidden></div><button id="home" hidden>‹ Subjects</button><div class="seg who" id="who" role="group" aria-label="Whose dashboard" hidden></div><div class="tools"><button id="theme" type="button"></button><button type="button" id="collbtn" aria-label="Collection" title="Collection" hidden>🎁</button><button type="button" id="holobtn" aria-label="Felix hologram" title="Felix hologram" aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="6.5"/><ellipse cx="12" cy="9" rx="2.8" ry="6.5"/><path d="M5.5 9h13M6 20.5h12M9 17.5h6"/></svg></button><button id="inboxbtn" aria-label="Open inbox" hidden>💬<b id="badge" hidden></b></button><button class="ava" id="avatar" aria-label="Open profile" hidden></button></div></header>
+<header class="top"><div class="lights" id="lights" aria-hidden="true" hidden></div><button id="home" hidden>‹ Subjects</button><div class="seg who" id="who" role="group" aria-label="Whose dashboard" hidden></div><div class="tools"><button id="theme" type="button"></button><button type="button" id="collbtn" aria-label="Collection" title="Collection" hidden>🎁</button><button type="button" id="holobtn" aria-label="Felix hologram" title="Felix hologram" aria-pressed="false" hidden><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10v4M9 7v10M12 4.5v15M15 7v10M18 10v4"/></svg></button><button id="inboxbtn" aria-label="Open inbox" hidden>💬<b id="badge" hidden></b></button><button class="ava" id="avatar" aria-label="Open profile" hidden></button></div></header>
 <p class="banner" id="banner" hidden></p>
 <main>
 <section id="login" class="view panel empty"><h1>For us ♥️</h1><p class="mute" id="status" role="status">Loading…</p><button class="go" id="signin" hidden>Sign in with Google</button></section>
@@ -360,11 +360,19 @@ dialog>#voice{position:static;translate:none;margin:6px auto 8px;width:calc(100%
 body.holo{padding-bottom:124px}body.holo .toast,dialog>#voice:not([hidden])~.toast{bottom:124px}
 #orb{width:88px;height:88px;flex:none;cursor:pointer;touch-action:manipulation}
 #vcaps{flex:1;min-width:0;overflow-wrap:anywhere}#vcaps p{margin:0;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
-#vstate{font-size:11.5px;color:#7dd3fc;-webkit-line-clamp:2}#vyou{font-size:12px;color:#7f93ad;-webkit-line-clamp:1}#vfelix{font-size:14px;line-height:1.35;-webkit-line-clamp:2;text-shadow:0 0 8px #38bdf877}#vyou:empty{display:none!important}
-.vbtns{display:flex;flex-direction:column;gap:6px;flex:none}.vbtns button{width:40px;height:40px;padding:0;border-radius:50%;border:1px solid #38bdf855;background:#38bdf814;color:#bae6fd;display:grid;place-items:center}.vbtns svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.vbtns .slash{display:none}.vbtns #vmute[aria-pressed=true]{background:#e0f2fe;color:#030a16}.vbtns #vmute[aria-pressed=true] .slash{display:inline}
+#vstate{font-size:11.5px;color:#7dd3fc;-webkit-line-clamp:2}#vyou{font-size:12px;color:#7f93ad;-webkit-line-clamp:2}#vfelix{font-size:14px;line-height:1.35;-webkit-line-clamp:2;text-shadow:0 0 8px #38bdf877}#vyou:empty{display:none!important}
+.vbtns{display:flex;flex-direction:column;gap:6px;flex:none}.vbtns button{width:40px;height:40px;padding:0;border-radius:14px;border:1px solid #ffffff1f;background:linear-gradient(160deg,#ffffff24,#ffffff08);box-shadow:inset 0 1px 0 #ffffff26;color:#e0f2fe;display:grid;place-items:center}.vbtns svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.vbtns .slash{display:none}.vbtns #vmute[aria-pressed=true]{background:#e0f2fe;color:#030a16}.vbtns #vmute[aria-pressed=true] .slash{display:inline}
 #voice.typing{height:56px;width:auto;gap:4px;padding:2px 8px;left:auto;right:8px;translate:none}#voice.typing #orb{width:50px;height:50px}#voice.typing #vcaps,#voice.typing #vmute{display:none}
 dialog>#voice.typing{margin:4px 8px 4px auto;width:max-content}body.holo:has(#voice.typing){padding-bottom:70px}
-#holobtn{width:46px;height:46px;padding:0;flex:none;display:grid;place-items:center}#holobtn svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6}#holobtn[aria-pressed=true]{color:#0ea5e9;border-color:#0ea5e9;box-shadow:0 0 12px #0ea5e988}#holobtn[hidden]{display:none}
+#holobtn{position:relative;isolation:isolate;width:46px;height:46px;padding:0;flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:#fff;box-shadow:0 4px 16px #3b82f655}#holobtn[hidden]{display:none}
+#holobtn i{position:absolute;inset:0;z-index:-1;border-radius:50%;overflow:hidden}
+#holobtn i::before{content:"";position:absolute;inset:-25%;background:conic-gradient(#22d3ee,#3b82f6,#8b5cf6,#22d3ee);animation:holospin 6s linear infinite}
+#holobtn i::after{content:"";position:absolute;inset:2px;border-radius:50%;background:radial-gradient(circle at 35% 25%,#1e3a5f,#050b18 70%)}
+#holobtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+#holobtn[aria-pressed=true]{box-shadow:0 0 0 3px #38bdf833,0 0 22px #22d3eecc}#holobtn[aria-pressed=true] i::after{background:radial-gradient(circle at 35% 25%,#38bdf8,#1d4ed8 55%,#0b1b3f);inset:3px}#holobtn[aria-pressed=true] i::before{animation-duration:2s}
+#holobtn[aria-pressed=true] path{animation:holowave 1s ease-in-out infinite alternate;transform-origin:center}
+@keyframes holospin{to{rotate:1turn}}@keyframes holowave{to{transform:scaleY(.55)}}
+@media(prefers-reduced-motion:reduce){#holobtn i::before,#holobtn path{animation:none!important}}
 </style>
 <div id="voice" hidden role="group" aria-label="Felix hologram">
 <canvas id="orb" role="button" tabindex="0" aria-label="Wake Felix, interrupt him, or send what you said"></canvas>
@@ -392,8 +400,6 @@ dialog>#voice.typing{margin:4px 8px 4px auto;width:max-content}body.holo:has(#vo
 <p class="mute" id="viewnote" hidden></p>
 <div id="fpicbox"><h3>Felix's picture</h3><p class="mute">You both see it.</p><div class="line"><button type="button" id="fpick">Change picture</button><button type="button" id="fnopic">Use ✨</button></div><input type="file" id="fpic" accept="image/*" hidden></div>
 <form id="personaform"><h3>How Felix behaves</h3><p class="mute">For typing and calls, for both of you.</p><textarea id="persona" rows="3" maxlength="1500" placeholder="Be calm, call me sir, tease me a bit more"></textarea><button class="go">Save</button></form>
-<label class="set">Speaking voice <select id="aengine"><option value="live">Live (real time)</option><option value="instant">Instant (this device)</option><option value="studio">Studio AI voice (slower)</option></select></label>
-<label class="set">Studio voice <select id="avoice"><option value="Charon">Jarvis (calm)</option><option value="Iapetus">Crisp</option><option value="Algieba">Smooth</option><option value="Achird">Warm</option><option value="Puck">Playful</option></select></label>
 <label class="set">Answers <select id="aspeed"><option value="auto">Auto: quick chat, best for study</option><option value="best">Always best first (slower)</option><option value="fast">Always quickest first</option></select></label>
 <h3>What Felix remembers</h3><p class="mute" id="memhint">Tell him things about you two, your goals, your exam date or how to talk to you. You both see this list, and he uses all of it.</p>
 <form id="memform"><input id="memin" maxlength="200" placeholder="Our exam is in August" aria-label="Something for Felix to remember"><button class="go">Add</button></form>
@@ -2077,10 +2083,10 @@ function memDraw(){
   $('factlist').innerHTML=brain.facts.map((t,i)=>`<div class="mem"><span>${esc(t)}</span><button type="button" class="x" data-fact="${i}" aria-label="Forget this">✕</button></div>`).join('')||'<p class="mute">Nothing yet. It fills up as you talk.</p>';
 }
 /* his choices, used for both of you */
-const VOICES=['Charon','Iapetus','Algieba','Achird','Puck'];
+const VOICE='Charon'; /* one man's voice for live and studio; keep the worker's the same */
 function aiCfg(){
   const u=users[felixOwner()]||{};
-  return {persona:typeof u.aiPersona==='string'?u.aiPersona.slice(0,1500):'',voice:VOICES.includes(u.aiVoice)?u.aiVoice:'Charon',speed:['auto','best','fast'].includes(u.aiSpeed)?u.aiSpeed:'auto',engine:['instant','studio'].includes(u.aiEngine)?u.aiEngine:'live'};
+  return {persona:typeof u.aiPersona==='string'?u.aiPersona.slice(0,1500):'',speed:['auto','best','fast'].includes(u.aiSpeed)?u.aiSpeed:'auto'};
 }
 function setCfg(data,done){
   if(forHer())return;
@@ -2089,12 +2095,10 @@ function setCfg(data,done){
   if(done)toast(done);
 }
 $('personaform').onsubmit=e=>{e.preventDefault();setCfg({aiPersona:$('persona').value.trim()},'Saved')};
-$('aengine').onchange=()=>setCfg({aiEngine:$('aengine').value});
-$('avoice').onchange=()=>setCfg({aiVoice:$('avoice').value});
 $('aspeed').onchange=()=>setCfg({aiSpeed:$('aspeed').value});
 $('factlist').onclick=e=>{const b=e.target.closest('[data-fact]');if(b){brain.facts=brain.facts.filter((_,i)=>i!==+b.dataset.fact);aiKeep();memDraw()}};
 function aiSettings(on){
-  $('felixv').classList.toggle('setting',on);$('aimem').hidden=!on;if(on){const c=aiCfg(),view=forHer();$('aimem').classList.toggle('view',view);$('viewnote').hidden=!view;$('memhint').textContent=view?'Things Felix has been told about you two. He uses all of it.':'Tell him things about you two, your goals, your exam date or how to talk to you. You both see this list, and he uses all of it.';$('viewnote').textContent=view?`Only ${partnerId?nameOf(partnerId):'he'} can change these. You can look, and remove anything Felix learned about you.`:'';for(const id of ['persona','aengine','avoice','aspeed'])$(id).disabled=view;$('persona').placeholder=view?'Nothing set yet':'Be calm, call me sir, tease me a bit more';$('persona').value=c.persona;$('avoice').value=c.voice;$('aspeed').value=c.speed;$('aengine').options[0].hidden=!LIVE_URL;$('aengine').value=c.engine==='live'&&!LIVE_URL?'instant':c.engine}felixDraw();aiBar=null;$('aiset').setAttribute('aria-pressed',on);
+  $('felixv').classList.toggle('setting',on);$('aimem').hidden=!on;if(on){const c=aiCfg(),view=forHer();$('aimem').classList.toggle('view',view);$('viewnote').hidden=!view;$('memhint').textContent=view?'Things Felix has been told about you two. He uses all of it.':'Tell him things about you two, your goals, your exam date or how to talk to you. You both see this list, and he uses all of it.';$('viewnote').textContent=view?`Only ${partnerId?nameOf(partnerId):'he'} can change these. You can look, and remove anything Felix learned about you.`:'';for(const id of ['persona','aspeed'])$(id).disabled=view;$('persona').placeholder=view?'Nothing set yet':'Be calm, call me sir, tease me a bit more';$('persona').value=c.persona;$('aspeed').value=c.speed}felixDraw();aiBar=null;$('aiset').setAttribute('aria-pressed',on);
   if(on)memDraw();else aiDraw();
 }
 function remember(list){
@@ -2165,9 +2169,10 @@ ${recent().map(m=>`${m.role==='user'?'Them':'You'}: ${oneLine(m.text)}`).join('\
 /* real-time voice: audio goes straight between this browser and Google */
 async function goLive(c,stream){
   const token=await within(api.idToken(),10,'checking your sign-in');
-  const made=await within(fetch(LIVE_URL,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({system:liveBrief(),voice:aiCfg().voice})}),15,'starting live voice');
+  const made=await within(fetch(LIVE_URL,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({system:liveBrief()})}),15,'starting live voice');
   const data=await made.json().catch(()=>({}));
   if(!made.ok)throw new Error(`[${made.status}] ${data.error||'live voice'}`);
+  if(data.v!==2)throw new Error('The Cloudflare worker needs the new code');
   if(call!==c)return;
   const pc=c.pc=new RTCPeerConnection(),out=c.audio=new Audio();out.autoplay=true;
   stream.getAudioTracks().forEach(t=>pc.addTrack(t,stream));
@@ -2273,15 +2278,16 @@ function speak(c,data){
 const deviceSpeak=text=>new Promise(done=>{
   const tts=window.speechSynthesis;if(!tts)return done();
   const u=new SpeechSynthesisUtterance(text),all=tts.getVoices(),si=/[\u0D80-\u0DFF]/.test(text);
-  const pick=si?all.find(v=>v.lang.startsWith('si')):all.find(v=>/UK English Male|Daniel|Arthur|Oliver|Ryan|George/i.test(v.name))||all.find(v=>/^en[-_]GB/i.test(v.lang));
-  if(pick)u.voice=pick;else if(si)u.lang='si-LK';u.pitch=.88;u.rate=1.05;
+  const man=all.find(v=>/UK English Male|Daniel|Arthur|Oliver|Ryan|George/i.test(v.name))||all.find(v=>/^en/i.test(v.lang)&&/\bmale\b|David|Mark|Guy|Alex|Fred|Thomas|James/i.test(v.name));
+  const pick=si?all.find(v=>v.lang.startsWith('si')):man||all.find(v=>/^en[-_]GB/i.test(v.lang));
+  if(pick)u.voice=pick;else if(si)u.lang='si-LK';u.pitch=man?.9:.6;u.rate=1.05;
   const t=setTimeout(done,Math.max(4000,text.length*110));
   u.onend=u.onerror=()=>{clearTimeout(t);done()};tts.speak(u);
 });
 async function sayAloud(c,text){
   c.mode='speak';c.stopped=false;const turn=++c.turn,live=()=>call===c&&c.turn===turn&&!c.stopped;
   vstate('One moment\u2026');
-  const voiceName=aiCfg().voice,now=cools();
+  const voiceName=VOICE,now=cools();
   for(const name of TTS_MODELS.filter(m=>!(now[m]>Date.now()))){
     let got=false;
     try{
@@ -2338,7 +2344,7 @@ const canSay=text=>!/[\u0D80-\u0DFF]/.test(text)||!!window.speechSynthesis?.getV
 const plain=t=>hideNotes(t).replace(/[*_`#]/g,'').replace(/\n\s*M(E(M(O(R(Y)?)?)?)?)?$/,'');
 /* speaks each finished sentence without waiting for the rest of the reply */
 function talker(c,turn){
-  let at=0,queue=Promise.resolve(),used=false,off=aiCfg().engine==='studio';
+  let at=0,queue=Promise.resolve(),used=false,off=TTS_MODELS.some(m=>!(cools()[m]>Date.now()));
   const live=()=>call===c&&c.turn===turn;
   return {
     feed(reply,done){
@@ -2419,7 +2425,7 @@ async function startVoice(){
     stream.getAudioTracks()[0].onended=()=>{if(call===c){endVoice();asleep()}};
     orbLoop(c);
     let note='';
-    if(LIVE_URL&&aiCfg().engine==='live'&&!(cools().live>Date.now())){
+    if(LIVE_URL&&!(cools().live>Date.now())){
       try{await goLive(c,stream);return}
       catch(e){
         if(call!==c)return;
