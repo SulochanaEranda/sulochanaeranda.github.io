@@ -355,14 +355,15 @@ button{transition:background-color .2s,color .2s,border-color .2s,transform .12s
 .am{cursor:pointer}.am .q{display:block;font-size:12px;opacity:.8;border-left:3px solid currentColor;padding-left:7px;margin-bottom:4px}.amr{align-self:flex-start;font-size:12px;padding:3px 10px;margin-top:-6px;flex:none}.amr.user{align-self:flex-end}
 #fpicbox .line{display:flex;gap:8px;margin-bottom:12px}#fpicbox[hidden]{display:none}
 #felixv{position:relative}
-#voice{position:fixed;left:50%;bottom:max(8px,env(safe-area-inset-bottom));translate:-50% 0;width:min(520px,calc(100% - 16px));z-index:15;display:flex;align-items:center;gap:10px;padding:6px 10px 6px 6px;height:100px;flex:none;color:#e0f2fe;background:repeating-linear-gradient(0deg,#38bdf80d 0 1px,transparent 1px 4px),linear-gradient(180deg,#071426f2,#030a16f7);border:1px solid #38bdf866;border-radius:26px;box-shadow:0 0 24px #0ea5e955,inset 0 0 28px #0ea5e926;animation:vin .35s var(--ease)}#voice[hidden]{display:none}@keyframes vin{from{opacity:0;transform:translateY(30px)}}
+#voice{position:fixed;left:50%;bottom:max(8px,env(safe-area-inset-bottom));translate:-50% 0;width:min(540px,calc(100% - 16px));z-index:15;display:flex;align-items:center;gap:12px;padding:0 14px 0 4px;height:104px;flex:none;color:#f2f9ff;background:radial-gradient(120px 90px at 56px 55%,#1d8fff33,transparent 70%),#04080fe8;-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);border-radius:52px;box-shadow:0 18px 44px -12px #0369a1aa,0 2px 10px #0006;animation:vin .45s var(--ease)}#voice[hidden]{display:none}@keyframes vin{from{opacity:0;transform:translateY(34px) scale(.94)}}
+#voice::before{content:"";position:absolute;left:52px;right:52px;top:0;height:1px;background:linear-gradient(90deg,transparent,#8fe3ff,transparent);opacity:.8}
 dialog>#voice{position:static;translate:none;margin:6px auto 8px;width:calc(100% - 16px)}
 body.holo{padding-bottom:124px}body.holo .toast,dialog>#voice:not([hidden])~.toast{bottom:124px}
-#orb{width:88px;height:88px;flex:none;cursor:pointer;touch-action:manipulation}
+#orb{width:100px;height:100px;flex:none;cursor:pointer;touch-action:manipulation}
 #vcaps{flex:1;min-width:0;overflow-wrap:anywhere}#vcaps p{margin:0;display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
-#vstate{font-size:11.5px;color:#7dd3fc;-webkit-line-clamp:2}#vyou{font-size:12px;color:#7f93ad;-webkit-line-clamp:2}#vfelix{font-size:14px;line-height:1.35;-webkit-line-clamp:2;text-shadow:0 0 8px #38bdf877}#vyou:empty{display:none!important}
-.vbtns{display:flex;flex-direction:column;gap:6px;flex:none}.vbtns button{width:40px;height:40px;padding:0;border-radius:14px;border:1px solid #ffffff1f;background:linear-gradient(160deg,#ffffff24,#ffffff08);box-shadow:inset 0 1px 0 #ffffff26;color:#e0f2fe;display:grid;place-items:center}.vbtns svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.vbtns .slash{display:none}.vbtns #vmute[aria-pressed=true]{background:#e0f2fe;color:#030a16}.vbtns #vmute[aria-pressed=true] .slash{display:inline}
-#voice.typing{height:56px;width:auto;gap:4px;padding:2px 8px;left:auto;right:8px;translate:none}#voice.typing #orb{width:50px;height:50px}#voice.typing #vcaps,#voice.typing #vmute{display:none}
+#vstate{font-size:11px;font-weight:600;color:#6fd3ff;-webkit-line-clamp:1}#vyou{font-size:12px;color:#8a9bb3;-webkit-line-clamp:1}#vfelix{font-size:15px;font-weight:300;line-height:1.35;-webkit-line-clamp:2;margin-top:2px!important}#vyou:empty{display:none!important}
+.vbtns{display:flex;flex-direction:column;gap:6px;flex:none}.vbtns button{width:40px;height:40px;padding:0;border-radius:50%;border:0;background:#ffffff12;color:#e8f6ff;transition:background .2s;display:grid;place-items:center}.vbtns svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}.vbtns .slash{display:none}.vbtns #vmute[aria-pressed=true]{background:#e0f2fe;color:#030a16}.vbtns #vmute[aria-pressed=true] .slash{display:inline}
+#voice.typing::before{display:none}#voice.typing{height:56px;width:auto;gap:4px;padding:2px 8px;left:auto;right:8px;translate:none}#voice.typing #orb{width:50px;height:50px}#voice.typing #vcaps,#voice.typing #vmute{display:none}
 dialog>#voice.typing{margin:4px 8px 4px auto;width:max-content}body.holo:has(#voice.typing){padding-bottom:70px}
 #holobtn{position:relative;isolation:isolate;width:46px;height:46px;padding:0;flex:none;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:#fff;box-shadow:0 4px 16px #3b82f655}#holobtn[hidden]{display:none}
 #holobtn i{position:absolute;inset:0;z-index:-1;border-radius:50%;overflow:hidden}
@@ -2134,29 +2135,34 @@ $('ailog').onclick=e=>{
    Listen until you pause, send that clip to Felix, then speak his answer. These are
    ordinary requests, so the security check applies (the live-call mode can't send it). */
 const VOICE_STYLE='calm, intelligent and composed like a film AI assistant: a refined British man in his early thirties, smooth and even, brisk not slow, with a touch of dry playful wit';
-/* a blue hologram: turning globe and rings above a projector plate */
+/* a volume of light: points spread over a sphere that breathes and ripples with the voice */
+const DOTS=Array.from({length:520},(_,i)=>{const y=1-2*(i+.5)/520,r=Math.sqrt(1-y*y),a=i*2.399963;return [Math.cos(a)*r,y,Math.sin(a)*r]});
+const TINT={listen:'110,214,255',speak:'200,240,255',think:'150,170,255',wait:'110,135,165',muted:'110,135,165'};
 function drawOrb(mode,level,time){
   const cv=$('orb'),size=cv.clientWidth,dpr=Math.min(2,devicePixelRatio||1);if(!size)return;
   if(cv.width!==Math.round(size*dpr))cv.width=cv.height=Math.round(size*dpr);
-  const g=cv.getContext('2d'),t=still?0:time/1000,spin=t*(mode==='think'?2.8:mode==='speak'?1.4:.6),on=mode!=='wait'&&mode!=='muted';
-  const x=size/2,y=size*.43,R=size*(.27+level*.05),flick=still?1:.9+.1*Math.sin(t*23)*Math.sin(t*7);
+  const g=cv.getContext('2d'),t=still?0:time/1000,mid=size/2,tint=TINT[mode],on=mode!=='wait'&&mode!=='muted';
+  const spin=t*(mode==='think'?1.5:.35),R=size*(.285+level*.035+(on?.008*Math.sin(t*1.8):0)),ripple=(mode==='think'?.11:.05)+level*.28;
   g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,size,size);g.globalCompositeOperation='lighter';
-  g.globalAlpha=(on?1:.45)*flick;
-  const beam=g.createLinearGradient(0,size*.93,0,y);beam.addColorStop(0,'#38bdf866');beam.addColorStop(1,'#38bdf800');
-  g.fillStyle=beam;g.beginPath();g.moveTo(x-size*.14,size*.91);g.lineTo(x+size*.14,size*.91);g.lineTo(x+R,y);g.lineTo(x-R,y);g.fill();
-  g.strokeStyle='#38bdf8';g.shadowColor='#0ea5e9';g.shadowBlur=7+level*12;g.lineWidth=1.4;
-  g.beginPath();g.ellipse(x,size*.91,size*.27,size*.055,0,0,7);g.stroke();
-  const core=g.createRadialGradient(x,y,0,x,y,R);core.addColorStop(0,'#e0f2fecc');core.addColorStop(.25+level*.3,'#38bdf866');core.addColorStop(1,'#0ea5e900');
-  g.fillStyle=core;g.beginPath();g.arc(x,y,R,0,7);g.fill();
-  g.lineWidth=.8;g.strokeStyle='#7dd3fc';
-  for(let i=0;i<4;i++){g.beginPath();g.ellipse(x,y,Math.abs(Math.cos(spin+i*Math.PI/4))*R,R,0,0,7);g.stroke()}
-  for(const k of[-.5,0,.5]){g.beginPath();g.ellipse(x,y+k*R,R*Math.sqrt(1-k*k),R*.16*Math.sqrt(1-k*k),0,0,7);g.stroke()}
-  g.lineWidth=1.6;g.strokeStyle='#38bdf8';
-  for(const [r,tilt,turn] of[[1.35,.45,spin*1.3],[1.55,-.6,-spin]]){
-    g.setLineDash([R*.9,R*.35,R*.2,R*.35]);g.lineDashOffset=turn*R;
-    g.beginPath();g.ellipse(x,y,R*r,R*r*.34,tilt,0,7);g.stroke();
+  const halo=g.createRadialGradient(mid,mid,0,mid,mid,mid);
+  halo.addColorStop(0,`rgba(${tint},${on?.42+level*.4:.16})`);halo.addColorStop(.3,`rgba(30,130,255,${on?.16+level*.2:.06})`);halo.addColorStop(1,'rgba(30,130,255,0)');
+  g.fillStyle=halo;g.fillRect(0,0,size,size);
+  const cs=Math.cos(spin),sn=Math.sin(spin);
+  for(const [x,y,z] of DOTS){
+    const wave=1+ripple*Math.sin(x*3.1+t*2.3)*Math.sin(y*4.2-t*1.7+z*2.6);
+    const X=(x*cs+z*sn)*wave,Z=(z*cs-x*sn)*wave,Y=y*wave,near=(Z+1.3)/2.6,p=1+Z*.16;
+    g.fillStyle=`rgba(${tint},${(on?.14:.08)+near*near*(on?.8:.4)})`;
+    const d=.45+near*1.15;g.fillRect(mid+X*R*p-d/2,mid+(Y*.96-Z*.14)*R*p-d/2,d,d);
   }
-  g.setLineDash([]);g.globalAlpha=1;g.shadowBlur=0;
+  /* three strands of sound through the middle */
+  if(on)for(let k=0;k<3;k++){
+    g.beginPath();
+    for(let i=0;i<=48;i++){
+      const u=i/48*2-1,env=(1-u*u)**2,h=size*(.012+level*(.17-k*.04))*env*Math.sin(u*(7+k*3)+t*(6+k*2)+k*2);
+      g[i?'lineTo':'moveTo'](mid+u*size*.46,mid+h);
+    }
+    g.strokeStyle=`rgba(${k?tint:'255,255,255'},${.75-k*.2})`;g.lineWidth=k?.8:1.2;g.stroke();
+  }
 }
 /* LIVE VOICE: paste your worker's address between the quotes, for example 'https://felix-live.yourname.workers.dev' */
 const LIVE_URL='https://felix-live.dailydeveloper.workers.dev/';
@@ -2180,7 +2186,9 @@ async function goLive(c,stream){
   pc.ontrack=e=>{const remote=e.streams[0]||new MediaStream([e.track]);out.srcObject=remote;out.play().catch(()=>{});c.ctx.createMediaStreamSource(remote).connect(c.heard)};
   const dc=c.dc=pc.createDataChannel('events');
   const open=new Promise(ok=>{dc.onopen=ok});
-  dc.onmessage=e=>{let ev;try{ev=JSON.parse(e.data)}catch{return}if(call===c)liveEvent(c,ev)};
+  c.lines=new Map();c.types=new Set();c.started=Date.now();
+  const listenTo=channel=>{channel.onmessage=async e=>{let ev;try{ev=JSON.parse(typeof e.data==='string'?e.data:await new Response(e.data).text())}catch{return}if(call===c)liveEvent(c,ev)}};
+  listenTo(dc);pc.ondatachannel=e=>listenTo(e.channel);
   await pc.setLocalDescription(await pc.createOffer());
   await new Promise(ok=>{if(pc.iceGatheringState==='complete')return ok();pc.onicegatheringstatechange=()=>{if(pc.iceGatheringState==='complete')ok()};setTimeout(ok,1500)});
   const answer=await within(fetch(`${LIVE_API}${encodeURIComponent(data.id)}:webrtc?auth_token=${encodeURIComponent(data.token)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({offer_sdp:pc.localDescription.sdp})}),15,'connecting live voice');
@@ -2189,26 +2197,47 @@ async function goLive(c,stream){
   await within(open,12,'opening live voice');
   if(call!==c)return;
   pc.onconnectionstatechange=()=>{if(call===c&&['failed','closed'].includes(pc.connectionState)){endVoice();asleep()}};
-  c.live=true;c.mode='listen';c.lines=new Map();c.last=Date.now();
+  c.live=true;c.mode='listen';c.last=Date.now();
   /* five quiet minutes and he dozes off, to save the daily allowance */
   c.idle=setInterval(()=>{if(call===c&&Date.now()-c.last>300000){endVoice();asleep()}},15000);
   vstate('Live');$('vyou').textContent='Talk whenever you like.';
 }
+/* every word goes into the Felix chat as it arrives, without waiting for an "end" signal */
+function liveLine(c,ev){
+  const source=ev.source||(String(ev.event_type||ev.type).startsWith('input')?'user':null),key=ev.transcript_id??ev.id??source??'x';
+  let line=c.lines.get(key);
+  if(!line)c.lines.set(key,line={who:source==='user'?'user':'model',final:'',tail:'',msg:null,at:Date.now()});
+  else if(source)line.who=source==='user'?'user':'model';
+  return line;
+}
+function liveWrite(c,line){
+  const text=(line.final+line.tail).replace(/\s+/g,' ').trim();
+  if(!text&&!line.msg)return;
+  if(!line.msg){line.msg={role:line.who,text,at:line.at};aiLog.push(line.msg)}
+  else{
+    /* the cloud copy may have replaced the list since this line began */
+    if(!aiLog.includes(line.msg)){const n=aiLog.findIndex(m=>m.at===line.msg.at&&m.role===line.msg.role);if(n>=0)aiLog[n]=line.msg;else aiLog.push(line.msg)}
+    line.msg.role=line.who;line.msg.text=text;
+  }
+  $(line.who==='user'?'vyou':'vfelix').textContent=text.slice(-200);
+  c.saved=true;clearTimeout(c.saver);c.saver=setTimeout(liveSave,700);
+  if(!$('felixv').hidden)aiDraw();
+}
+function liveSave(){aiKeep();if(!$('felixv').hidden)aiDraw()}
 function liveEvent(c,ev){
-  const type=ev.event_type||ev.type||'';
+  if(Array.isArray(ev?.events))return ev.events.forEach(one=>liveEvent(c,one));
+  const type=ev?.event_type||ev?.type||'';
+  c.types.add(type);
   if(type==='function_call'){
     c.dc.send(JSON.stringify({event_type:'function_result',call_id:ev.call_id,name:ev.name,is_error:false,result:{screen:onScreen()}}));
-  }else if(type==='output.transcript.start'){
-    c.lines.set(ev.transcript_id,{who:ev.source==='user'?'user':'model',text:''});
-  }else if(type==='output.transcript.delta'){
-    const line=c.lines.get(ev.transcript_id)||{who:ev.source==='user'?'user':'model',text:''},piece=ev.text||'';
-    line.text=line.text&&piece.startsWith(line.text)?piece:ev.transcription_type==='interim'?line.text:line.text+piece;
-    c.lines.set(ev.transcript_id,line);c.last=Date.now();
-    const shown=ev.transcription_type==='interim'&&!piece.startsWith(line.text)?line.text+piece:line.text;
-    $(line.who==='user'?'vyou':'vfelix').textContent=shown.slice(-200);
-  }else if(type==='output.transcript.stop'){
-    const line=c.lines.get(ev.transcript_id);c.lines.delete(ev.transcript_id);
-    if(line?.text.trim()){aiLog.push({role:line.who,text:line.text.trim(),at:Date.now()});aiKeep();if(!$('felixv').hidden)aiDraw()}
+  }else if(/transcri/i.test(type)){
+    const line=liveLine(c,ev),piece=ev.text??ev.delta?.text??(typeof ev.delta==='string'?ev.delta:typeof ev.transcript==='string'?ev.transcript:null);
+    c.last=Date.now();
+    if(typeof piece!=='string')return;
+    if(ev.transcription_type==='interim')line.tail=piece;
+    else if(piece){line.final=line.final&&piece.startsWith(line.final)?piece:line.final+piece;line.tail=''}
+    else line.tail='';
+    liveWrite(c,line);
   }else if(type==='error'){
     $('vfelix').textContent=forHer()?'Something went wrong on the line.':`Line error: ${String(ev.error?.message||ev.error?.code||'unknown').slice(0,140)}`;
   }
@@ -2260,6 +2289,12 @@ function endVoice(){
   const c=call;call=null;
   cancelAnimationFrame(c.frame);hush(c);
   clearInterval(c.idle);
+  if(c.live){
+    clearTimeout(c.saver);
+    if(c.saved)aiKeep();
+    /* if a whole conversation brought no words, say what did arrive so it can be fixed */
+    else if(!forHer()&&Date.now()-c.started>15000)toast(`Live sent no text to save. Got: ${[...c.types].join(', ').slice(0,160)||'nothing'}`);
+  }
   if(c.pc){try{c.dc?.send(JSON.stringify({event_type:'interaction.disconnect'}))}catch{}c.pc.onconnectionstatechange=null;c.pc.close();c.audio.srcObject=null}
   c.stream?.getTracks().forEach(t=>t.stop());
   c.node?.port&&(c.node.port.onmessage=null);
