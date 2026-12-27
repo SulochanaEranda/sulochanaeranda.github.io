@@ -2364,7 +2364,8 @@ async function announce(c){
   const found=unheard();if(!found.length||call!==c)return;
   if(c.live){
     c.news=found;
-    if(c.model==='gemini-live-1'&&c.dc?.readyState!=='closed')c.dc.send(JSON.stringify({event_type:'input',content:[{type:'text',text:`[Site notice, not spoken by them] Say this to them now, in your own voice: ${newsText(found)}`}]}));
+    if(c.ws)wsSend(c,{realtimeInput:{text:`[Site notice, not spoken by them] Say this to them now, in your own voice: ${newsText(found)}`}});
+    else if(c.model==='gemini-live-1'&&c.dc&&c.dc.readyState!=='closed')c.dc.send(JSON.stringify({event_type:'input',content:[{type:'text',text:`[Site notice, not spoken by them] Say this to them now, in your own voice: ${newsText(found)}`}]}));
     else $('vyou').textContent=`News from ${them()}. Say hello to hear it.`;
     return;
   }
@@ -2633,27 +2634,110 @@ You have the same memory as in the typed chat. When they tell you something last
 Your earlier talk with them:
 ${recent().map(m=>`${m.role==='user'?'Them':'You'}: ${oneLine(m.text)}`).join('\n')||'(none yet)'}`;
 /* real-time voice: audio goes straight between this browser and Google */
+/* the worker holds the order of the live models; here we only remember which ones are resting */
+const restingLive=()=>Object.entries(cools()).filter(([k,t])=>k.startsWith('live:')&&t>Date.now()).map(([k])=>k.slice(5));
 async function goLive(c,stream){
   await Promise.race([brainReady,new Promise(ok=>setTimeout(ok,4000))]);
-  const skip=[];c.news=unheard();
+  const skip=restingLive(),failed=[];c.news=unheard();
   for(;;){
-    try{return await openLive(c,stream,skip)}
+    c.trying=null;
+    try{
+      await openLive(c,stream,skip);
+      if(failed.length&&!forHer())toast(`Live on ${c.model}. Skipped ${failed.join('; ').slice(0,220)}`);
+      return;
+    }
     catch(e){
-      /* a used-up model is skipped and the other live model gets its turn */
-      if(call!==c||!e.model||skip.includes(e.model)||!/429|quota|exhausted/i.test(e.message))throw e;
-      skip.push(e.model);c.pc?.close();c.pc=c.dc=c.heard=null;
+      /* a model that cannot take the call rests for a while and the next one gets its turn */
+      const bad=e.model||c.trying;
+      if(call!==c||!bad||skip.includes(bad)||skip.length>9)throw e;
+      skip.push(bad);modelFailed('live:'+bad,e);failed.push(`${bad}: ${String(e.message).slice(0,80)}`);dropLine(c);
     }
   }
 }
+function dropLine(c){
+  c.live=false;clearInterval(c.idle);
+  if(c.ws){c.ws.onopen=c.ws.onmessage=c.ws.onclose=c.ws.onerror=null;try{c.ws.close()}catch{}}
+  if(c.pc){try{c.dc?.send(JSON.stringify({event_type:'interaction.disconnect'}))}catch{}c.pc.onconnectionstatechange=null;c.pc.close();c.audio.srcObject=null}
+  if(c.node){c.node.port.onmessage=null;c.mic?.disconnect()}
+  if(c.ws)hush(c);
+  c.ws=c.pc=c.dc=c.heard=c.node=c.mic=c.u=c.m=null;
+}
+/* the line dropped during a call (allowance used up, or Google ended it): carry on with the next model */
+async function handover(c,why){
+  if(call!==c||c.switching)return;c.switching=true;
+  /* one that lasted a while ended normally, so it may be used again straight away */
+  if(Date.now()-c.started<60000&&c.model)modelFailed('live:'+c.model,why);
+  dropLine(c);vstate('Switching\u2026');
+  try{await goLive(c,c.stream)}
+  catch(e){if(call===c)await usualVoice(c,liveFailed(c,e))}
+  c.switching=false;
+}
+function liveFailed(c,e){
+  modelFailed('live',e);dropLine(c);$('vretry').hidden=false;
+  return forHer()?'Live voice is resting. Using the usual voice.':`Live voice failed: ${String(e?.message||e).slice(0,120)}`;
+}
+/* microphone samples for both the WebSocket live models and the usual voice */
+async function micTap(c,onChunk){
+  if(!c.worklet){const url=URL.createObjectURL(new Blob([MIC_WORKLET],{type:'text/javascript'}));await c.ctx.audioWorklet.addModule(url);URL.revokeObjectURL(url);c.worklet=true}
+  c.mic=c.ctx.createMediaStreamSource(c.stream);
+  c.node=new AudioWorkletNode(c.ctx,'mic',{numberOfOutputs:0});
+  c.mic.connect(c.node);c.node.port.onmessage=e=>{if(call===c)onChunk(e.data)};
+}
+const wsSend=(c,message)=>{if(c.ws?.readyState===1)c.ws.send(JSON.stringify(message))};
+async function openSocket(c,data,stream){
+  const ws=c.ws=new WebSocket(`wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.${data.api}.GenerativeService.BidiGenerateContentConstrained?access_token=${encodeURIComponent(data.token)}`);
+  c.lines=new Map();c.types=new Set();c.started=Date.now();c.u=c.m=null;
+  let ready,dead;const open=new Promise((ok,no)=>{ready=ok;dead=no});
+  let queue=Promise.resolve();
+  ws.onopen=()=>ws.send(JSON.stringify({setup:data.setup}));
+  ws.onmessage=e=>{queue=queue.then(async()=>{
+    const ev=JSON.parse(typeof e.data==='string'?e.data:await new Response(e.data).text());
+    if(call!==c||c.ws!==ws)return;
+    if(ev.setupComplete)ready();else socketEvent(c,ev);
+  }).catch(error=>console.warn('live message',error))};
+  ws.onclose=e=>{const why=new Error(`[socket ${e.code}] ${e.reason||'closed'}`);dead(why);if(c.live&&call===c&&c.ws===ws)handover(c,why)};
+  await within(open,12,'opening live voice');
+  if(call!==c)return;
+  c.speaker.connect(c.ctx.destination);
+  await micTap(c,chunk=>wsSend(c,{realtimeInput:{audio:{data:b64(chunk.buffer),mimeType:'audio/pcm;rate=16000'}}}));
+  c.heard=null;
+}
+function socketEvent(c,ev){
+  const sc=ev.serverContent;
+  if(ev.toolCall)for(const f of ev.toolCall.functionCalls||[])liveTool(c,{call_id:f.id,name:f.name,arguments:f.args||{}});
+  if(!sc)return;
+  c.types.add('serverContent');
+  if(sc.interrupted){hush(c);c.m=null}
+  const heard=(slot,who,piece)=>{
+    if(!piece)return;
+    const line=c[slot]||(c[slot]={who,final:'',tail:'',msg:null,at:Date.now()});
+    line.final+=piece;c.last=Date.now();liveWrite(c,line);
+  };
+  heard('u','user',sc.inputTranscription?.text);
+  heard('m','model',sc.outputTranscription?.text);
+  for(const part of sc.modelTurn?.parts||[])if(part.inlineData?.data){speak(c,part.inlineData.data);c.last=Date.now()}
+  if(sc.turnComplete)c.u=c.m=null;
+}
+/* goes live on whichever transport the chosen model uses */
+function nowLive(c){
+  c.live=true;c.mode='listen';c.last=Date.now();
+  /* five quiet minutes and he dozes off, to save the daily allowance */
+  c.idle=setInterval(()=>{if(call===c&&Date.now()-c.last>300000){endVoice();asleep()}},15000);
+  vstate('Live');$('vstate').title=c.model;$('vyou').textContent='Talk whenever you like.';
+  if(c.news?.length)announce(c);
+}
 async function openLive(c,stream,skip){
   const token=await within(api.idToken(),10,'checking your sign-in');
-  const made=await within(fetch(LIVE_URL,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({system:liveBrief(c.news),skip,tools:LIVE_TOOLS})}),15,'starting live voice');
+  const made=await within(fetch(LIVE_URL,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({system:liveBrief(c.news),skip,tools:LIVE_TOOLS,ws:true})}),30,'starting live voice');
   const data=await made.json().catch(()=>({}));
   if(!made.ok)throw new Error(`[${made.status}] ${data.error||'live voice'}`);
   if(!(data.v>=2))throw new Error('The Cloudflare worker needs the new code');
   if(!forHer()&&!(data.v>=4&&data.tools!==false))toast(data.v>=4?'Live voice started without actions':'Live voice cannot do actions yet: paste the new Cloudflare worker code');
-  c.model=data.model;
+  c.model=c.trying=data.model;
   if(call!==c)return;
+  if(!forHer()&&data.v<5&&!c.told){c.told=true;toast('Only two live models until you paste the new Cloudflare worker')}
+  if(!forHer()&&data.skipped?.length)console.warn('Live models skipped',data.skipped);
+  if(data.transport==='ws'){await openSocket(c,data,stream);if(call===c)nowLive(c);return}
   const pc=c.pc=new RTCPeerConnection(),out=c.audio=new Audio();out.autoplay=true;
   stream.getAudioTracks().forEach(t=>pc.addTrack(t,stream));
   c.heard=c.ctx.createAnalyser();c.heard.fftSize=256;
@@ -2670,16 +2754,17 @@ async function openLive(c,stream,skip){
   await pc.setRemoteDescription({type:'answer',sdp:(await answer.json()).answer_sdp});
   await within(open,12,'opening live voice');
   if(call!==c)return;
-  pc.onconnectionstatechange=()=>{if(call===c&&['failed','closed'].includes(pc.connectionState)){endVoice();asleep()}};
-  c.live=true;c.mode='listen';c.last=Date.now();
-  /* five quiet minutes and he dozes off, to save the daily allowance */
-  c.idle=setInterval(()=>{if(call===c&&Date.now()-c.last>300000){endVoice();asleep()}},15000);
-  vstate('Live');$('vyou').textContent='Talk whenever you like.';
-  if(c.news?.length)announce(c);
+  pc.onconnectionstatechange=()=>{if(call===c&&c.pc===pc&&['failed','closed'].includes(pc.connectionState))handover(c,new Error('connection dropped'))};
+  nowLive(c);
 }
 async function liveTool(c,ev){
   let args=ev.arguments??ev.args??{};if(typeof args==='string'){try{args=JSON.parse(args)}catch{args={}}}
-  const send=(result,failed=false)=>{if(call===c&&c.dc?.readyState!=='closed')c.dc.send(JSON.stringify({event_type:'function_result',call_id:ev.call_id,name:ev.name,is_error:failed,result}))};
+  const socket=c.ws;
+  const send=(result,failed=false)=>{
+    if(call!==c)return;
+    if(socket){if(c.ws===socket)wsSend(c,{toolResponse:{functionResponses:[{id:ev.call_id,name:ev.name,response:failed?{error:result}:{result}}]}})}
+    else if(c.dc&&c.dc.readyState!=='closed')c.dc.send(JSON.stringify({event_type:'function_result',call_id:ev.call_id,name:ev.name,is_error:failed,result}));
+  };
   c.last=Date.now();
   if(ev.name==='remember'){learn(`MEMORY: ${String(args.fact||'')}`);aiKeep();return send({saved:true})}
   if(ev.name==='look_at_screen')return send({screen:onScreen()});
@@ -2728,6 +2813,7 @@ function liveEvent(c,ev){
     else line.tail='';
     liveWrite(c,line);
   }else if(type==='error'){
+    if(/429|quota|exhausted/i.test(JSON.stringify(ev.error||'')))return void handover(c,new Error('429 quota'));
     $('vfelix').textContent=forHer()?'Something went wrong on the line.':`Line error: ${String(ev.error?.message||ev.error?.code||'unknown').slice(0,140)}`;
   }
 }
@@ -2780,13 +2866,13 @@ function endVoice(){
   const c=call;call=null;
   cancelAnimationFrame(c.frame);hush(c);
   clearInterval(c.idle);
-  if(c.live){
+  if(c.lines){
     clearTimeout(c.saver);
     if(c.saved){aiKeep();summarise()}
     /* if a whole conversation brought no words, say what did arrive so it can be fixed */
     else if(!forHer()&&Date.now()-c.started>15000)toast(`Live sent no text to save. Got: ${[...c.types].join(', ').slice(0,160)||'nothing'}`);
   }
-  if(c.pc){try{c.dc?.send(JSON.stringify({event_type:'interaction.disconnect'}))}catch{}c.pc.onconnectionstatechange=null;c.pc.close();c.audio.srcObject=null}
+  if(c.ws||c.pc)dropLine(c);
   c.stream?.getTracks().forEach(t=>t.stop());
   c.node?.port&&(c.node.port.onmessage=null);
   c.ctx?.close().catch(()=>{});
@@ -2940,6 +3026,21 @@ function orbLoop(c){
   };
   draw();
 }
+/* the backup when no live model can take the call: record, answer as text, read it aloud */
+async function usualVoice(c,note){
+  try{
+    const {sdk,ai}=await within(loadAI(),20,'loading the AI code');
+    if(call!==c)return;
+    c.sdk=sdk;c.ai=ai;c.lines=null;c.mode='listen';
+    c.speaker.connect(c.ctx.destination);
+    await micTap(c,chunk=>hear(c,chunk));
+    /* straight to listening: no spoken greeting to wait for */
+    $('vfelix').textContent=forHer()?"At your service, ma'am.":'At your service, sir.';
+    $('vyou').textContent=note||'I hear you and can read this screen.';
+    listen(c);
+    if(unheard().length)announce(c);
+  }catch(e){if(call===c)voiceFail(e)}
+}
 async function startVoice(){
   if(call)return;
   if(!ready)return toast('Your marks are still loading');
@@ -2964,28 +3065,13 @@ async function startVoice(){
       try{await goLive(c,stream);return}
       catch(e){
         if(call!==c)return;
-        modelFailed('live',e);c.pc?.close();c.pc=c.dc=c.heard=null;
-        note=forHer()?'Live voice is resting. Using the usual voice.':`Live voice failed: ${String(e?.message||e).slice(0,120)}`;
-        $('vretry').hidden=false;
+        note=liveFailed(c,e);
       }
     }
-    const url=URL.createObjectURL(new Blob([MIC_WORKLET],{type:'text/javascript'}));
-    await c.ctx.audioWorklet.addModule(url);URL.revokeObjectURL(url);
-    const {sdk,ai}=await within(loadAI(),20,'loading the AI code');
-    if(call!==c)return;
-    c.sdk=sdk;c.ai=ai;
-    const mic=c.ctx.createMediaStreamSource(stream);
-    c.node=new AudioWorkletNode(c.ctx,'mic',{numberOfOutputs:0});
-    mic.connect(c.node);c.speaker.connect(c.ctx.destination);
-    c.node.port.onmessage=e=>{if(call===c)hear(c,e.data)};
-    /* straight to listening: no spoken greeting to wait for */
-    $('vfelix').textContent=forHer()?"At your service, ma'am.":'At your service, sir.';
-    $('vyou').textContent=note||'I hear you and can read this screen.';
-    listen(c);
-    if(unheard().length)announce(c);
+    await usualVoice(c,note);
   }catch(e){if(call===c)voiceFail(e)}
 }
-$('vretry').onclick=()=>{setCool('live',0);endVoice();startVoice()};
+$('vretry').onclick=()=>{setCool('live',0);restingLive().forEach(m=>setCool('live:'+m,0));endVoice();startVoice()};
 $('vend').onclick=()=>{keepHolo(false);endVoice()};
 $('vmute').onclick=()=>{
   if(!call)return;call.muted=!call.muted;$('vmute').setAttribute('aria-pressed',call.muted);
