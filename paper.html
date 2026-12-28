@@ -49,20 +49,18 @@ textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(
 <style>#theme{width:46px;height:46px;padding:0;font-size:20px;flex:none}.tools{margin-left:auto}
 .qsec{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.qsec b{width:84px;font-size:13px;color:var(--mute)}.qsec button{padding:6px 14px}.qsec button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}</style>
 <style>
-#modes{position:fixed;left:0;width:34px;top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:14px}
-#modes button{writing-mode:vertical-rl;rotate:180deg;border:0;border-radius:8px;padding:4px 3px;background-color:transparent;background-image:linear-gradient(180deg,var(--mute),var(--ink) 50%,var(--mute));background-size:100% 260%;-webkit-background-clip:text;background-clip:text;color:transparent;font:800 13px/1.1 "Bricolage Grotesque",Figtree,sans-serif;letter-spacing:.03em;white-space:nowrap;opacity:.45;transition:font-size .35s var(--ease),opacity .35s}
-#modes button[aria-pressed=true]{font-size:20px;opacity:1;animation:sheen 5s ease-in-out infinite alternate}
-#modes button:hover{opacity:1}
-@keyframes sheen{from{background-position:0 0}to{background-position:0 100%}}
-#modes i{width:1px;height:64px;background:linear-gradient(180deg,transparent,var(--ink),transparent);opacity:.55}
+#modes{--slot:108px;position:fixed;left:0;width:34px;top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column}
+#modes button{height:var(--slot);width:100%;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;rotate:180deg;border:0;border-radius:8px;padding:0;background:none;color:transparent;-webkit-text-stroke:.7px var(--mute);font:800 15px/1 "Bricolage Grotesque",Figtree,sans-serif;letter-spacing:.09em;white-space:nowrap;transition:font-size .4s var(--ease),letter-spacing .4s var(--ease)}
+#modes button[aria-pressed=true]{-webkit-text-stroke:0 transparent;background-image:linear-gradient(105deg,var(--mute),var(--ink) 30%,var(--mute) 48%,var(--ink) 66%,var(--mute));-webkit-background-clip:text;background-clip:text;font-size:20px;letter-spacing:.02em}
+#modes button:hover{-webkit-text-stroke-color:var(--ink)}
+#modes i{position:absolute;right:1px;top:-14px;bottom:-14px;width:1px;background:linear-gradient(transparent,var(--line) 18%,var(--line) 82%,transparent)}
+#modes i::after{content:"";position:absolute;left:-1px;top:14px;width:3px;height:var(--slot);border-radius:3px;background:linear-gradient(transparent,var(--ink) 30%,var(--ink) 70%,transparent);box-shadow:0 0 10px var(--ink);transition:translate .55s cubic-bezier(.7,0,.2,1)}
+#modes[data-on=mcq] i::after{translate:0 var(--slot)}
 body.sided{padding-left:34px}body.sided .top,body.sided main{padding-left:6px}
 @media(min-width:1440px){
   body.sided{padding-left:0}body.sided .top,body.sided main{padding-left:16px}
-  #modes{left:calc((100vw - 980px)/2 - 200px);width:170px;align-items:flex-end;gap:12px}
-  #modes button{writing-mode:horizontal-tb;rotate:0deg;font-size:16px;background-image:linear-gradient(90deg,var(--mute),var(--ink) 50%,var(--mute));background-size:260% 100%}
-  #modes button[aria-pressed=true]{font-size:27px}
-  #modes i{width:140px;height:1px;background:linear-gradient(90deg,transparent,var(--ink))}
-  @keyframes sheen{from{background-position:0 0}to{background-position:100% 0}}
+  #modes{--slot:150px;width:52px;left:calc((100vw - 980px)/2 - 62px)}
+  #modes button{font-size:21px}#modes button[aria-pressed=true]{font-size:30px}
 }
 #mcqf select{display:block;width:100%;margin-top:4px;border-radius:12px;background:var(--bg);font-size:16px}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -70,13 +68,14 @@ body.sided{padding-left:34px}body.sided .top,body.sided main{padding-left:6px}
 </style>
 <style>
 :root[data-theme=ash]{--bg:#1a1b1e;--card:#27292e;--ink:#f5f3ef;--mute:#abadb3;--line:#44474e;--chem:#86d8c6;--maths:#a3bfff;--appl:#f4b587;--phys:#cfb0f4;--bad:#ff9d92;--on:#131416;color-scheme:dark}
-:root[data-theme=ash] body{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.09'/%3E%3C/svg%3E"),radial-gradient(120% 70% at 50% -10%,#62666e 0,transparent 60%),linear-gradient(165deg,#3b3e44 0,#232529 42%,#0e0f11 100%);background-attachment:fixed}
+:root[data-theme=ash]{background:#15161a}:root[data-theme=ash] body{background:none}
+:root[data-theme=ash] body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.09'/%3E%3C/svg%3E"),radial-gradient(120% 70% at 50% -10%,#62666e 0,transparent 60%),linear-gradient(165deg,#3b3e44 0,#232529 42%,#0e0f11 100%)}
 :root[data-theme=ash] :is(.panel,.mini,.sub,.ncard,dialog){background-image:linear-gradient(165deg,rgba(255,255,255,.085),rgba(255,255,255,.015) 45%,rgba(0,0,0,.18));box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 16px 34px -20px #000}
 :root[data-theme=ash] :is(.seg,.top button){box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
 :root[data-theme=ash] h1{background:linear-gradient(180deg,#fff 30%,#a9acb3);-webkit-background-clip:text;background-clip:text;color:transparent}
 :root[data-theme=ash] .wrongs.full span{color:#8fe6b4}
 </style>
-<script>try{const t=localStorage.getItem('paperTheme');if(t)document.documentElement.dataset.theme=t}catch{}</script>
+<script>document.documentElement.dataset.theme='ash';try{const t=localStorage.getItem('paperTheme2');if(t)document.documentElement.dataset.theme=t}catch{}</script>
 </head>
 <body>
 <style>
@@ -126,7 +125,7 @@ body.sided{padding-left:34px}body.sided .top,body.sided main{padding-left:6px}
 .mem{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.mem span{flex:1;min-width:0;overflow-wrap:anywhere}
 .aifine{font-size:11px;padding:4px 16px 12px;margin:0;flex:none}
 </style>
-<nav id="modes" aria-label="Dashboard" hidden><button type="button" data-mode="full" aria-pressed="true">Full papers</button><i aria-hidden="true"></i><button type="button" data-mode="mcq" aria-pressed="false">MCQ</button></nav>
+<nav id="modes" aria-label="Dashboard" hidden><button type="button" data-mode="full" aria-pressed="true">Full papers</button><button type="button" data-mode="mcq" aria-pressed="false">MCQ</button><i aria-hidden="true"></i></nav>
 <dialog id="mcqform" aria-labelledby="mcqtitle">
 <div class="dh"><h2 id="mcqtitle">Add MCQ practice</h2><button class="x" type="button" data-close aria-label="Close">✕</button></div>
 <form class="db stack" id="mcqf">
@@ -707,13 +706,16 @@ const CFG={chemistry:{name:'chemistry',parts:[['a','Essay A',[5,6,7],2],['b','Es
 let papers=[],ready=false,current=null,metric='total',group='st',sig='';
 let me=null,viewing=null,partnerId=null,users={},all={},msgs=[],attach=null,openBar=null;
 const mine=()=>viewing===me;
-const themeNow=()=>document.documentElement.dataset.theme||(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');
+const themeNow=()=>document.documentElement.dataset.theme||'ash';
 const isDark=()=>themeNow()!=='light';
 /* the button goes light, night, ash, and shows the one that comes next */
-const THEMES={light:['dark','🌙','Switch to night mode'],dark:['ash','🌫️','Switch to cinematic ash mode'],ash:['light','☀️','Switch to light mode']};
-function themeIcon(){const b=document.getElementById('theme'),[,icon,label]=THEMES[themeNow()]||THEMES.light;b.textContent=icon;b.setAttribute('aria-label',label);b.title=label}
-function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('paperTheme',t)}catch{}themeIcon()}
-document.getElementById('theme').onclick=()=>setTheme((THEMES[themeNow()]||THEMES.light)[0]);
+const svg=body=>`<svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+const THEMES={ash:['light',svg('<circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3L7 7M17 17l1.7 1.7M18.7 5.3L17 7M7 17l-1.7 1.7"/>'),'Switch to light mode'],
+  light:['dark',svg('<path d="M20 14.6A8.3 8.3 0 1 1 9.4 4a6.7 6.7 0 0 0 10.6 10.6z"/>'),'Switch to night mode'],
+  dark:['ash',svg('<defs><linearGradient id="ashorb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#8d9098"/><stop offset="1" stop-color="#23252a"/></linearGradient></defs><circle cx="12" cy="12" r="9" fill="url(#ashorb)"/>'),'Switch to cinematic ash mode']};
+function themeIcon(){const b=document.getElementById('theme'),[,icon,label]=THEMES[themeNow()]||THEMES.ash;b.innerHTML=icon;b.setAttribute('aria-label',label);b.title=label}
+function setTheme(t){document.documentElement.dataset.theme=t;try{localStorage.setItem('paperTheme2',t)}catch{}themeIcon()}
+document.getElementById('theme').onclick=()=>setTheme((THEMES[themeNow()]||THEMES.ash)[0]);
 themeIcon();
 let motion=true,view='charts',noteTab='paper',noteSort='new',noteQ='mcq',noteLimit=10,hit=null;
 const openNotes=new Set();
@@ -788,11 +790,9 @@ function chart(el,data,opts={}){
   }
   el.onpointerleave=e=>{if(e.pointerType!=='mouse')return;tip.hidden=true;cross.setAttribute('visibility','hidden')};
 }
-// switching views: a short crossfade, and the highlighted pill slides to its new place
+// switching views: swap in place. Fading the whole page made the screen flick.
 function soft(change){
-  motion=false;
-  if(still||!document.startViewTransition)return change();
-  document.startViewTransition(change);
+  motion=false;change();
 }
 function countUp(root){
   root.querySelectorAll('[data-count]').forEach(el=>{
@@ -1394,7 +1394,7 @@ function render(){
   papers=(all[viewing]||[]).filter(p=>p.subject===(current==='physics'?'physics':'chemistry'));mpapers=mall[viewing]||[];
   const mcq=mode==='mcq';
   avatar();$('login').hidden=true;$('chooser').hidden=mcq||!!current;$('subject').hidden=mcq||!current;$('mcq').hidden=!mcq;$('home').hidden=!(mcq?msub:current);
-  $('modes').hidden=false;document.body.classList.add('sided');for(const b of $('modes').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.mode===mode);
+  $('modes').hidden=false;$('modes').dataset.on=mode;document.body.classList.add('sided');for(const b of $('modes').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.mode===mode);
   for(const id of['who','holobtn','inboxbtn','avatar'])$(id).hidden=false;holoRestore();$('collbtn').hidden=!herId();
   $('who').innerHTML=`<button data-view="${esc(me)}" aria-pressed="${mine()}">${picOf(me)?face(me):''}Me</button>`+(partnerId?`<button data-view="${esc(partnerId)}" aria-pressed="${!mine()}">${picOf(partnerId)?face(partnerId):''}${esc(nameOf(partnerId))}</button>`:'<button disabled>Partner not joined</button>');
   $('banner').hidden=mine();$('banner').textContent=mine()?'':`Viewing ${nameOf(viewing)}'s marks (view only)`;
