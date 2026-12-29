@@ -152,30 +152,54 @@ button.qn{min-width:52px;height:46px;font-size:17px;box-shadow:none}
 </style>
 <script>document.documentElement.dataset.theme='ash';try{const t=localStorage.getItem('paperTheme2');if(t)document.documentElement.dataset.theme=t}catch{}</script>
 <style>
-#boot{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:radial-gradient(circle at 50% 42%,#262a3a,#0d0e14 70%);color:#f4f4f8;transition:opacity .5s,visibility .5s}
-#boot.gone{opacity:0;visibility:hidden}
-#boot svg{width:96px;height:120px;overflow:visible}
-#boot .wave{animation:bootwave 1.1s linear infinite}
-#boot .fill{animation:bootfill 2.2s cubic-bezier(.4,0,.2,1) infinite alternate}
-#boot .bub{animation:bootbub 1.6s ease-in infinite;opacity:0}
-#boot .bub:nth-of-type(2){animation-delay:.5s}#boot .bub:nth-of-type(3){animation-delay:1s}
-#boot b{font:800 20px "Bricolage Grotesque",Figtree,system-ui,sans-serif;letter-spacing:.02em}
-@keyframes bootwave{to{transform:translateX(-40px)}}
-@keyframes bootfill{from{transform:translateY(34px)}to{transform:translateY(0)}}
-@keyframes bootbub{0%{transform:translateY(0);opacity:0}30%{opacity:.9}100%{transform:translateY(-34px);opacity:0}}
-@media(prefers-reduced-motion:reduce){#boot *{animation:none!important}}
+#boot{position:fixed;inset:0;z-index:99;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:radial-gradient(circle at 50% 44%,#1d2133,#07080d 68%);color:#f4f4f8;transition:opacity .6s,visibility .6s,transform .6s}
+#boot.gone{opacity:0;visibility:hidden;transform:scale(1.08)}
+#boot canvas{width:min(300px,80vw);aspect-ratio:1}
+#boot b{font:800 20px "Bricolage Grotesque",Figtree,system-ui,sans-serif;letter-spacing:.04em;background:linear-gradient(90deg,#7ee0c8,#fff,#a98bff,#7ee0c8);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:bootsheen 2.4s linear infinite}
+#boot b i{font-style:normal;color:#ff5a6e;-webkit-text-fill-color:initial}
+@keyframes bootsheen{to{background-position:-250% 0}}
+@media(prefers-reduced-motion:reduce){#boot b{animation:none}}
 </style>
 </head>
 <body>
-<div id="boot" role="status" aria-label="Loading">
-<svg viewBox="0 0 80 100" aria-hidden="true">
-<defs><clipPath id="bootclip"><path d="M31 8v28L9 82q-4 12 9 12h44q13 0 9-12L49 36V8z"/></clipPath><linearGradient id="bootink" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#7ee0c8"/><stop offset="1" stop-color="#a98bff"/></linearGradient></defs>
-<g clip-path="url(#bootclip)"><g class="fill"><path class="wave" fill="url(#bootink)" d="M0 52q10-7 20 0t20 0t20 0t20 0t20 0t20 0V110H0z"/></g>
-<circle class="bub" cx="30" cy="84" r="3" fill="#fff"/><circle class="bub" cx="46" cy="88" r="2" fill="#fff"/><circle class="bub" cx="54" cy="82" r="2.500" fill="#fff"/></g>
-<path fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round" d="M27 8h26M31 8v28L9 82q-4 12 9 12h44q13 0 9-12L49 36V8"/>
-</svg>
-<b>For us ♥️</b>
-</div>
+<div id="boot" role="status" aria-label="Loading"><canvas width="600" height="600" aria-hidden="true"></canvas><b>For us <i>♥️</i></b></div>
+<script>
+/* three segmented rings turning around a glowing core, drawn in real 3D */
+(function(){
+  var box=document.getElementById('boot'),g=box.querySelector('canvas').getContext('2d'),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var COL=[[126,224,200],[110,190,255],[169,139,255],[255,138,190]];
+  function mix(k){k=((k%1)+1)%1*COL.length;var a=COL[k|0],b=COL[((k|0)+1)%COL.length],f=k%1;return [0,1,2].map(function(i){return a[i]+(b[i]-a[i])*f|0}).join()}
+  var RINGS=[{tilt:.95,lean:.25,r:232,w:17,parts:[2,11,5,6,1.5,3.5,2,7,2.5,3.5,3,3],sx:1.15,sy:.55,sz:.2},{tilt:-.55,lean:-.75,r:174,w:10,parts:[3,3,3],sx:-.85,sy:1.05,sz:-.5},{tilt:.35,lean:1.15,r:122,w:6,parts:[1,1,1,1,1,1],sx:.6,sy:-1.5,sz:.9}];
+  function turn(x,y,z,a,b,c){var t=y*Math.cos(a)-z*Math.sin(a);z=y*Math.sin(a)+z*Math.cos(a);y=t;t=x*Math.cos(b)+z*Math.sin(b);z=-x*Math.sin(b)+z*Math.cos(b);x=t;t=x*Math.cos(c)-y*Math.sin(c);y=x*Math.sin(c)+y*Math.cos(c);x=t;var p=900/(900-z);return [300+x*p,300+y*p,z,p]}
+  function draw(ms){
+    if(!box.isConnected||box.classList.contains('gone'))return;
+    var t=still?1.3:ms/1000,bits=[];
+    g.globalCompositeOperation='source-over';g.clearRect(0,0,600,600);g.globalCompositeOperation='lighter';
+    var core=g.createRadialGradient(300,300,0,300,300,110+Math.sin(t*3)*14);core.addColorStop(0,'rgba(235,245,255,.9)');core.addColorStop(.16,'rgba(140,200,255,.45)');core.addColorStop(1,'rgba(120,90,255,0)');g.fillStyle=core;g.fillRect(150,150,300,300);
+    RINGS.forEach(function(o,n){
+      var total=o.parts.reduce(function(a,b){return a+b},0),at=0,a=o.tilt+Math.sin(t*o.sx)*.3,b=t*o.sy,c=o.lean+t*o.sz*.35;
+      o.parts.forEach(function(part){
+        var from=at/total*6.2832+.05,to=(at+part)/total*6.2832-.05,steps=Math.max(3,Math.ceil((to-from)*14));at+=part;
+        for(var i=0;i<steps;i++){
+          var u=from+(to-from)*i/steps,v=from+(to-from)*(i+1)/steps;
+          bits.push({p:turn(Math.cos(u)*o.r,Math.sin(u)*o.r,0,a,b,c),q:turn(Math.cos(v)*o.r,Math.sin(v)*o.r,0,a,b,c),w:o.w,col:mix(u/6.2832+t*.18+n*.22),lit:.4+.6*Math.pow(Math.max(0,Math.cos(u-t*(2.6-n*.5))),6)});
+        }
+      });
+      for(var k=0;k<14;k++){var h=t*(1.7-n*.3)-k*.055,s=turn(Math.cos(h)*(o.r+22),Math.sin(h)*(o.r+22),0,a,b,c);g.fillStyle='rgba(255,255,255,'+(.8*(1-k/14))+')';g.beginPath();g.arc(s[0],s[1],(4.5-k*.28)*s[3],0,6.2832);g.fill()}
+    });
+    bits.sort(function(x,y){return x.p[2]-y.p[2]});
+    g.lineCap='butt';
+    bits.forEach(function(e){
+      var near=Math.min(1,Math.max(0,(e.p[2]+240)/480)),al=Math.min(1,(.45+.65*near)*(.55+.45*e.lit)*1.15);
+      g.beginPath();g.moveTo(e.p[0],e.p[1]);g.lineTo(e.q[0],e.q[1]);
+      g.strokeStyle='rgba('+e.col+','+al*.09+')';g.lineWidth=e.w*2.4*e.p[3];g.stroke();
+      g.strokeStyle='rgba('+e.col+','+al+')';g.lineWidth=e.w*e.p[3];g.stroke();
+    });
+    if(!still)requestAnimationFrame(draw);
+  }
+  requestAnimationFrame(draw);
+})();
+</script>
 <script>/* never leave the loader up if something fails to load */setTimeout(function(){var b=document.getElementById('boot');if(b)b.classList.add('gone')},12000)</script>
 <style>
 .top,main{max-width:980px;margin:auto;padding:16px}.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -517,6 +541,17 @@ button{transition:background-color .2s,color .2s,border-color .2s,transform .12s
 #badge{position:absolute;top:-4px;right:-4px;background:var(--bad);color:var(--on);border-radius:99px;min-width:20px;font-size:11px;line-height:20px;animation:pop .4s var(--ease)}
 .banner{max-width:948px;margin:0 auto;padding:8px 16px;border-radius:14px;background:var(--card);text-align:center}
 @media(max-width:560px){.top{flex-wrap:wrap}.who{order:3;width:100%;display:flex}.who button{flex:1;justify-content:center;max-width:none}}
+#pinsv{position:relative}.pinhead h2{margin:0 auto 0 10px}.pinadd{display:grid;place-items:center;border-radius:999px;cursor:pointer;background:var(--acc);color:var(--on);font-size:20px;margin:0}
+#pinmsg:empty{display:none}#pingrid{columns:2;column-gap:8px}
+#pingrid button{display:block;width:100%;padding:0;margin:0 0 8px;border:0;border-radius:16px;overflow:hidden;position:relative;background:var(--bg);break-inside:avoid;box-shadow:none;min-height:90px}
+#pingrid img{display:block;width:100%;height:auto}
+#pingrid .play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;background:#0009;color:#fff;display:grid;place-items:center;font-size:15px}
+#pingrid small{display:block;padding:6px 10px 8px;text-align:left;font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pinnew{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}#pinnew[hidden]{display:none}#pinnew .line{justify-content:flex-end}#pinprev img,#pinprev video{display:block;max-width:100%;max-height:40vh;margin:auto;border-radius:16px}
+#pinview{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;background:#08090d;color:#f4f4f8;border-radius:inherit}#pinview[hidden]{display:none}
+.pinbar{display:flex;align-items:center;gap:10px;padding:14px 16px}.pinbar span{flex:1;font-size:13px;opacity:.75}.pinbar button{color:inherit;background:#ffffff14;border:0;box-shadow:none}
+#pinstage{flex:1;min-height:0;display:grid;place-items:center;padding:0 8px}#pinstage img,#pinstage video{max-width:100%;max-height:100%;min-height:0;border-radius:14px}#pinstage{grid-template:100%/100%}
+#pintext{margin:0;padding:12px 18px 18px;text-align:center;overflow-wrap:anywhere}
 #inbox{width:min(440px,100vw);height:100dvh;max-height:100dvh;margin:0 0 0 auto;border-radius:24px 0 0 24px}
 #inbox[open]{animation:slidein .4s var(--ease)}#inbox.closing{animation:slidein .22s reverse forwards}@keyframes slidein{from{transform:translateX(100%)}}
 #msgs{display:flex;flex-direction:column;gap:6px;overscroll-behavior:contain}
@@ -608,6 +643,11 @@ dialog>#voice.typing{margin:4px 8px 4px auto;width:max-content}body.holo:has(#vo
 <div class="replybar" id="dmreply" hidden></div>
 <form class="line" id="send"><button type="button" id="gifbtn">GIF</button><button type="button" class="emo" id="dmemo" aria-label="All emoji" title="All emoji">😊</button><input id="text" maxlength="1000" placeholder="Message or feedback" aria-label="Message" autocomplete="off"><button class="go">Send</button></form>
 </div>
+</div>
+<div id="pinsv" class="pane" hidden>
+<div class="dh pinhead"><button type="button" class="x back" aria-label="All chats">‹</button><h2>Pins</h2><label class="x pinadd" title="Add a photo or video" aria-label="Add a photo or video">＋<input type="file" id="pinfile" accept="image/*,video/mp4,video/webm,video/quicktime" hidden></label></div>
+<div class="db"><form id="pinnew" hidden><div id="pinprev"></div><input id="pincap" maxlength="200" placeholder="Caption, if you like" aria-label="Caption" autocomplete="off"><div class="line"><button type="button" id="pincancel">Cancel</button><button class="go" id="pingo">Pin</button></div></form><p class="mute" id="pinmsg" role="status"></p><div id="pingrid"></div></div>
+<div id="pinview" hidden><div class="pinbar"><button type="button" class="x" id="pinback" aria-label="Back to Pins">‹</button><span id="pinwho"></span><button type="button" id="pindel">Remove</button></div><div id="pinstage"></div><p id="pintext"></p></div>
 </div>
 <div id="felixv" class="pane" hidden>
 <div class="dh chathead"><button type="button" class="x back" aria-label="All chats">‹</button><span class="cava" id="fava">✨</span><div><h2>Felix</h2><p class="mute">Your assistant</p></div><div class="aitools"><button type="button" class="x clear" id="ainew" aria-label="Clear history" title="Clear history">🗑</button><button type="button" class="x" id="aiset" aria-label="Felix settings" aria-pressed="false">⚙️</button><button class="x" type="button" data-close aria-label="Close">✕</button></div></div>
@@ -2185,7 +2225,7 @@ function showAttach(){
     .map(([k,l])=>`<button type="button" data-field="${k}" aria-pressed="${attach.field===k}">${l}</button>`).join('');
 }
 $('fields').onclick=e=>{const k=e.target.closest('[data-field]')?.dataset.field;if(k){attach.field=k;showAttach();$('text').focus()}};
-const pane=id=>{closeEmoji();clearReply();aiReplyClear();for(const x of['chatlist','dm','felixv'])$(x).hidden=x!==id};
+const pane=id=>{closeEmoji();clearReply();aiReplyClear();pinShut();for(const x of['chatlist','dm','felixv','pinsv'])$(x).hidden=x!==id};
 const backDot=()=>document.querySelectorAll('#inbox .back').forEach(b=>b.classList.toggle('new',!$('felixv').hidden&&api.unreadCount()>0));
 function drawChats(){
   const last=chatMsgs().at(-1),n=api.unreadCount(),felix=aiLog.filter(m=>m.role!=='bad').at(-1);
@@ -2193,14 +2233,15 @@ function drawChats(){
   $('rows').innerHTML=row('dm',partnerId?face(partnerId):'💬',partnerId?esc(nameOf(partnerId)):'Chat',
       last?`${last.from===me?'You: ':''}${esc(last.text||(last.gif?'GIF':''))}`:partnerId?'Say hi':'Waiting for your partner to sign in',
       `${last?clock(last.at):''}${n?`<b>${n}</b>`:''}`)
-    +row('felix',felixFace(),'Felix',felix?`${felix.role==='user'?'You: ':''}${esc(felix.text.replace(/[*#]+/g,'').slice(0,80))}`:'Your personal assistant',felixUnseen().length?`<b>${felixUnseen().length}</b>`:'');
+    +row('felix',felixFace(),'Felix',felix?`${felix.role==='user'?'You: ':''}${esc(felix.text.replace(/[*#]+/g,'').slice(0,80))}`:'Your personal assistant',felixUnseen().length?`<b>${felixUnseen().length}</b>`:'')
+    +row('pins','📌','Pins',pinList.length?`${pinList.length} saved`:'Photos and videos',pinFresh()?`<b>${pinFresh()}</b>`:'');
 }
 function openInbox(){
   pane('dm');showAttach();renderMsgs();presence();if(!$('inbox').open)open($('inbox'));$('msgs').scrollTop=$('msgs').scrollHeight;markRead();backDot();
 }
 function openFelix(){pane('felixv');felixDraw();typing(false);aiLoad();setTimeout(seeFelix,300);$('aiasks').innerHTML=ASKS.map(q=>`<button type="button">${q}</button>`).join('');aiSettings(false);loadAI().catch(()=>{});backDot()}
-function openChats(){aiLoad();pane('chatlist');typing(false);drawChats();if(!$('inbox').open)open($('inbox'))}
-$('rows').onclick=e=>{const id=e.target.closest('[data-chat]')?.dataset.chat;if(id==='dm')openInbox();if(id==='felix')openFelix()};
+function openChats(){pinLoad();aiLoad();pane('chatlist');typing(false);drawChats();if(!$('inbox').open)open($('inbox'))}
+$('rows').onclick=e=>{const id=e.target.closest('[data-chat]')?.dataset.chat;if(id==='dm')openInbox();if(id==='felix')openFelix();if(id==='pins')openPins()};
 document.querySelectorAll('#inbox .back').forEach(b=>b.onclick=()=>{attach=null;openChats()});
 function send(extra){
   const target=attach&&{owner:attach.owner,paperId:attach.paperId,field:attach.field,label:`${attach.name}, ${(fieldsFor(attach)||FIELDS).find(f=>f[0]===attach.field)?.[1]||'Paper'}`};
@@ -4194,7 +4235,7 @@ $('mufile').onchange=async e=>{
   await muLoad();if(failed.length)muSay(failed.join(' · '));
 };
 if(navigator.mediaSession)for(const [act,fn] of [['play',()=>muPlay()],['pause',muPause],['nexttrack',()=>muStep(1)],['previoustrack',()=>muStep(-1)]])navigator.mediaSession.setActionHandler(act,fn);
-function musicStop(){muPause();muAt='';songs=[];mu.removeAttribute('src')}
+function musicStop(){pinList=[];pinShut();muPause();muAt='';songs=[];mu.removeAttribute('src')}
 async function musicByFelix(action,value){
   if(action==='pause'){muPause();return said('Music paused')}
   if(!songs.length)await muLoad();
@@ -4206,6 +4247,148 @@ async function musicByFelix(action,value){
   return ok?said('Playing '+muName(muAt)):nope('The phone blocked it. Ask them to tap the 🎵 button and press play once.');
 }
 
+/* ===== Pins: photos and videos for the two of you, in the same private storage as the music ===== */
+const PIN_URL=LIVE_URL.replace(/\/$/,'')+'/pins';
+let pinList=[],pinPicked=null,pinOpen='',pinSure=false,pinRun=0;
+const pinThumbs=new Map();
+const pinSeen=()=>{try{return +localStorage.getItem('paperPinsSeen')||0}catch{return 0}};
+const pinWhen=id=>+id.slice(0,13);
+const pinMine=p=>p.by===api.myEmail();
+const pinFresh=()=>pinList.filter(p=>!pinMine(p)&&pinWhen(p.id)>pinSeen()).length;
+const pinName=p=>pinMine(p)?'You':partnerId?nameOf(partnerId):'Partner';
+const pinSay=t=>$('pinmsg').textContent=t||'';
+async function pinFetch(path,options={}){
+  const r=await fetch(PIN_URL+path,{...options,headers:{Authorization:'Bearer '+await api.idToken(),...options.headers}});
+  if(r.ok)return r;
+  let why='';try{why=(await r.json()).error}catch{}
+  throw Error(why==='no-storage'?'Storage isn’t set up yet.':why||`That didn’t work (${r.status})`);
+}
+async function pinBlob(name){
+  const key=`${PIN_URL}/${name}`;
+  let box;try{box=await caches.open('paper-pins');const hit=await box.match(key);if(hit)return await hit.blob()}catch{}
+  const r=await pinFetch('/'+name);
+  try{await box.put(key,r.clone())}catch{}
+  return r.blob();
+}
+async function pinLoad(){
+  try{
+    pinList=(await (await pinFetch('')).json()).pins.sort((a,b)=>b.id.localeCompare(a.id));
+    if(!$('chatlist').hidden)drawChats();
+    return true;
+  }catch(e){if(!$('pinsv').hidden)pinSay(e.message);return false}
+}
+function pinDraw(){
+  $('pingrid').innerHTML=pinList.map(p=>`<button type="button" data-pin="${p.id}" aria-label="${p.type.startsWith('video')?'Video':'Photo'} from ${esc(pinName(p))}"><img alt="">${p.type.startsWith('video')?'<span class="play">▶</span>':''}<small>${esc(p.caption||pinName(p))}</small></button>`).join('');
+  for(const p of pinList){
+    const img=$('pingrid').querySelector(`[data-pin="${p.id}"] img`);
+    if(!pinThumbs.has(p.id))pinThumbs.set(p.id,pinBlob(p.id+'.t').then(b=>URL.createObjectURL(b)));
+    pinThumbs.get(p.id).then(u=>img.src=u,()=>{pinThumbs.delete(p.id);img.remove()});
+  }
+}
+async function openPins(){
+  pane('pinsv');typing(false);pinSay(pinList.length?'':'Loading…');pinDraw();
+  if(!await pinLoad())return;
+  pinSay(pinList.length?'':'Nothing pinned yet. Tap ＋ to add a photo or video.');pinDraw();
+  try{localStorage.setItem('paperPinsSeen',Date.now())}catch{}
+}
+function pinClose(){
+  pinRun++;pinOpen='';pinSure=false;$('pinview').hidden=true;
+  const media=$('pinstage').firstElementChild;if(media){media.pause?.();URL.revokeObjectURL(media.src)}
+  $('pinstage').textContent='';
+}
+function pinDrop(){
+  const media=$('pinprev').firstElementChild;if(media){media.pause?.();URL.revokeObjectURL(media.src)}
+  $('pinprev').textContent='';$('pinnew').hidden=true;$('pincap').value='';pinPicked=null;
+}
+function pinShut(){pinClose();if(!$('pingo').disabled)pinDrop()}
+async function pinShow(id){
+  const p=pinList.find(x=>x.id===id);if(!p)return;
+  pinClose();const run=pinRun;pinOpen=id;$('pinview').hidden=false;
+  $('pinwho').textContent=`${pinName(p)} · ${new Date(pinWhen(id)).toLocaleDateString([],{day:'numeric',month:'short'})} ${clock(pinWhen(id))}`;
+  $('pintext').textContent=p.caption;$('pindel').hidden=!pinMine(p);$('pindel').textContent='Remove';
+  $('pinstage').textContent='Loading…';
+  try{
+    const blob=await pinBlob(id);if(run!==pinRun)return;
+    const media=document.createElement(p.type.startsWith('video')?'video':'img');
+    if(media.tagName==='VIDEO'){
+      media.controls=true;media.playsInline=true;media.autoplay=true;
+      media.onplay=()=>muPause();/* the music makes way for the video */
+      media.onerror=()=>pinStageSay('This device can’t play that video format.');
+    }else media.alt=p.caption||'Pinned photo';
+    media.src=URL.createObjectURL(blob);$('pinstage').replaceChildren(media);
+  }catch(e){if(run===pinRun)pinStageSay(e.message)}
+}
+const pinStageSay=t=>$('pinstage').textContent=t;
+/* a picture no larger than `side` pixels, as a JPEG */
+function pinShrink(source,w,h,side,quality){
+  const k=Math.min(1,side/Math.max(w,h)),c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));
+  c.getContext('2d').drawImage(source,0,0,c.width,c.height);
+  return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('Could not read that file')),'image/jpeg',quality));
+}
+function pinFrame(file){
+  return new Promise((ok,no)=>{
+    const v=document.createElement('video'),url=URL.createObjectURL(file);
+    const end=(fn,x)=>{clearTimeout(t);URL.revokeObjectURL(url);fn(x)},t=setTimeout(()=>end(no,Error('slow')),8000);
+    v.muted=true;v.playsInline=true;v.preload='auto';
+    v.onloadeddata=()=>v.currentTime=Math.min(.5,v.duration/2||0);
+    v.onseeked=()=>pinShrink(v,v.videoWidth,v.videoHeight,480,.75).then(b=>end(ok,b),e=>end(no,e));
+    v.onerror=()=>end(no,Error('video'));
+    v.src=url;v.load();
+  });
+}
+async function pinPrepare(file){
+  if(file.type.startsWith('video/')){
+    if(!/^video\/(mp4|webm|quicktime)$/.test(file.type))throw Error('Use an MP4, MOV or WebM video.');
+    if(file.size>50*1024*1024)throw Error('That video is over 50 MB. Trim it first.');
+    let thumb;
+    try{thumb=await pinFrame(file)}catch{
+      const c=document.createElement('canvas');c.width=480;c.height=600;
+      const g=c.getContext('2d');g.fillStyle='#22242f';g.fillRect(0,0,480,600);
+      thumb=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.7));
+    }
+    return {file,thumb};
+  }
+  let img;try{img=await createImageBitmap(file)}catch{throw Error('That photo format won’t open here. Try a JPG or PNG.')}
+  const thumb=await pinShrink(img,img.width,img.height,480,.75);
+  const full=file.type==='image/gif'&&file.size<15*1024*1024?file:await pinShrink(img,img.width,img.height,2000,.86);
+  return {file:full,thumb};
+}
+$('pinfile').onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';if(!file||$('pingo').disabled)return;
+  pinDrop();pinSay('Getting it ready…');
+  try{
+    pinPicked=await pinPrepare(file);
+    const media=document.createElement(file.type.startsWith('video/')?'video':'img');
+    if(media.tagName==='VIDEO'){media.controls=true;media.playsInline=true;media.muted=true}
+    media.src=URL.createObjectURL(pinPicked.file);$('pinprev').replaceChildren(media);$('pinnew').hidden=false;pinSay('');
+  }catch(err){pinSay(err.message)}
+};
+$('pincancel').onclick=()=>{pinDrop();pinSay('')};
+$('pinnew').onsubmit=async e=>{
+  e.preventDefault();if(!pinPicked||$('pingo').disabled)return;
+  const id=`${Date.now()}-${Math.random().toString(36).slice(2,8).padEnd(6,'0')}`,{file,thumb}=pinPicked,caption=$('pincap').value.trim();
+  $('pingo').disabled=true;pinSay('Uploading…');
+  const put=(name,body)=>pinFetch(`/${name}?caption=${encodeURIComponent(caption)}`,{method:'PUT',headers:{'Content-Type':body.type},body});
+  try{
+    await put(id+'.t',thumb);await put(id,file);
+    $('pingo').disabled=false;pinDrop();await openPins();
+  }catch(err){$('pingo').disabled=false;pinSay(err.message)}
+};
+$('pingrid').onclick=e=>{const id=e.target.closest('[data-pin]')?.dataset.pin;if(id)pinShow(id)};
+$('pinback').onclick=pinClose;
+$('pindel').onclick=async()=>{
+  if(!pinSure){pinSure=true;$('pindel').textContent='Tap again to remove';return}
+  const id=pinOpen;
+  try{
+    await pinFetch('/'+id,{method:'DELETE'});
+    try{const box=await caches.open('paper-pins');await box.delete(`${PIN_URL}/${id}`);await box.delete(`${PIN_URL}/${id}.t`)}catch{}
+    pinThumbs.delete(id);pinList=pinList.filter(p=>p.id!==id);pinClose();pinDraw();
+    pinSay(pinList.length?'':'Nothing pinned yet. Tap ＋ to add a photo or video.');
+  }catch(err){toast(err.message)}
+};
+$('inbox').addEventListener('close',()=>pinShut());
+
 /* if something breaks while you use the site, say what, so it can be fixed */
 function bug(message,line){if(me&&!forHer()&&message&&!/ResizeObserver|AbortError|Transition/i.test(message))toast(`Bug: ${String(message).slice(0,140)}${line?` (line ${line})`:''}`)}
 addEventListener('error',e=>bug(e.message,e.lineno));
@@ -4213,7 +4396,7 @@ addEventListener('unhandledrejection',e=>bug(e.reason?.message||e.reason));
 
 /* the loader stays at least a moment, so it never just flashes */
 let booted=false;
-function bootDone(){if(booted)return;booted=true;setTimeout(()=>{const b=$('boot');b.classList.add('gone');setTimeout(()=>b.remove(),600)},Math.max(0,900-performance.now()))}
+function bootDone(){if(booted)return;booted=true;setTimeout(()=>{const b=$('boot');b.classList.add('gone');setTimeout(()=>b.remove(),600)},Math.max(0,1800-performance.now()))}
 api.start(state=>{
   if(state.status!=='loading')requestAnimationFrame(bootDone);
   if(state.status!=='ready'){
