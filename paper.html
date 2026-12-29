@@ -49,21 +49,12 @@ textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(
 <style>#theme{width:46px;height:46px;padding:0;font-size:20px;flex:none}.tools{margin-left:auto}
 .qsec{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.qsec b{width:84px;font-size:13px;color:var(--mute)}.qsec button{padding:6px 14px}.qsec button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}</style>
 <style>
-#modes{position:fixed;left:0;width:34px;top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column;align-items:center;gap:14px}
-#modes button{writing-mode:vertical-rl;rotate:180deg;border:0;border-radius:8px;padding:4px 3px;background-color:transparent;background-image:linear-gradient(180deg,var(--mute),var(--ink) 50%,var(--mute));background-size:100% 260%;-webkit-background-clip:text;background-clip:text;color:transparent;font:800 13px/1.1 "Bricolage Grotesque",Figtree,sans-serif;letter-spacing:.03em;white-space:nowrap;opacity:.45;transition:font-size .35s var(--ease),opacity .35s}
-#modes button[aria-pressed=true]{font-size:20px;opacity:1;animation:sheen 5s ease-in-out infinite alternate}
+#modes{display:flex;justify-content:center;align-items:center;gap:18px;max-width:980px;margin:0 auto;padding:6px 16px 0;min-height:44px}
+#modes button{border:0;border-radius:8px;padding:4px 6px;box-shadow:none;background-color:transparent;background-image:linear-gradient(90deg,var(--mute),var(--ink) 50%,var(--mute));background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;font:800 17px/1.3 "Bricolage Grotesque",Figtree,sans-serif;letter-spacing:.02em;white-space:nowrap;opacity:.45;transition:font-size .35s var(--ease),opacity .35s}
+#modes button[aria-pressed=true]{font-size:25px;opacity:1;animation:sheen 5s ease-in-out infinite alternate}
 #modes button:hover{opacity:1}
-@keyframes sheen{from{background-position:0 0}to{background-position:0 100%}}
-#modes i{width:1px;height:64px;background:linear-gradient(180deg,transparent,var(--ink),transparent);opacity:.55}
-body.sided{padding-left:34px}body.sided .top,body.sided main{padding-left:6px}
-@media(min-width:1440px){
-  body.sided{padding-left:0}body.sided .top,body.sided main{padding-left:16px}
-  #modes{left:calc((100vw - 980px)/2 - 200px);width:170px;align-items:flex-end;gap:12px}
-  #modes button{writing-mode:horizontal-tb;rotate:0deg;font-size:16px;background-image:linear-gradient(90deg,var(--mute),var(--ink) 50%,var(--mute));background-size:260% 100%}
-  #modes button[aria-pressed=true]{font-size:27px}
-  #modes i{width:140px;height:1px;background:linear-gradient(90deg,transparent,var(--ink))}
-  @keyframes sheen{from{background-position:0 0}to{background-position:100% 0}}
-}
+#modes i{width:64px;height:1px;background:linear-gradient(90deg,transparent,var(--ink),transparent);opacity:.55}
+@keyframes sheen{from{background-position:0 0}to{background-position:100% 0}}
 #mcqf select{display:block;width:100%;margin-top:4px;border-radius:12px;background:var(--bg);font-size:16px}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .soon{padding:72px 20px;margin-top:8px}section.panel.munit{padding:0;margin:10px 0 0;overflow:hidden}
@@ -72,7 +63,6 @@ body.sided{padding-left:34px}body.sided .top,body.sided main{padding-left:6px}
 .mtitle{flex:1;min-width:0;font-weight:700;overflow-wrap:anywhere;line-height:1.5}.mtoggle small{display:block;font-size:13px;font-weight:400}
 .mchev{color:var(--mute);font-size:18px}
 .mbody{padding:0 16px 16px}
-.mtopic{border-top:1px solid var(--line);padding:12px 0}
 .mtopic.child{margin:10px 0 0 6px;padding:10px 0 0 12px;border-top:0;border-left:2px solid var(--line)}
 .mline{display:flex;align-items:center;gap:10px}
 .mactions,.mname{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.mactions button,.mname button,.mhead button{font-size:13px;padding:5px 11px}
@@ -87,6 +77,57 @@ body.sided{padding-left:34px}body.sided .top,body.sided main{padding-left:6px}
 .mgrid .maybe,.mkey b.maybe,.mcounts .maybe{background:#f0bd3a;border-color:#f0bd3a;color:#231a00}
 .mcounts{display:flex;gap:4px}.mcounts b{min-width:26px;padding:2px 6px;border-radius:8px;font-size:12px;text-align:center}
 .mkey b{display:inline-block;width:11px;height:11px;border-radius:4px;margin:0 2px 0 6px;vertical-align:-1px}
+.core{display:block;width:100%;max-width:300px;margin:auto;overflow:visible}
+.core .track{fill:var(--line);opacity:.55}.core .fill{fill:var(--ink);opacity:.82}.core .done .fill{fill:#2f9e6a;opacity:1}
+.core .slice[data-slice]{cursor:pointer}.core .slice[data-slice]:hover .track{opacity:1}
+.core .slice text{fill:var(--mute);font-size:11px;font-weight:700;text-anchor:middle;dominant-baseline:central}
+.core .hub{fill:none;stroke:var(--line)}.core .big{fill:var(--ink);font:800 34px "Bricolage Grotesque",Figtree,sans-serif;text-anchor:middle}
+.core .clbl{fill:var(--mute);font-size:10px;text-anchor:middle}
+.core .orbit{fill:none;stroke:var(--mute);stroke-width:1;stroke-dasharray:2 9;opacity:.6;transform-origin:130px 130px;animation:orbit 60s linear infinite}
+.core .done{filter:drop-shadow(0 0 3px rgba(111,232,180,.55)) drop-shadow(0 0 9px rgba(79,207,155,.35))}.core .done .track{opacity:.25}
+.core .rim{fill:none;stroke:#bdfbdf;stroke-width:1.5;stroke-linecap:round;animation:rim 4s ease-in-out infinite}@keyframes rim{50%{opacity:.35}}
+.core.full .hub{stroke:#8ff0c4;filter:drop-shadow(0 0 6px rgba(111,232,180,.6))}
+@media(prefers-reduced-motion:reduce){.core .rim,.core .orbit{animation:none}}@keyframes orbit{to{rotate:360deg}}
+button.sub.coresub{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}button.sub.coresub .core{width:100%;height:auto;max-width:240px}
+.corebox{text-align:center}.corebox p{margin-top:10px;font-size:13px}
+.mtop{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.mtop>button{flex:1 1 auto;justify-content:center}.mtop>.go{flex-basis:100%}@media(min-width:641px){.mtop>button,.mtop>.go{flex:0 0 auto}}.mreview b{display:inline-block;min-width:22px;border-radius:11px;background:#d9463c;color:#fff;font-size:12px;padding:1px 6px;margin-left:4px}
+.mtiles{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+button.mtile{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;min-height:150px;padding:14px;border:1px solid var(--line);border-radius:18px;text-align:left;background:var(--card)}
+button.mtile.new{border-style:dashed}button.mtile.new .mstate{color:var(--mute)}
+button.mtile.todo{border:2px solid #f0bd3a}.mtile.todo .mstate{background:#f0bd3a;color:#231a00;border-radius:20px;padding:3px 10px}
+button.mtile.clean{border:2px solid #2f9e6a}
+button.mtile.done{border:2px solid #2f9e6a;background:color-mix(in srgb,#2f9e6a 18%,var(--card))}
+.mtile .mno{font:800 26px/1 "Bricolage Grotesque",Figtree,sans-serif}.mname_{font-weight:700;line-height:1.3;overflow-wrap:anywhere}.mtile .mute{font-size:12px}.mstate{margin-top:auto;font-size:13px;font-weight:700}
+.mpill{font-size:12px;font-weight:700;border-radius:20px;padding:3px 10px;background:var(--line);white-space:nowrap}.mpill.todo{background:#f0bd3a;color:#231a00}.mpill.done{background:#2f9e6a;color:#fff}
+.mbar{height:8px;border-radius:8px;background:var(--line);margin-top:8px;overflow:hidden}.mbar i{display:block;height:100%;background:#2f9e6a;border-radius:8px}
+.mfig{font-size:13px;margin-top:4px}.mdone{color:#2f9e6a;font-weight:700;margin-top:6px}
+:root[data-theme=ash] .mdone,:root[data-theme=dark] .mdone{color:#7fe0ab}
+.finished{border:1px solid #2f9e6a}.panel.mtopic{border-top:0}.panel.mtopic.finished{border:1px solid #2f9e6a}
+.tries{margin:8px 0 0;padding-left:18px;font-size:14px;line-height:1.5}.tries li{margin-bottom:4px}
+.mpart,.mmiss,.mrest{margin-bottom:12px}
+#mcq details>summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;min-height:32px}#mcq summary::-webkit-details-marker{display:none}
+#mcq details>summary::after{content:"";flex:none;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);rotate:-45deg;transition:rotate .2s}#mcq details[open]>summary::after{rotate:45deg}
+#mcq summary h2{flex:1;min-width:0;margin:0;font-size:20px}summary h2 small{display:block;font:400 13px Figtree,sans-serif;color:var(--mute)}
+.mnote{margin-left:auto;font-size:13px;font-weight:700}.good{color:#2f9e6a;font-style:normal}:root[data-theme=ash] .good,:root[data-theme=dark] .good{color:#7fe0ab}
+.medit{margin-top:10px;font-size:13px;padding:5px 11px}
+#mcq .head+p{margin-bottom:12px}.mgroup{margin-bottom:12px}.mgroup h2{flex:1;min-width:0;margin:0;font-size:19px;line-height:1.3}
+.mcard{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.mcard .mtitle small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.mcard.brief .mleft{margin-top:0}.mcard.brief .mleft>b{display:none}
+.mentry{margin-top:14px;border:1px solid var(--line);border-left:5px solid #f0bd3a;border-radius:16px;padding:12px}.mentry.finished{border:1px solid #2f9e6a;border-left-width:5px}
+.mentry .mtitle{font-size:17px}
+.mleft{margin-top:10px}
+.qrow{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.qn{display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-weight:800;min-width:34px;height:30px;padding:0 7px;border-radius:9px;font-size:14px}
+button.qn{min-width:52px;height:46px;font-size:17px;box-shadow:none}
+.qn.ok{background:#2f9e6a;border-color:#2f9e6a;color:#fff}.qn.no{background:#d9463c;border-color:#d9463c;color:#fff}.qn.maybe{background:#f0bd3a;border-color:#f0bd3a;color:#231a00}
+.msave{width:100%}
+.mtry{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
+.mtryhead{display:flex;align-items:center;gap:8px}.mtryhead .mute{flex:1;font-size:13px}.mtryhead button{font-size:13px;padding:5px 11px}
+.mset{display:grid;grid-template-columns:70px 1fr;gap:8px;align-items:start;margin-top:8px}.mset>span{font-size:13px;line-height:30px;color:var(--mute)}.mset>div{display:flex;flex-wrap:wrap;gap:6px}
+.mfield{display:grid;gap:6px}.mfield>span{font-weight:700}#mparts{display:flex;flex-wrap:wrap;gap:6px}#mparts button{min-width:52px;padding:9px 10px;font-weight:700;box-shadow:none}#mparts button[aria-pressed=true]{background:var(--acc,var(--ink));border-color:transparent;color:var(--card)}
+.mrest .mrow button{flex:none;font-size:13px;padding:5px 11px}
+.sub.waiting{cursor:default;border:1px dashed var(--line)}.sub.waiting:hover{transform:none}div.sub.coresub{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}.sub.coresub.waiting .core{width:100%;height:auto;max-width:240px;opacity:.35}
+.mrow{display:flex;align-items:center;gap:10px;justify-content:space-between;border-top:1px solid var(--line);padding:12px 0}.mrow>div{min-width:0;flex:1}
 .mini.todo{opacity:.65}.mini .addnote{margin-top:8px}
 </style>
 <style>
@@ -148,25 +189,37 @@ body.sided{padding-left:34px}body.sided .top,body.sided main{padding-left:6px}
 .mem{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.mem span{flex:1;min-width:0;overflow-wrap:anywhere}
 .aifine{font-size:11px;padding:4px 16px 12px;margin:0;flex:none}
 </style>
-<nav id="modes" aria-label="Dashboard" hidden><button type="button" data-mode="full" aria-pressed="true">Full papers</button><i aria-hidden="true"></i><button type="button" data-mode="mcq" aria-pressed="false">MCQ</button></nav>
+<dialog id="mrevform" aria-labelledby="mrevtitle">
+<div class="dh"><h2 id="mrevtitle">Review</h2><button class="x" type="button" data-close aria-label="Close">✕</button></div>
+<form class="db stack" id="mrevf">
+<div id="mrevwhere"></div>
+<div class="mgrid" id="mrevcells"></div>
+<p class="mute" id="mrevtally" aria-live="polite"></p>
+<button class="go">Save</button>
+<button type="button" id="mrevdel">Delete try</button>
+</form>
+</dialog>
 <dialog id="mcqform" aria-labelledby="mcqtitle">
 <div class="dh"><h2 id="mcqtitle">Add MCQ practice</h2><button class="x" type="button" data-close aria-label="Close">✕</button></div>
 <form class="db stack" id="mcqf" novalidate>
 <label>Unit<select name="unit"></select></label>
+<div class="mfield"><span>Book part</span><div id="mparts" role="group" aria-label="Book part"></div><input name="part" type="hidden"></div>
 <label>Topic<select name="topic"></select></label>
 <label id="mnewtopic" hidden>New topic name<input name="newtopic" maxlength="80" autocomplete="off"></label>
 <label>Subtopic<select name="subtopic"></select></label>
 <label id="mnewsub" hidden>New subtopic name<input name="newsub" maxlength="80" autocomplete="off"></label>
-<div class="pair"><label>Book part<input name="part" maxlength="20" placeholder="4.1" autocomplete="off"></label><label>Date<input name="date" type="date"></label></div>
 <label>Number of MCQs<input name="total" type="number" inputmode="numeric" min="1" max="500"></label>
-<p class="mute mkey">Tap once for <b class="no"></b> wrong, twice for <b class="maybe"></b> unsure but correct. <b class="ok"></b> Green is correct.</p>
+<p class="mute mkey">1 tap <b class="no"></b> wrong, 2 taps <b class="maybe"></b> unsure</p>
 <div class="mgrid" id="mcells"></div>
 <p class="mute" id="mtally" aria-live="polite"></p>
+<label>Date<input name="date" type="date"></label>
 <p class="mute" id="mcqerr" role="alert"></p>
 <button class="go">Save</button>
+<button type="button" id="mcqdel" hidden>Delete</button>
 </form>
 </dialog>
 <header class="top"><button id="home" hidden>‹ Subjects</button><div class="seg who" id="who" role="group" aria-label="Whose dashboard" hidden></div><div class="tools"><button id="theme" type="button"></button><button type="button" id="collbtn" aria-label="Collection" title="Collection" hidden>🎁</button><button id="inboxbtn" aria-label="Open inbox" hidden>💬<b id="badge" hidden></b></button><button class="ava" id="avatar" aria-label="Open profile" hidden></button></div></header>
+<nav id="modes" aria-label="Dashboard" hidden><button type="button" data-mode="full" aria-pressed="true">Full papers</button><i aria-hidden="true"></i><button type="button" data-mode="mcq" aria-pressed="false">MCQ</button></nav>
 <p class="banner" id="banner" hidden></p>
 <main>
 <section id="login" class="view panel empty"><h1>For us ♥️</h1><p class="mute" id="status" role="status">Loading…</p><button class="go" id="signin" hidden>Sign in with Google</button></section>
@@ -1279,21 +1332,45 @@ function renderChooser(){
 
 /* ===== MCQ: unit > topic > subtopic, marked question by question like the paper MCQs ===== */
 const MCQ_UNITS={
-  physics:['Measurement','Mechanics','Oscillations and waves','Thermal physics','Gravitational fields','Electric fields','Magnetic fields','Current electricity','Electronics','Mechanical properties of matter','Matter and radiation'],
+  physics:['Measurement','Mechanics','Oscillations and waves','Thermal physics','Gravitational fields','Electric fields','Magnetic fields','Current electricity','Electronics','Mechanical properties of matter','Matter and radiation','Optics'],
   chemistry:['Atomic structure','Structure and bonding','Chemical calculations','Gaseous state','Energetics','s, p and d block elements','Basic organic chemistry','Hydrocarbons and halohydrocarbons','Oxygen containing organic compounds','Nitrogen containing organic compounds','Chemical kinetics','Equilibrium','Electrochemistry','Industrial chemistry and pollution']};
 /* built-in topics, listed under 'subject:unit number'. Add the other units here as the lists arrive. */
-const MCQ_TOPICS={'physics:4':['උෂ්ණත්වමිතිය','ඝන ද්‍රව්‍යයන්ගේ ප්‍රසාරණය','ද්‍රව ප්‍රසාරණය','වායු හැසිරීම','චාලක වාදය','තාප ගති විද්‍යාව','තාපමිතිය','සංවහනය/සන්නයනය','වාෂ්ප/ආර්ද්‍රතාමිතිය']};
-/* change to true to release the MCQ dashboard */
-const MCQ_OPEN=false;
+const MCQ_TOPICS={
+  'physics:2':['චලිත ප්‍රස්ථාර','නිව්ටන් නියම','කාර්යය, ශක්තිය සහ ජවය','සමතාව','වෘත්ත චලිතය','ද්‍රවස්ථිතිය','භ්‍රමණ චලිතය','ගුරුත්ව කේන්ද්‍රය','ඝර්ෂණය'],
+  'physics:3':['සරල අනුවර්තී චලිතය','තරංග','ස්ථාවර තරංග','නුගැසුම්','ධ්වනිය','නලවල තරංග','ඩොප්ලර් ආචරණය','විද්‍යුත් චුම්බක තරංග'],
+  'physics:4':['උෂ්ණත්වමිතිය','ඝන ද්‍රව්‍යයන්ගේ ප්‍රසාරණය','ද්‍රව ප්‍රසාරණය','වායු හැසිරීම','චාලක වාදය','තාප ගති විද්‍යාව','තාපමිතිය','සංවහනය/සන්නයනය','වාෂ්ප/ආර්ද්‍රතාමිතිය'],
+  'physics:6':['විද්‍යුත් ක්ෂේත්‍ර තීව්‍රතාව','කූලෝම් නියමය','ගවුස් ප්‍රමේයය','විද්‍යුත් විභවය','විද්‍යුත් ශක්තිය','ගෝල පද්ධතිය','ධාරිත්‍රක'],
+  'physics:8':['විද්‍යුත් ධාරාව','ප්‍රතිරෝධය','ඕම් නියමය','විභව බෙදුම','තාපන බලය','කර්චොෆ් නියම','වින්ස්ටන්ට් සේතුව','මීටර් සේතුව','වෝල්ට්මීටරය','විභවමානය','විද්‍යුත් චුම්බක ප්‍රේරණය','අන්‍යෝන්‍ය ප්‍රේරණය'],
+  'physics:9':['අර්ධ සන්නායක','ඩයෝඩ සහ ඍජුකරණය','ට්‍රාන්සිස්ටරය','කාරකාත්මක වර්ධක','තාර්කික ද්වාර'],
+  'physics:10':['ප්‍රත්‍යාස්ථතාව','දුස්ස්‍රාවිතාව','පෘෂ්ඨික ආතතිය'],
+  'physics:12':['වර්තනය','ප්‍රිස්මය තුළින් වර්තනය','කාච තුළින් වර්තනය','ඇස','ප්‍රකාශ උපකරණ']};
+/* units with no topic list yet: practice is added for the unit as one piece */
+const MCQ_WHOLE=['physics:1','physics:5','physics:7','physics:11'];
+/* Optics is unit 12 in saved data. It sits after Waves and shares its number, as 3B. */
+const mcqOrder=sub=>sub==='physics'?[1,2,3,12,4,5,6,7,8,9,10,11]:MCQ_UNITS[sub].map((_,i)=>i+1);
+const uno=(sub,u)=>sub==='physics'&&u===12?'3B':u;
+const partNo=(sub,u)=>sub==='physics'&&u===12?3:u;
+/* false shows Coming soon for the whole MCQ dashboard */
+const MCQ_OPEN=true;
+/* subjects whose MCQ dashboard is ready. Add 'chemistry' when its topics are in. */
+const MCQ_LIVE=['physics'];
 let mode='full',msub=null,medits=null,mcqState=null;
-const munits=new Set();let mnaming=null;
+let mcqAt=0,mcqRev=false,review=null;
+/* taps on question numbers that are not saved yet, by entry id */
+let ticks={};
+/* which folding blocks are open, so a redraw keeps them that way */
+const unfolded=new Set();
+const fold=(key,cls,head,body)=>`<details class="${cls}" data-k="${esc(key)}"${unfolded.has(key)?' open':''}><summary>${head}</summary>${body}</details>`;
+/* how many MCQs each physics unit usually gets in the exam, out of about 50 */
+const MCQ_EXAM={physics:[[2,2],[10,12],[4,6],[5,7],[1,2],[3,4],[1,3],[6,8],[2,3],[3,4],[2,4],[3,3]]};
 try{if(localStorage.getItem('paperMode')==='mcq')mode='mcq'}catch{}
 function setMode(next){
-  mode=next;try{localStorage.setItem('paperMode',next)}catch{}
+  mcqAt=0;mcqRev=false;mode=next;try{localStorage.setItem('paperMode',next)}catch{}
 }
 /* built-in topics plus the ones either of you added */
 function mcqNodes(sub,unit){
   const base=(MCQ_TOPICS[sub+':'+unit]||[]).map((name,i)=>({id:`${sub[0]}${unit}-${i+1}`,name,parent:''}));
+  if(MCQ_WHOLE.includes(sub+':'+unit))base.push({id:`${sub[0]}${unit}-all`,name:'Whole unit',parent:''});
   const added=Object.values(users).flatMap(u=>Object.entries(u?.mcqTopics||{})).filter(([,t])=>t&&t.sub===sub&&t.unit===unit&&t.name)
     .sort((a,b)=>String(a[1].created).localeCompare(String(b[1].created))).map(([id,t])=>({id,name:String(t.name),parent:String(t.parent||''),added:true}));
   return [...base,...added];
@@ -1301,45 +1378,145 @@ function mcqNodes(sub,unit){
 const kids=(nodes,id)=>nodes.filter(n=>n.parent===id);
 const nums=(list,total)=>[...new Set((list||[]).map(Number).filter(n=>Number.isInteger(n)&&n>0&&n<=total))].sort((a,b)=>a-b);
 const mcqList=(uid,sub)=>Object.entries(users[uid]?.mcqs||{}).filter(([,e])=>e&&e.v===2&&MCQ_UNITS[e.sub]?.[e.unit-1]&&e.total>0&&(!sub||e.sub===sub))
-  .map(([id,e])=>{const wrong=nums(e.wrong,e.total);return {...e,id,wrong,unsure:nums(e.unsure,e.total).filter(n=>!wrong.includes(n)),part:String(e.part||''),date:String(e.date||''),right:e.total-wrong.length}})
+  .map(([id,e])=>{
+    let wrong=nums(e.wrong,e.total),unsure=nums(e.unsure,e.total).filter(n=>!wrong.includes(n));
+    const first={date:String(e.date||''),wrong,unsure},tries=[{...first,asked:e.total,got:[],left:wrong.length+unsure.length}];
+    /* a later try only counts for questions that were still open */
+    for(const r of Array.isArray(e.reviews)?e.reviews:[]){
+      const open_=[...wrong,...unsure];if(!open_.length)break;
+      wrong=nums(r.wrong,e.total).filter(n=>open_.includes(n));unsure=nums(r.unsure,e.total).filter(n=>open_.includes(n)&&!wrong.includes(n));
+      tries.push({date:String(r.date||''),wrong,unsure,asked:open_.length,got:open_.filter(n=>!wrong.includes(n)&&!unsure.includes(n)).sort((a,b)=>a-b),left:wrong.length+unsure.length});
+    }
+    const left=wrong.length+unsure.length;
+    return {...e,id,part:String(e.part||''),date:first.date,first,tries,wrong,unsure,left,right:e.total-left};
+  })
   .sort((a,b)=>(a.date+a.created).localeCompare(b.date+b.created));
-const tally=l=>{const t={total:0,right:0,wrong:0,unsure:0};for(const e of l){t.total+=e.total;t.right+=e.right;t.wrong+=e.wrong.length;t.unsure+=e.unsure.length}t.pct=t.total?t.right/t.total*100:null;return t};
+const tally=l=>{const t={total:0,right:0,wrong:0,unsure:0,left:0};for(const e of l){t.total+=e.total;t.right+=e.right;t.left+=e.left;t.wrong+=e.wrong.length;t.unsure+=e.unsure.length}t.pct=t.total?t.right/t.total*100:null;return t};
+/* a unit is full only when every topic has practice and nothing is left to review */
+function mcqUnit(sub,unit,list){
+  const nodes=mcqNodes(sub,unit),leaves=nodes.filter(n=>!kids(nodes,n.id).length),u=list.filter(e=>e.unit===unit),t=tally(u);
+  const tried=leaves.filter(n=>u.some(e=>e.topic===n.id)).length,listed=Boolean(MCQ_TOPICS[sub+':'+unit])||MCQ_WHOLE.includes(sub+':'+unit);
+  let fill=leaves.length&&t.total?t.right/t.total*tried/leaves.length:0;
+  const done=listed&&tried===leaves.length&&t.left===0&&t.total>0;
+  if(!done)fill=Math.min(fill,.95);
+  return {nodes,leaves,u,t,tried,fill,done,listed};
+}
+const share=(sub,unit)=>{const w=MCQ_EXAM[sub]?.[unit-1];return w?(w[0]+w[1])/2:1};
+const shareText=(sub,unit)=>{if(sub==='physics'&&(unit===3||unit===12))return `7–9 with ${unit===3?'Optics':'Waves'}`;const w=MCQ_EXAM[sub]?.[unit-1];return w?`${w[0]===w[1]?w[0]:w[0]+'–'+w[1]} in exam`:''};
+/* the core: one slice per unit, as wide as its share of the exam, growing outwards as it is mastered */
+function core(sub,list,tap){
+  const units=mcqOrder(sub).map(unit=>({unit,name:MCQ_UNITS[sub][unit-1],w:share(sub,unit),...mcqUnit(sub,unit,list)}));
+  const all=units.reduce((t,u)=>t+u.w,0),ready=units.reduce((t,u)=>t+u.w*u.fill,0);
+  const at=(a,r)=>`${(130+r*Math.sin(a)).toFixed(2)} ${(130-r*Math.cos(a)).toFixed(2)}`;
+  const arc=(a,b,r0,r1)=>`M${at(a,r1)}A${r1} ${r1} 0 ${b-a>Math.PI?1:0} 1 ${at(b,r1)}L${at(b,r0)}A${r0} ${r0} 0 ${b-a>Math.PI?1:0} 0 ${at(a,r0)}Z`;
+  let from=0;
+  const mint=`mint-${sub}`;
+  const slices=units.map(u=>{
+    const a=from+.016,b=(from+=u.w/all*Math.PI*2)-.016,mid=(a+b)/2;
+    return `<g class="slice${u.done?' done':''}"${tap?` data-slice="${u.unit}"`:''}><title>${uno(sub,u.unit)}. ${u.name}: ${Math.round(u.fill*100)}%</title><path class="track" d="${arc(a,b,58,108)}"/>${u.fill?`<path class="fill" d="${arc(a,b,58,58+50*u.fill)}"${u.done?` style="fill:url(#${mint})"`:''}/>`:''}${u.done?`<path class="rim" d="M${at(a,112)}A112 112 0 ${b-a>Math.PI?1:0} 1 ${at(b,112)}"/>`:''}<text x="${at(mid,119).split(' ')[0]}" y="${at(mid,119).split(' ')[1]}">${uno(sub,u.unit)}</text></g>`;
+  }).join('');
+  const big=MCQ_EXAM[sub]?fmt(Math.round(ready*10)/10):Math.round(ready/all*100)+'%';
+  return `<svg class="core${units.every(u=>u.done)?' full':''}" viewBox="0 0 260 260" role="img" aria-label="${SUBS[sub][0]}: ${big}${MCQ_EXAM[sub]?' of 50 exam questions':''} mastered"><defs><radialGradient id="${mint}" gradientUnits="userSpaceOnUse" cx="130" cy="130" r="108"><stop offset=".5" stop-color="#1f7a5c"/><stop offset=".85" stop-color="#4fcf9b"/><stop offset="1" stop-color="#c9ffe6"/></radialGradient></defs><circle class="orbit" cx="130" cy="130" r="128"/><circle class="hub" cx="130" cy="130" r="50"/>${slices}<text class="big" x="130" y="128">${big}</text><text class="clbl" x="130" y="148">${MCQ_EXAM[sub]?'of 50 exam MCQs':'mastered'}</text></svg>`;
+}
 const mcqColor=sub=>sub==='physics'?'--phys':'--chem';
-const mcqName=e=>{const nodes=mcqNodes(e.sub,e.unit),n=nodes.find(x=>x.id===e.topic),up=n?.parent&&nodes.find(x=>x.id===n.parent);return `unit ${e.unit} ${MCQ_UNITS[e.sub][e.unit-1]}, ${up?up.name+' > ':''}${n?n.name:'removed topic'}${e.part?` (part ${e.part})`:''}`};
+const mcqName=e=>{const nodes=mcqNodes(e.sub,e.unit),n=nodes.find(x=>x.id===e.topic),up=n?.parent&&nodes.find(x=>x.id===n.parent);return `unit ${uno(e.sub,e.unit)} ${MCQ_UNITS[e.sub][e.unit-1]}, ${up?up.name+' > ':''}${n?n.name:'removed topic'}${e.part?` (part ${e.part})`:''}`};
 const counts=t=>`<span class="mcounts"><b class="ok" title="Correct">${t.right-t.unsure}</b><b class="maybe" title="Unsure but correct">${t.unsure}</b><b class="no" title="Wrong">${t.wrong}</b></span>`;
 const cellState=(e,n)=>e.wrong.includes(n)?'no':e.unsure.includes(n)?'maybe':'ok';
 const cellLabel={ok:'correct',no:'wrong',maybe:'unsure but correct'};
-function entryHTML(e){
-  return `<div class="mentry"><div class="mhead"><b>${e.part?`Part ${esc(e.part)}`:'Practice'}</b><span class="mute">${esc(e.date)}, ${e.right} of ${e.total} correct</span>${mine()?`<button type="button" data-medit="${esc(e.id)}">Edit</button><button type="button" data-mdel="${esc(e.id)}" aria-label="Delete">✕</button>`:''}</div>
-<div class="mgrid small">${Array.from({length:e.total},(_,i)=>{const s=cellState(e,i+1);return `<i class="${s}" title="${i+1} ${cellLabel[s]}">${i+1}</i>`}).join('')}</div></div>`;
+const ordinal=n=>n+(n%10===1&&n%100!==11?'st':n%10===2&&n%100!==12?'nd':n%10===3&&n%100!==13?'rd':'th');
+const day=d=>{const t=new Date(d+'T00:00');return isNaN(t)?d:t.toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
+const inOrder=(...l)=>l.flat().sort((a,b)=>a-b);
+const chips=(list,state,label)=>list.length?`<div class="mset"><span>${label}</span><div>${list.map(n=>`<i class="qn ${state}">${n}</i>`).join('')}</div></div>`:'';
+const topicName=e=>{const nodes=mcqNodes(e.sub,e.unit),n=nodes.find(x=>x.id===e.topic),up=n?.parent&&nodes.find(x=>x.id===n.parent);return esc(up?up.name+' › ':'')+esc(n?.name||'Removed topic')};
+/* only the questions that are still open. Tapping them marks this try. */
+function openHTML(e){
+  if(!e.left)return `<p class="mdone">✓ All reviewed and done</p>`;
+  const list=inOrder(e.wrong,e.unsure),was=n=>e.wrong.includes(n)?'no':'maybe';
+  if(!mine())return `<div class="mleft"><b>${e.left} left</b><div class="qrow">${list.map(n=>`<i class="qn ${was(n)}">${n}</i>`).join('')}</div></div>`;
+  const now=ticks[e.id]||{},got=list.filter(n=>now[n]==='ok').length;
+  return `<div class="mleft"><b>${e.left} left, tap the correct ones</b>
+<div class="qrow">${list.map(n=>{const s=now[n]||was(n);return `<button type="button" class="qn ${s}" data-tick="${esc(e.id)}|${n}" aria-label="Question ${n}, ${cellLabel[s]}">${s==='ok'?'✓ ':''}${n}</button>`}).join('')}</div>
+${ticks[e.id]?`<button type="button" class="go msave" data-msave="${esc(e.id)}">Save ${ordinal(e.tries.length+1)} try</button>`:''}</div>`;
 }
-const nameRow=(key,label)=>mnaming===key?`<form class="mname" data-key="${key}"><input maxlength="80" placeholder="${label}" aria-label="${label}" required><button class="go">Add</button><button type="button" data-mcancel>Cancel</button></form>`:'';
-function nodeHTML(node,nodes,l,unit){
-  const sub=kids(nodes,node.id),own=l.filter(e=>e.topic===node.id),under=l.filter(e=>e.topic===node.id||sub.some(k=>k.id===e.topic));
-  const used=Object.values(users).some(u=>Object.values(u?.mcqs||{}).some(e=>e&&e.topic===node.id));
-  return `<div class="mtopic${node.parent?' child':''}"><div class="mline"><span class="mtitle">${esc(node.name)}</span>${under.length?counts(tally(under)):'<span class="mute">Not done yet</span>'}</div>
-${mine()?`<div class="mactions">${sub.length?'':`<button type="button" data-madd="${unit}|${node.id}">＋ Practice</button>`}${node.parent?'':`<button type="button" data-mname="${unit}|${node.id}">＋ Subtopic</button>`}${node.added&&!used&&!sub.length&&users[me]?.mcqTopics?.[node.id]?`<button type="button" data-mtdel="${node.id}">Remove</button>`:''}</div>`:''}
-${nameRow(unit+'|'+node.id,'Subtopic name')}${own.map(entryHTML).join('')}${sub.map(k=>nodeHTML(k,nodes,l,unit)).join('')}</div>`;
+function tryRow(e,t,i){
+  const missed=t.wrong.length+t.unsure.length;
+  return fold(`t:${e.id}:${i}`,'mtry',`<b>${ordinal(i+1)} try</b><span class="mute">${day(t.date)}</span><span class="mnote${missed?'':' good'}">${missed?`${missed} missed`:'all correct'}</span>`,
+    `${i?chips(t.got,'ok','Got right'):''}${chips(t.wrong,'no','Wrong')}${chips(t.unsure,'maybe','Unsure')}${!i&&!missed?'<div class="mute">No mistakes.</div>':''}${mine()?`<button type="button" class="medit" data-medit="${esc(e.id)}|${i}">✎ Edit</button>`:''}`);
 }
+const entryHTML=e=>`<div class="mentry${e.left?'':' finished'}"><div class="mline"><span class="mtitle">${topicName(e)}</span><span class="mute mfig">${e.total} MCQs</span></div>
+${openHTML(e)}${e.tries.map((t,i)=>tryRow(e,t,i)).join('')}</div>`;
+/* one block for each book part, with the topics practised from it */
+function partsHTML(x,unit){
+  const order=x.nodes.flatMap(n=>n.parent?[]:[n.id,...kids(x.nodes,n.id).map(k=>k.id)]),at=id=>order.indexOf(id);
+  const parts=[...new Set(x.u.map(e=>e.part))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
+  return parts.map(part=>{
+    const list=x.u.filter(e=>e.part===part).sort((a,b)=>at(a.topic)-at(b.topic)),t=tally(list);
+    return fold(`p:${msub}:${unit}:${part}`,`panel mpart${t.left?'':' finished'}`,`<h2>${part?`Part ${esc(part)}`:'No part'}<small>${list.length} ${list.length===1?'topic':'topics'}</small></h2>${pill(t,true)}`,
+      `${list.map(entryHTML).join('')}${mine()?`<button type="button" class="addnote" data-madd="${unit}||${esc(part)}">＋ Add topic</button>`:''}`);
+  }).join('');
+}
+/* the Review and Missed pages: one folding block for each unit, then one card for each topic */
+function byUnit(list,key,note,card){
+  const units=mcqOrder(msub).filter(u=>list.some(e=>e.unit===u));
+  return units.map(u=>{
+    const own=list.filter(e=>e.unit===u),nodes=mcqNodes(msub,u),order=nodes.flatMap(n=>n.parent?[]:[n.id,...kids(nodes,n.id).map(k=>k.id)]);
+    own.sort((a,b)=>a.part.localeCompare(b.part,undefined,{numeric:true})||order.indexOf(a.topic)-order.indexOf(b.topic));
+    const body=own.map(card).join('');
+    return units.length===1?`<div class="panel mgroup"><div class="mline"><h2><small>Unit ${uno(msub,u)}</small>${MCQ_UNITS[msub][u-1]}</h2><span class="mpill">${note(own)}</span></div>${body}</div>`
+      :fold(`${key}:${msub}:${u}`,'panel mgroup',`<h2><small>Unit ${uno(msub,u)}</small>${MCQ_UNITS[msub][u-1]}</h2><span class="mpill${key==='v'?' todo':''}">${note(own)}</span>`,body);
+  }).join('');
+}
+const topicHead=(e,note)=>`<div class="mline"><span class="mtitle">${topicName(e)}${e.part?`<small>Part ${esc(e.part)}</small>`:''}</span><span class="mute mfig">${note}</span></div>`;
+function missedPage(list){
+  const missed=list.filter(e=>e.first.wrong.length+e.first.unsure.length);
+  const row=(t,i)=>{const n=inOrder(t.wrong,t.unsure);return `<div class="mset"><span>${ordinal(i+1)} try</span><div>${n.map(q=>`<i class="qn ${t.wrong.includes(q)?'no':'maybe'}">${q}</i>`).join('')||'<em class="good">all correct</em>'}</div></div>`};
+  return `<div class="head"><h1>Missed questions</h1></div>${missed.length?`<p class="mute mkey"><b class="no"></b> wrong <b class="maybe"></b> unsure</p>`:''}${
+    byUnit(missed,'x',own=>`${own.length} ${own.length===1?'topic':'topics'}`,e=>`<div class="mcard">${topicHead(e,`${e.total} MCQs`)}${e.tries.map(row).join('')}</div>`)||`<div class="panel"><p class="mute">${list.length?'Nothing missed':'Nothing here yet'}</p></div>`}`;
+}
+function restHTML(x,unit){
+  const rest=x.leaves.filter(n=>!x.u.some(e=>e.topic===n.id));if(!rest.length)return '';
+  const label=n=>{const up=n.parent&&x.nodes.find(y=>y.id===n.parent);return esc(up?up.name+' › ':'')+esc(n.name)};
+  const used=n=>Object.values(users).some(u=>Object.values(u?.mcqs||{}).some(e=>e&&e.topic===n.id));
+  return fold(`r:${msub}:${unit}`,'panel mrest',`<h2>Not practised yet<small>${rest.length} ${rest.length===1?'topic':'topics'}</small></h2>`,rest.map(n=>`<div class="mrow"><div>${label(n)}</div>${mine()?`<button type="button" data-madd="${unit}|${n.id}">＋ Add</button>${n.added&&!used(n)&&users[me]?.mcqTopics?.[n.id]?`<button type="button" data-mtdel="${n.id}" aria-label="Remove topic">✕</button>`:''}`:''}</div>`).join(''));
+}
+const pill=(t,any)=>!any?'<span class="mpill">Not started</span>':t.left?`<span class="mpill todo">${t.left} to review</span>`:'<span class="mpill done">✓ All correct</span>';
+const where=e=>`<b>${topicName(e)}</b><div class="mute">Unit ${uno(e.sub,e.unit)} ${MCQ_UNITS[e.sub][e.unit-1]}${e.part?`, part ${esc(e.part)}`:''}</div>`;
+/* everything still open, ready to tick */
+function reviewPage(list){
+  const open_=list.filter(e=>e.left);
+  return `<div class="head"><h1>Review</h1></div>${open_.length&&mine()?'<p class="mute">Tap the correct ones.</p>':''}${
+    byUnit(open_,'v',own=>`${tally(own).left} left`,e=>`<div class="mcard brief">${topicHead(e,`${e.left} left`)}${openHTML(e)}</div>`)||`<div class="panel finished"><p class="mdone">${list.length?'✓ All reviewed and done':'Nothing here yet'}</p></div>`}`;
+}
+const reviewButton=left=>`<button type="button" class="mreview" data-mreviews>Review${left?` <b>${left}</b>`:''}</button>`;
+const missedButton='<button type="button" data-mmissed>Missed questions</button>';
 function renderMcq(){
   const el=$('mcq');
   if(!MCQ_OPEN){msub=null;el.innerHTML='<div class="panel empty soon"><h1>Coming soon</h1><p class="mute">MCQ practice by unit, from past paper books.</p></div>';return}
+  if(msub&&!MCQ_LIVE.includes(msub))msub=null;
   if(!msub){
-    el.innerHTML=`<h1>${mine()?`Hi ${esc(nameOf(me))}, which MCQs today?`:`${esc(nameOf(viewing))}'s MCQs`}</h1><p class="mute">Each flask fills to the share of questions answered right.</p><div class="subs">${['physics','chemistry'].map(k=>{
-      const c=mcqColor(k),l=mcqList(viewing,k),t=tally(l),y=144-(t.pct??8)*1.3,units=new Set(l.map(e=>e.unit)).size;
-      return `<button class="sub" data-msub="${k}" style="--c:var(${c})"><svg viewBox="0 0 120 150" aria-hidden="true"><clipPath id="mclip-${k}"><path d="${FLASK}Z"/></clipPath><g clip-path="url(#mclip-${k})"><g class="level mlevel" style="transform:translateY(${motion?150:y}px)" data-y="${y}"><path class="wave" d="M0 0q15-7 30 0t30 0t30 0t30 0t30 0t30 0V160H0Z" fill="var(${c})" opacity=".8"/></g></g><path d="${FLASK}" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-<h2>${SUBS[k][0]}</h2><span class="num">${t.pct==null?'–':fmt(t.pct)+'%'}</span><span class="mute">${l.length?`${t.total} questions, ${units} of ${MCQ_UNITS[k].length} units`:'No practice yet'}</span></button>`}).join('')}</div>`;
-    requestAnimationFrame(()=>requestAnimationFrame(()=>el.querySelectorAll('.mlevel').forEach(g=>g.style.transform=`translateY(${g.dataset.y}px)`)));
+    el.innerHTML=`<h1>${mine()?`Hi ${esc(nameOf(me))}, which MCQs today?`:`${esc(nameOf(viewing))}'s MCQs`}</h1><div class="subs">${['physics','chemistry'].map(k=>{
+      if(!MCQ_LIVE.includes(k))return `<div class="sub coresub waiting" style="--c:var(${mcqColor(k)})">${core(k,[])}<h2>${SUBS[k][0]}</h2><span class="mute">Coming soon</span></div>`;
+      const l=mcqList(viewing,k),t=tally(l);
+      return `<button class="sub coresub" data-msub="${k}" style="--c:var(${mcqColor(k)})">${core(k,l)}<h2>${SUBS[k][0]}</h2><span class="mute">${l.length?t.left?`${t.left} to review`:`${t.total} done, all correct`:'No practice yet'}</span></button>`}).join('')}</div>`;
     return;
   }
-  const l=mcqList(viewing,msub),typed=el.querySelector('.mname input')?.value;
-  el.innerHTML=`<div class="head"><h1>${SUBS[msub][0]} MCQ</h1>${mine()?'<button class="go" type="button" data-madd="">＋ Add practice</button>':''}</div>
-<p class="mute mkey"><b class="ok"></b> correct <b class="maybe"></b> unsure but correct <b class="no"></b> wrong</p>
-${MCQ_UNITS[msub].map((name,i)=>{
-    const unit=i+1,u=l.filter(e=>e.unit===unit),t=tally(u),shown=munits.has(msub+unit),nodes=mcqNodes(msub,unit);
-    return `<section class="panel munit"><button type="button" class="mtoggle" data-munit="${unit}" aria-expanded="${shown}"><span class="mno">${unit}</span><span class="mtitle">${name}<small class="mute">${u.length?`${t.right} of ${t.total} correct`:nodes.length?`${kids(nodes,'').length} topics`:'No topics yet'}</small></span>${u.length?counts(t):''}<span class="mchev" aria-hidden="true">${shown?'−':'＋'}</span></button>
-${shown?`<div class="mbody">${kids(nodes,'').map(n=>nodeHTML(n,nodes,u,unit)).join('')||'<p class="mute">No topics here yet.</p>'}${mine()?`<button type="button" class="addnote" data-mname="${unit}|">＋ New topic</button>`:''}${nameRow(unit+'|','Topic name')}</div>`:''}</section>`}).join('')}`;
-  const input=el.querySelector('.mname input');if(input){input.value=typed||'';input.focus()}
+  const l=mcqList(viewing,msub);
+  const add=unit=>mine()?`<button class="go" type="button" data-madd="${unit}">＋ Add practice</button>`:'';
+  if(mcqRev)el.innerHTML=(mcqRev==='missed'?missedPage:reviewPage)(mcqAt?l.filter(e=>e.unit===mcqAt):l);
+  else if(!mcqAt){
+    el.innerHTML=`<div class="head"><h1>${SUBS[msub][0]} MCQ</h1></div><div class="mtop">${add('')}${reviewButton(tally(l).left)}${missedButton}</div>
+<div class="panel corebox">${core(msub,l,true)}</div>
+<div class="mtiles">${mcqOrder(msub).map(unit=>{
+      const name=MCQ_UNITS[msub][unit-1],x=mcqUnit(msub,unit,l);
+      const state=x.done?'done':!x.t.total?'new':x.t.left?'todo':'clean';
+      return `<button type="button" class="mtile ${state}" data-munit="${unit}"><span class="mno">${uno(msub,unit)}</span><span class="mname_">${name}</span><span class="mute">${shareText(msub,unit)}</span><span class="mstate">${x.done?'✓ Completed':state==='todo'?`${x.t.left} to review`:state==='clean'?`${x.tried} of ${x.leaves.length} topics done`:'Not started'}</span></button>`}).join('')}</div>`;
+  }else{
+    const x=mcqUnit(msub,mcqAt,l),name=MCQ_UNITS[msub][mcqAt-1];
+    el.innerHTML=`<div class="head"><h1>${name}</h1></div><p class="mute">Unit ${uno(msub,mcqAt)}${shareText(msub,mcqAt)?`, ${shareText(msub,mcqAt)}`:''}</p>
+<div class="mtop">${add(mcqAt)}${reviewButton(x.t.left)}${missedButton}</div>
+${x.done?'<div class="panel finished"><p class="mdone">✓ All reviewed and done</p></div>':''}
+${partsHTML(x,mcqAt)}${restHTML(x,mcqAt)}`;
+  }
 }
 /* one entry per field, so two devices never overwrite each other's lists */
 function putField(box,id,value){
@@ -1357,11 +1534,11 @@ function addTopic(sub,unit,parent,name){
 }
 /* the same checks for the form and for Felix */
 function mcqClean(x){
-  if(!MCQ_UNITS[x.sub])return {error:'MCQ practice is for Physics or Chemistry.'};
+  if(!MCQ_LIVE.includes(x.sub))return {error:'Only Physics MCQ is open. Chemistry is coming soon.'};
   if(!MCQ_UNITS[x.sub][x.unit-1])return {error:'Choose a unit.'};
   const nodes=mcqNodes(x.sub,x.unit),node=nodes.find(n=>n.id===x.topic);
   if(!node)return {error:'Choose a topic.'};
-  if(kids(nodes,node.id).length)return {error:'This topic has subtopics. Choose one.'};
+  if(kids(nodes,node.id).length&&!x.keep)return {error:'Choose a subtopic.'};
   const total=Math.round(Number(x.total));
   if(!(total>=1&&total<=500))return {error:'Enter how many questions there are (1 to 500).'};
   const wrong=nums(x.wrong,total),unsure=nums(x.unsure,total).filter(n=>!wrong.includes(n));
@@ -1372,37 +1549,56 @@ function mcqClean(x){
 const NEW='+new';
 const draftKey=()=>'paperMcqDraft:'+me+':'+msub;
 function keepDraft(){if(!medits&&mcqState)try{localStorage.setItem(draftKey(),JSON.stringify(mcqState))}catch{}}
+/* a practice saved on a topic before it had subtopics stays where it is */
+const onTopic=()=>Boolean(medits)&&users[me]?.mcqs?.[medits]?.topic===mcqState.topic;
 function formLists(){
   const f=$('mcqf'),m=mcqState,nodes=mcqNodes(m.sub,m.unit),tops=kids(nodes,''),option=(v,t)=>`<option value="${esc(v)}">${esc(t)}</option>`;
   if(m.topic!==NEW&&!tops.some(n=>n.id===m.topic))m.topic=tops[0]?.id||NEW;
   const subs=m.topic===NEW?[]:kids(nodes,m.topic);
-  if(m.subtopic!==NEW&&!subs.some(n=>n.id===m.subtopic))m.subtopic=subs[0]?.id||'';
+  if(m.subtopic!==NEW&&!subs.some(n=>n.id===m.subtopic)&&!(m.subtopic===''&&onTopic()))m.subtopic=subs[0]?.id||'';
   f.topic.innerHTML=tops.map(n=>option(n.id,n.name)).join('')+option(NEW,'＋ New topic');f.topic.value=m.topic;
-  f.subtopic.innerHTML=(subs.length?'':option('','No subtopic'))+subs.map(n=>option(n.id,n.name)).join('')+option(NEW,'＋ New subtopic');f.subtopic.value=m.subtopic;
+  f.subtopic.innerHTML=(subs.length&&!onTopic()?'':option('','None'))+subs.map(n=>option(n.id,n.name)).join('')+option(NEW,'＋ New subtopic');f.subtopic.value=m.subtopic;
   $('mnewtopic').hidden=m.topic!==NEW;$('mnewsub').hidden=m.subtopic!==NEW;
 }
+/* the book part follows the unit: unit 3 offers 3.1, 3.2 and so on */
+function formParts(){
+  const m=mcqState,no=partNo(m.sub,m.unit),minor=p=>String(p).startsWith(no+'.')?Math.round(Number(String(p).split('.')[1]))||0:0;
+  const used=Object.keys(users).flatMap(id=>mcqList(id,m.sub)).filter(e=>e.unit===m.unit).map(e=>e.part);
+  if(!m.part)m.part=mcqList(me,m.sub).filter(e=>e.unit===m.unit&&minor(e.part)).at(-1)?.part||no+'.1';
+  const last=Math.max(m.parts||4,minor(m.part),...used.map(minor));
+  const list=Array.from({length:last},(_,i)=>`${no}.${i+1}`);if(!list.includes(m.part))list.unshift(m.part);
+  $('mparts').innerHTML=list.map(v=>`<button type="button" data-part="${esc(v)}" aria-pressed="${v===m.part}">${esc(v)}</button>`).join('')+`<button type="button" data-part="+" aria-label="More parts">＋</button>`;
+  $('mcqf').part.value=m.part;
+}
+$('mparts').onclick=e=>{
+  const b=e.target.closest('[data-part]');if(!b)return;const m=mcqState;
+  if(b.dataset.part==='+'){m.parts=$('mparts').children.length;m.part=partNo(m.sub,m.unit)+'.'+m.parts}else m.part=b.dataset.part;
+  formParts();keepDraft();
+};
 function formGrid(){
   const m=mcqState,total=Math.min(500,Math.max(0,Math.round(Number(m.total))||0)),wrong=nums(m.wrong,total),unsure=nums(m.unsure,total);
   $('mcells').innerHTML=Array.from({length:total},(_,i)=>{const s=cellState({wrong,unsure},i+1);return `<button type="button" class="${s}" data-cell="${i+1}" aria-label="Question ${i+1}, ${cellLabel[s]}">${i+1}</button>`}).join('');
-  $('mtally').innerHTML=total?`<b>${total-wrong.length}</b> correct, <b>${unsure.length}</b> of them unsure, <b>${wrong.length}</b> wrong`:'Enter the number of MCQs to get the boxes.';
+  $('mtally').innerHTML=total?`<b>${wrong.length}</b> wrong, <b>${unsure.length}</b> unsure`:'';
 }
-function mcqOpen(id,unit,topic){
+function mcqOpen(id,unit,topic,part){
   const f=$('mcqf'),old=id?mcqList(me).find(e=>e.id===id):null;
   medits=old?.id||null;f.reset();$('mcqerr').textContent='';
   let saved=null;if(!old&&!topic)try{saved=JSON.parse(localStorage.getItem(draftKey()))}catch{}
   const last=mcqList(me,msub).at(-1);
-  mcqState=saved||{sub:msub,unit:old?.unit||Number(unit)||last?.unit||1,topic:'',subtopic:'',newtopic:'',newsub:'',part:old?.part||(!old&&last?.part)||'',date:old?.date||today(),total:old?.total||'',wrong:old?[...old.wrong]:[],unsure:old?[...old.unsure]:[]};
+  if(part||(unit&&saved&&saved.unit!==Number(unit)))saved=null;
+  mcqState=saved||{sub:msub,unit:old?.unit||Number(unit)||last?.unit||1,topic:'',subtopic:'',newtopic:'',newsub:'',part:old?.part||part||'',date:old?.date||today(),total:old?.total||'',wrong:old?[...old.first.wrong]:[],unsure:old?[...old.first.unsure]:[]};
   const node=mcqNodes(mcqState.sub,mcqState.unit).find(n=>n.id===(old?.topic||topic));
   if(node){mcqState.topic=node.parent||node.id;mcqState.subtopic=node.parent?node.id:''}
-  $('mcqtitle').textContent=`${old?'Edit':'Add'} ${SUBS[msub][0]} practice`;
-  f.unit.innerHTML=MCQ_UNITS[msub].map((n,i)=>`<option value="${i+1}">${i+1}. ${n}</option>`).join('');
+  $('mcqtitle').textContent=old?'Edit 1st try':'Add practice';
+  $('mcqdel').hidden=!old;
+  f.unit.innerHTML=mcqOrder(msub).map(u=>`<option value="${u}">${uno(msub,u)}. ${MCQ_UNITS[msub][u-1]}</option>`).join('');
   for(const k of ['unit','part','date','total','newtopic','newsub'])f[k].value=mcqState[k];
-  formLists();formGrid();open($('mcqform'));
+  formLists();formParts();formGrid();open($('mcqform'));
 }
 $('mcqf').oninput=e=>{
   const k=e.target.name;if(!k||!mcqState)return;
   mcqState[k]=k==='unit'?Number(e.target.value):e.target.value;
-  if(k==='unit'){mcqState.topic=mcqState.subtopic=''}
+  if(k==='unit'){mcqState.topic=mcqState.subtopic=mcqState.part='';mcqState.parts=0;formParts()}
   if(k==='topic')mcqState.subtopic='';
   if(k==='unit'||k==='topic'||k==='subtopic')formLists();
   if(k==='total')formGrid();
@@ -1422,34 +1618,100 @@ $('mcqf').onsubmit=e=>{
   if(m.subtopic===NEW&&!m.newsub.trim())return fail('Type the new subtopic name.');
   const total=Math.round(Number(m.total));
   if(!(total>=1&&total<=500))return fail('Enter how many questions there are (1 to 500).');
-  if(m.topic!==NEW&&m.subtopic===''&&kids(mcqNodes(m.sub,m.unit),m.topic).length)return fail('Choose a subtopic.');
+  if(m.topic!==NEW&&m.subtopic===''&&!onTopic()&&kids(mcqNodes(m.sub,m.unit),m.topic).length)return fail('Choose a subtopic.');
   const top=m.topic===NEW?addTopic(m.sub,m.unit,'',m.newtopic):m.topic;
   const topic=m.subtopic===NEW?addTopic(m.sub,m.unit,top,m.newsub):m.subtopic||top;
-  const r=mcqClean({...m,topic,created:old?.created});
+  if(!medits&&mcqList(me,m.sub).some(x=>x.unit===m.unit&&x.topic===topic&&x.part===m.part))return fail(`Already added to ${m.part}. Use Review or Edit.`);
+  const r=mcqClean({...m,topic,created:old?.created,keep:onTopic()});
+  const later=medits&&users[me]?.mcqs?.[medits]?.reviews;
+  if(r.entry&&later)r.entry.reviews=carry(later,old.first,r.entry,0);
   if(r.error)return fail(r.error);
   if(!medits)try{localStorage.removeItem(draftKey())}catch{}
-  mcqState=null;munits.add(r.entry.sub+r.entry.unit);
+  mcqState=null;mcqAt=r.entry.unit;mcqRev=false;unfolded.add(`p:${r.entry.sub}:${r.entry.unit}:${r.entry.part}`);
   close($('mcqform'));putMcq(medits||newId(),r.entry);toast('Saved');
 };
+/* a question newly marked wrong or unsure stays open in the tries after it */
+function carry(reviews,before,after,from){
+  const had=[...before.wrong,...before.unsure],fresh=k=>after[k].filter(n=>!had.includes(n));
+  if(!after.wrong.length&&!after.unsure.length)return reviews.slice(0,from);
+  return reviews.map((r,i)=>i<from?r:{...r,wrong:[...new Set([...(r.wrong||[]),...fresh('wrong')])],unsure:[...new Set([...(r.unsure||[]),...fresh('unsure')])]});
+}
+$('mcqdel').onclick=()=>{const id=medits;mcqState=null;close($('mcqform'));removeMcq(id)};
 function removeMcq(id){
   const kept=users[me]?.mcqs?.[id];if(!kept)return;
   putMcq(id,null);toast('Practice deleted','Undo',()=>putMcq(id,kept));
 }
+/* change a try that is already saved (2nd or later) */
+function tryOpen(id,i){
+  const e=mcqList(me).find(x=>x.id===id),t=e?.tries[i];if(!t)return;
+  const before=e.tries[i-1],asked=inOrder(before.wrong,before.unsure);
+  review={id,i,asked,before,was:Object.fromEntries(asked.map(n=>[n,before.wrong.includes(n)?'no':'maybe']))};
+  review.now=Object.fromEntries(asked.map(n=>[n,t.wrong.includes(n)?'no':t.unsure.includes(n)?'maybe':'ok']));
+  $('mrevtitle').textContent=`Edit ${ordinal(i+1)} try`;$('mrevwhere').innerHTML=where(e);
+  reviewGrid();open($('mrevform'));
+}
+function reviewGrid(){
+  $('mrevcells').innerHTML=review.asked.map(n=>`<button type="button" class="${review.now[n]}" data-cell="${n}" aria-label="Question ${n}, ${cellLabel[review.now[n]]}">${n}</button>`).join('');
+  const got=review.asked.filter(n=>review.now[n]==='ok').length;
+  $('mrevtally').innerHTML=`<b>${got}</b> right, <b>${review.asked.length-got}</b> left`;
+}
+const nextState=(now,was)=>now===was?'ok':now==='ok'?(was==='no'?'maybe':'no'):was;
+$('mrevcells').onclick=e=>{
+  const b=e.target.closest('[data-cell]');if(!b)return;const n=+b.dataset.cell;
+  review.now[n]=nextState(review.now[n],review.was[n]);
+  reviewGrid();$('mrevcells').querySelector(`[data-cell="${n}"]`).focus();
+};
+const setReviews=(id,reviews)=>putMcq(id,{...users[me].mcqs[id],reviews});
+$('mrevdel').onclick=()=>{
+  const {id,i}=review,raw=users[me].mcqs[id];close($('mrevform'));
+  setReviews(id,raw.reviews.filter((_,k)=>k!==i-1));toast('Try removed','Undo',()=>putMcq(id,raw));
+};
+/* returns how many are still left after saving the try */
+function saveTry(id,wrong,unsure){
+  const raw=users[me]?.mcqs?.[id];if(!raw)return null;
+  putMcq(id,{...raw,reviews:[...(raw.reviews||[]),{date:today(),wrong,unsure}]});
+  const e=mcqList(me).find(x=>x.id===id);return e?e.left:null;
+}
+$('mrevf').onsubmit=e=>{
+  e.preventDefault();
+  const pick=s=>review.asked.filter(n=>review.now[n]===s),{id,i}=review,raw=users[me]?.mcqs?.[id];
+  close($('mrevform'));if(!raw)return;
+  const after={wrong:pick('no'),unsure:pick('maybe')},list=raw.reviews.map((r,k)=>k===i-1?{...r,...after}:r);
+  const old=mcqList(me).find(x=>x.id===id).tries[i];
+  setReviews(id,carry(list,old,after,i));toast('Saved');
+};
+function tick(id,n){
+  const e=mcqList(me).find(x=>x.id===id);if(!e)return;
+  const was=e.wrong.includes(n)?'no':'maybe',now={...ticks[id]},s=nextState(now[n]||was,was);
+  if(s===was)delete now[n];else now[n]=s;
+  if(Object.keys(now).length)ticks[id]=now;else delete ticks[id];
+  motion=false;render();$('mcq').querySelector(`[data-tick="${CSS.escape(id)}|${n}"]`)?.focus({preventScroll:true});
+}
+function saveTicks(id){
+  const e=mcqList(me).find(x=>x.id===id),now=ticks[id];if(!e||!now)return;
+  const state=n=>now[n]||(e.wrong.includes(n)?'no':'maybe'),pick=s=>inOrder(e.wrong,e.unsure).filter(n=>state(n)===s);
+  const wrong=pick('no'),unsure=pick('maybe');delete ticks[id];
+  const left=saveTry(id,wrong,unsure);
+  if(left!=null)toast(left?`Saved. ${left} still left.`:'All reviewed and done');
+}
+const mcqMove=()=>{ticks={};motion=true;render();scrollTo(0,0);animate()};
+function mcqBack(){
+  if(mcqRev)mcqRev=false;else if(mcqAt)mcqAt=0;else msub=null;
+  mcqMove();
+}
+$('mcq').addEventListener('toggle',e=>{const k=e.target.dataset?.k;if(k)unfolded[e.target.open?'add':'delete'](k)},true);
 $('mcq').addEventListener('click',e=>{
+  const slice=e.target.closest('[data-slice]');if(slice){mcqAt=+slice.dataset.slice;return mcqMove()}
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
-  if(d.msub){msub=d.msub;mnaming=null;motion=true;render();scrollTo(0,0);animate()}
-  else if(d.munit){const k=msub+d.munit;munits.has(k)?munits.delete(k):munits.add(k);mnaming=null;motion=false;render()}
+  if(d.msub){msub=d.msub;mcqAt=0;mcqRev=false;mcqMove()}
+  else if(d.munit){mcqAt=+d.munit;mcqMove()}
+  else if('mreviews' in d){mcqRev='review';mcqMove()}
+  else if('mmissed' in d){mcqRev='missed';mcqMove()}
   else if('madd' in d)mcqOpen(null,...d.madd.split('|'));
-  else if(d.medit)mcqOpen(d.medit);
-  else if(d.mdel)removeMcq(d.mdel);
-  else if(d.mname){mnaming=d.mname;motion=false;render()}
-  else if('mcancel' in d){mnaming=null;motion=false;render()}
+  else if(d.medit){const [id,i]=d.medit.split('|');+i?tryOpen(id,+i):mcqOpen(id)}
+  else if(d.tick){const [id,n]=d.tick.split('|');tick(id,+n)}
+  else if(d.msave)saveTicks(d.msave);
   else if(d.mtdel){const kept=users[me].mcqTopics[d.mtdel];putField('mcqTopics',d.mtdel,null);toast('Topic removed','Undo',()=>putField('mcqTopics',d.mtdel,kept))}
-});
-$('mcq').addEventListener('submit',e=>{
-  e.preventDefault();const [unit,parent]=e.target.dataset.key.split('|'),name=e.target.querySelector('input').value;
-  if(!name.trim())return;
-  mnaming=null;addTopic(msub,Number(unit),parent,name);motion=false;render();
 });
 $('modes').onclick=e=>{
   const to=e.target.closest('[data-mode]')?.dataset.mode;if(!to||(to===mode&&!(mode==='full'?current:msub)))return;
@@ -1499,8 +1761,8 @@ function render(){
   if(!me)return;
   papers=(all[viewing]||[]).filter(p=>p.subject===(current==='physics'?'physics':'chemistry'));mpapers=mall[viewing]||[];
   const mcq=mode==='mcq';
-  avatar();$('login').hidden=true;$('chooser').hidden=mcq||!!current;$('subject').hidden=mcq||!current;$('mcq').hidden=!mcq;$('home').hidden=!(mcq?msub:current);
-  $('modes').hidden=false;$('modes').dataset.on=mode;document.body.classList.add('sided');for(const b of $('modes').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.mode===mode);
+  avatar();$('login').hidden=true;$('chooser').hidden=mcq||!!current;$('subject').hidden=mcq||!current;$('mcq').hidden=!mcq;$('home').hidden=!(mcq?msub:current);$('home').textContent=mcq&&(mcqAt||mcqRev)?'‹ Back':'‹ Subjects';
+  $('modes').hidden=false;$('modes').dataset.on=mode;for(const b of $('modes').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.mode===mode);
   for(const id of['who','holobtn','inboxbtn','avatar'])$(id).hidden=false;holoRestore();$('collbtn').hidden=!herId();
   $('who').innerHTML=`<button data-view="${esc(me)}" aria-pressed="${mine()}">${picOf(me)?face(me):''}Me</button>`+(partnerId?`<button data-view="${esc(partnerId)}" aria-pressed="${!mine()}">${picOf(partnerId)?face(partnerId):''}${esc(nameOf(partnerId))}</button>`:'<button disabled>Partner not joined</button>');
   $('banner').hidden=mine();$('banner').textContent=mine()?'':`Viewing ${nameOf(viewing)}'s marks (view only)`;
@@ -1663,7 +1925,7 @@ $('form').addEventListener('input',e=>{const t=e.target;
 $('form').onsubmit=e=>e.preventDefault();
 $('form').onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();next()}};
 $('next').onclick=next;$('back').onclick=()=>{step--;renderForm()};
-$('home').onclick=()=>{if(mode!=='mcq')return go(null);msub=null;motion=true;render();scrollTo(0,0);animate()};
+$('home').onclick=()=>{if(mode!=='mcq')return go(null);mcqBack()};
 $('avatar').onclick=()=>{
   $('pname').value=nameOf(viewing);$('pnote').value=users[me]?.welcomeForPartner||'';$('pmsg').textContent='';
   $('prtitle').textContent=mine()?'Your profile':`${nameOf(viewing)}'s profile`;
@@ -2224,7 +2486,7 @@ function studentData(uid,keep=25){
   for(const sub of ['physics','chemistry']){
     const l=mcqList(uid,sub);if(!l.length)continue;const t=tally(l);
     out.push(`### ${SUBS[sub][0]} MCQ practice by unit and topic (past paper books, separate from full papers): ${t.right} of ${t.total} correct, ${t.unsure} of those unsure`,
-      ...l.slice(-keep).map(e=>`- [id ${e.id}] ${mcqName(e)}: ${e.right}/${e.total} on ${e.date}${e.wrong.length?'; wrong '+e.wrong.join(','):''}${e.unsure.length?'; unsure but correct '+e.unsure.join(','):''}`));
+      ...l.slice(-keep).map(e=>`- [id ${e.id}] ${mcqName(e)}: ${e.right}/${e.total} now right after ${e.tries.length} tries, first on ${e.date}${e.wrong.length?'; still wrong '+e.wrong.join(','):''}${e.unsure.length?'; still unsure '+e.unsure.join(','):''}`));
   }
   return out.join('\n');
 }
@@ -2302,7 +2564,9 @@ const ACTIONS=[
   tool('update_paper','Change one of this person\'s own papers: marks, notes, wrong numbers, practicals, date or name. Only send what changes.',
     {subject:SUBJECT,paper:PAPER,new_name:str('New name'),...PAPER_FIELDS,remove:{type:'array',items:{type:'string'},description:'Questions whose mark should be removed'}}),
   tool('add_mcq','Save MCQ practice for one topic or subtopic from their past paper book. This is not a full paper. Only use numbers they told you.',
-    {subject:str('Subject',['physics','chemistry']),unit:{type:'number',description:'Unit number'},topic:str('Topic name'),subtopic:str('Subtopic name, if any'),part:str('Book part such as 4.1'),total:{type:'number',description:'Number of questions'},wrong:{type:'array',items:{type:'number'},description:'Wrong question numbers'},unsure:{type:'array',items:{type:'number'},description:'Question numbers they were unsure of but got right'},date:str('Date as YYYY-MM-DD')},['subject','unit','topic','total']),
+    {subject:str('Subject',['physics','chemistry']),unit:{type:'number',description:'Unit number. Only Physics is open. Physics Optics is 12. Units 1, 5, 7 and 11 have the topic "Whole unit"'},topic:str('Topic name'),subtopic:str('Subtopic name, if any'),part:str('Book part such as 4.1'),total:{type:'number',description:'Number of questions'},wrong:{type:'array',items:{type:'number'},description:'Wrong question numbers'},unsure:{type:'array',items:{type:'number'},description:'Question numbers they were unsure of but got right'},date:str('Date as YYYY-MM-DD')},['subject','unit','topic','total']),
+  tool('review_mcq','Save another try at the wrong and unsure questions of one MCQ practice entry. Only use what they told you.',
+    {id:str('The entry id from the data'),got_right:{type:'array',items:{type:'number'},description:'Question numbers they got right this time'},unsure:{type:'array',items:{type:'number'},description:'Question numbers still unsure'}},['id','got_right']),
   tool('delete_mcq','Delete one of this person\'s own MCQ practice entries. First call it without confirmed, ask them, and only after they say yes call it again with confirmed true.',{id:str('The entry id from the data'),confirmed:{type:'boolean'}},['id']),
   tool('delete_paper','Delete one of this person\'s own papers. First call it without confirmed, ask them to confirm, and only after they say yes call it again with confirmed true.',
     {subject:SUBJECT,paper:PAPER,confirmed:{type:'boolean'}}),
@@ -2474,6 +2738,7 @@ function unsend(){
 }
 function addMcq(a){
   const unit=Math.round(Number(a.unit)),total=Math.round(Number(a.total));
+  if(a.subject==='chemistry')return nope('Chemistry MCQ is coming soon.');
   if(!MCQ_UNITS[a.subject]?.[unit-1])return nope('Ask which subject and unit number.');
   if(!(total>=1&&total<=500))return nope('Ask how many questions there were.');
   if(!String(a.topic||'').trim())return nope('Ask which topic.');
@@ -2482,6 +2747,14 @@ function addMcq(a){
   if(r.error)return nope(r.error);
   putMcq(newId(),r.entry);
   return said(`Saved ${SUBS[a.subject][0]} MCQ, ${mcqName(r.entry)}: ${total-r.entry.wrong.length} of ${total}`);
+}
+function reviewMcq(a){
+  const e=mcqList(me).find(x=>x.id===a.id);if(!e)return nope('There is no such practice entry of theirs.');
+  if(!e.left)return nope('Nothing is left to review there.');
+  const got=nums(a.got_right,e.total),unsure=nums(a.unsure,e.total).filter(n=>!got.includes(n));
+  const open_=[...e.wrong,...e.unsure];
+  const left=saveTry(e.id,open_.filter(n=>!got.includes(n)&&!unsure.includes(n)&&(e.wrong.includes(n))),open_.filter(n=>!got.includes(n)&&(unsure.includes(n)||e.unsure.includes(n))));
+  return said(`Saved the try for ${mcqName(e)}: ${left} still left`);
 }
 function deleteMcq(a){
   const e=mcqList(me).find(x=>x.id===a.id);if(!e)return nope('There is no such practice entry of theirs.');
@@ -2494,7 +2767,8 @@ function goPlace(a){
   if(!uid)return nope('Their partner has not signed in yet.');
   if(place==='mcq'){
     document.querySelectorAll('dialog[open]').forEach(d=>d.close());
-    setMode('mcq');viewing=uid;current=null;if(!MCQ_OPEN){msub=null;render();sig=signature();return said('Opened the MCQ page. It says coming soon.')}msub=MCQ_UNITS[a.subject]?a.subject:null;if(msub&&Number(a.unit))munits.add(msub+Number(a.unit));motion=true;render();sig=signature();
+    setMode('mcq');viewing=uid;current=null;if(!MCQ_OPEN){msub=null;render();sig=signature();return said('Opened the MCQ page. It says coming soon.')}msub=MCQ_LIVE.includes(a.subject)?a.subject:null;mcqAt=msub&&MCQ_UNITS[msub][Number(a.unit)-1]?Number(a.unit):0;motion=true;render();sig=signature();
+    if(a.subject==='chemistry')return said('Opened the MCQ page. Chemistry MCQ is coming soon.');
     return said(`Opened the ${msub?SUBS[msub][0]+' ':''}MCQ dashboard`);
   }
   if(place==='charts'||place==='notes'||place==='paper'||place==='question'||place==='add_paper_form')if(mode!=='full'){setMode('full');current=null}
@@ -2579,6 +2853,7 @@ async function runTool(name,args,alive){
     if(name==='add_paper')return addPaper(a);
     if(name==='add_mcq')return addMcq(a);
     if(name==='delete_mcq')return deleteMcq(a);
+    if(name==='review_mcq')return reviewMcq(a);
     if(name==='update_paper')return updatePaper(a);
     if(name==='delete_paper')return deleteOne(a);
     if(name==='site_action')return await siteAction(a);
@@ -3582,7 +3857,7 @@ api.start(state=>{
     online=false;msgSig='';
     document.querySelectorAll('dialog[open]').forEach(d=>d.close());
     endVoice();delivered=false;announced=false;aiRun++;aiBusy=false;brainClose();
-    me=viewing=current=partnerId=attach=null;ready=false;users={};all={};mall={};msgs=[];sig='';shown=new Set();known=new Set();msub=null;$('modes').hidden=$('mcq').hidden=true;document.body.classList.remove('sided');
+    me=viewing=current=partnerId=attach=null;ready=false;users={};all={};mall={};msgs=[];sig='';shown=new Set();known=new Set();msub=null;$('modes').hidden=$('mcq').hidden=true;
     if(state.error)return loginScreen(explain(state.error),state.error!=='setup/no-config');
     if(state.status==='loading')return loginScreen('Loading…',false);
     return loginScreen(state.status==='denied'?'That account is not allowed, or the database rules are not published yet.':'Sign in with your own Google account.',true);
