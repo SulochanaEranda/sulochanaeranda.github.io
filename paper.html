@@ -49,11 +49,19 @@ textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(
 <style>#theme{width:46px;height:46px;padding:0;font-size:20px;flex:none}.tools{margin-left:auto}
 .qsec{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px}.qsec b{width:84px;font-size:13px;color:var(--mute)}.qsec button{padding:6px 14px}.qsec button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--on)}</style>
 <style>
-#modes{display:flex;justify-content:center;align-items:center;gap:18px;max-width:980px;margin:0 auto;padding:6px 16px 0;min-height:44px}
-#modes button{border:0;border-radius:8px;padding:4px 6px;box-shadow:none;background-color:transparent;background-image:linear-gradient(90deg,var(--mute),var(--ink) 50%,var(--mute));background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;font:800 17px/1.3 "Bricolage Grotesque",Figtree,sans-serif;letter-spacing:.02em;white-space:nowrap;opacity:.45;transition:font-size .35s var(--ease),opacity .35s}
-#modes button[aria-pressed=true]{font-size:25px;opacity:1;animation:sheen 5s ease-in-out infinite alternate}
+#modes{position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:5;width:62px;display:flex;flex-direction:column;align-items:center;gap:12px}
+#modes button{border:0;border-radius:8px;padding:4px 2px;box-shadow:none;background-color:transparent;background-image:linear-gradient(90deg,var(--mute),var(--ink) 50%,var(--mute));background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;font:800 12px/1.2 "Bricolage Grotesque",Figtree,sans-serif;letter-spacing:.02em;text-align:center;opacity:.45;transition:font-size .35s var(--ease),opacity .35s}
+#modes button[aria-pressed=true]{font-size:16px;opacity:1;animation:sheen 5s ease-in-out infinite alternate}
 #modes button:hover{opacity:1}
-#modes i{width:64px;height:1px;background:linear-gradient(90deg,transparent,var(--ink),transparent);opacity:.55}
+#modes i{width:40px;height:1px;background:linear-gradient(90deg,transparent,var(--ink),transparent);opacity:.55}
+body.sided{padding-left:56px}body.sided .top,body.sided main{padding-left:8px;padding-right:12px}
+@media(min-width:1240px){
+  body.sided{padding-left:0}body.sided .top,body.sided main{padding-left:16px;padding-right:16px}
+  #modes{left:max(0px,calc((100vw - 980px)/2 - 160px));width:130px;align-items:flex-end;gap:12px}
+  #modes button{font-size:15px;text-align:right;white-space:nowrap}
+  #modes button[aria-pressed=true]{font-size:21px}
+  #modes i{width:110px;background:linear-gradient(90deg,transparent,var(--ink))}
+}
 @keyframes sheen{from{background-position:0 0}to{background-position:100% 0}}
 #mcqf select{display:block;width:100%;margin-top:4px;border-radius:12px;background:var(--bg);font-size:16px}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -91,7 +99,7 @@ textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(
 button.sub.coresub{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}button.sub.coresub .core{width:100%;height:auto;max-width:240px}
 .corebox{text-align:center}.corebox p{margin-top:10px;font-size:13px}
 .mtop{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.mtop>button{flex:1 1 auto;justify-content:center}.mtop>.go{flex-basis:100%}@media(min-width:641px){.mtop>button,.mtop>.go{flex:0 0 auto}}.mreview b{display:inline-block;min-width:22px;border-radius:11px;background:#d9463c;color:#fff;font-size:12px;padding:1px 6px;margin-left:4px}
-.mtiles{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.mtiles{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(124px,1fr))}
 button.mtile{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:4px;min-height:150px;padding:14px;border:1px solid var(--line);border-radius:18px;text-align:left;background:var(--card)}
 button.mtile.new{border-style:dashed}button.mtile.new .mstate{color:var(--mute)}
 button.mtile.todo{border:2px solid #f0bd3a}.mtile.todo .mstate{background:#f0bd3a;color:#231a00;border-radius:20px;padding:3px 10px}
@@ -1762,7 +1770,7 @@ function render(){
   papers=(all[viewing]||[]).filter(p=>p.subject===(current==='physics'?'physics':'chemistry'));mpapers=mall[viewing]||[];
   const mcq=mode==='mcq';
   avatar();$('login').hidden=true;$('chooser').hidden=mcq||!!current;$('subject').hidden=mcq||!current;$('mcq').hidden=!mcq;$('home').hidden=!(mcq?msub:current);$('home').textContent=mcq&&(mcqAt||mcqRev)?'‹ Back':'‹ Subjects';
-  $('modes').hidden=false;$('modes').dataset.on=mode;for(const b of $('modes').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.mode===mode);
+  $('modes').hidden=false;$('modes').dataset.on=mode;document.body.classList.add('sided');for(const b of $('modes').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.mode===mode);
   for(const id of['who','holobtn','inboxbtn','avatar'])$(id).hidden=false;holoRestore();$('collbtn').hidden=!herId();
   $('who').innerHTML=`<button data-view="${esc(me)}" aria-pressed="${mine()}">${picOf(me)?face(me):''}Me</button>`+(partnerId?`<button data-view="${esc(partnerId)}" aria-pressed="${!mine()}">${picOf(partnerId)?face(partnerId):''}${esc(nameOf(partnerId))}</button>`:'<button disabled>Partner not joined</button>');
   $('banner').hidden=mine();$('banner').textContent=mine()?'':`Viewing ${nameOf(viewing)}'s marks (view only)`;
@@ -3857,7 +3865,7 @@ api.start(state=>{
     online=false;msgSig='';
     document.querySelectorAll('dialog[open]').forEach(d=>d.close());
     endVoice();delivered=false;announced=false;aiRun++;aiBusy=false;brainClose();
-    me=viewing=current=partnerId=attach=null;ready=false;users={};all={};mall={};msgs=[];sig='';shown=new Set();known=new Set();msub=null;$('modes').hidden=$('mcq').hidden=true;
+    me=viewing=current=partnerId=attach=null;ready=false;users={};all={};mall={};msgs=[];sig='';shown=new Set();known=new Set();msub=null;$('modes').hidden=$('mcq').hidden=true;document.body.classList.remove('sided');
     if(state.error)return loginScreen(explain(state.error),state.error!=='setup/no-config');
     if(state.status==='loading')return loginScreen('Loading…',false);
     return loginScreen(state.status==='denied'?'That account is not allowed, or the database rules are not published yet.':'Sign in with your own Google account.',true);
