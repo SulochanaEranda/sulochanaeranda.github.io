@@ -229,7 +229,14 @@ button.qn{min-width:52px;height:46px;font-size:17px;box-shadow:none}
 <button type="button" id="mcqdel" hidden>Delete</button>
 </form>
 </dialog>
-<header class="top"><button id="home" hidden>‹ Subjects</button><div class="seg who" id="who" role="group" aria-label="Whose dashboard" hidden></div><div class="tools"><button id="theme" type="button"></button><button type="button" id="collbtn" aria-label="Collection" title="Collection" hidden>🎁</button><button id="inboxbtn" aria-label="Open inbox" hidden>💬<b id="badge" hidden></b></button><button class="ava" id="avatar" aria-label="Open profile" hidden></button></div></header>
+<dialog id="music" aria-labelledby="mutitle">
+<div class="muhead"><h2 id="mutitle">Music</h2><button type="button" id="muclose" aria-label="Close">✕</button></div>
+<div class="munow"><b id="muname">Nothing playing</b><input type="range" id="museek" min="0" max="1000" value="0" aria-label="Position"><div class="muctl"><button type="button" id="mushuf" aria-pressed="false" aria-label="Shuffle">🔀</button><button type="button" id="muprev" aria-label="Previous">⏮</button><button type="button" id="muplay" class="go" aria-label="Play">▶</button><button type="button" id="munext" aria-label="Next">⏭</button><label class="muvol" aria-label="Volume">🔈<input type="range" id="muvol" min="0" max="100" value="60"></label></div></div>
+<ul id="mulist"></ul>
+<p class="mute" id="mumsg" role="status"></p>
+<label class="muadd">＋ Add songs<input type="file" id="mufile" accept="audio/*,.mp3,.m4a,.aac,.ogg,.opus,.wav,.flac" multiple hidden></label>
+</dialog>
+<header class="top"><button id="home" hidden>‹ Subjects</button><div class="seg who" id="who" role="group" aria-label="Whose dashboard" hidden></div><div class="tools"><button id="theme" type="button"></button><button type="button" id="collbtn" aria-label="Collection" title="Collection" hidden>🎁</button><button type="button" id="musicbtn" aria-label="Music" title="Music" hidden>🎵</button><button id="inboxbtn" aria-label="Open inbox" hidden>💬<b id="badge" hidden></b></button><button class="ava" id="avatar" aria-label="Open profile" hidden></button></div></header>
 <nav id="modes" aria-label="Dashboard" hidden><button type="button" data-mode="full" aria-pressed="true">Full papers</button><i aria-hidden="true"></i><button type="button" data-mode="mcq" aria-pressed="false">MCQ</button></nav>
 <p class="banner" id="banner" hidden></p>
 <main>
@@ -428,7 +435,19 @@ button{transition:background-color .2s,color .2s,border-color .2s,transform .12s
 .top{position:sticky;top:0;z-index:5;background:var(--bg)}.tools{display:flex;gap:8px;align-items:center;margin-left:auto}
 .who{background:var(--card);position:relative}.who button{display:flex;align-items:center;gap:6px;white-space:nowrap}
 .who img{width:22px;height:22px;border-radius:50%;object-fit:cover}
-#inboxbtn,#collbtn{position:relative;width:46px;height:46px;padding:0;font-size:20px;flex:none}
+#musicbtn.on{box-shadow:0 0 0 2px var(--acc)}
+#music{padding:18px;gap:12px}#music:not([open]){display:none}
+.muhead{display:flex;justify-content:space-between;align-items:center}.muhead h2{margin:0}
+.munow{display:flex;flex-direction:column;gap:10px;background:var(--bg);border-radius:20px;padding:14px}.munow b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+.munow input{width:100%;accent-color:var(--acc);margin:0;padding:0}
+.muctl{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap}.muctl button{width:46px;height:46px;padding:0;flex:none}.muctl button[aria-pressed=true]{background:var(--acc);color:var(--on)}
+.muvol{display:flex;align-items:center;gap:6px;width:100%;margin:0}
+#mulist{list-style:none;margin:0;padding:0;overflow:auto;min-height:60px;flex:1 1 auto}#mulist li{display:flex;gap:6px;align-items:center}
+#mulist .pick{flex:1;min-width:0;text-align:left;border:0;box-shadow:none;background:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mulist [aria-current=true] .pick{color:var(--acc);font-weight:800}
+#mulist .del{border:0;background:none;box-shadow:none;opacity:.5;flex:none}#mulist .del.sure{opacity:1;color:#e5484d}
+.muadd{cursor:pointer;text-align:center;border-radius:999px;padding:11px;background:var(--bg);font-weight:700;margin:0}
+#mumsg:empty{display:none}
+#inboxbtn,#collbtn,#musicbtn{position:relative;width:46px;height:46px;padding:0;font-size:20px;flex:none}
 #badge{position:absolute;top:-4px;right:-4px;background:var(--bad);color:var(--on);border-radius:99px;min-width:20px;font-size:11px;line-height:20px;animation:pop .4s var(--ease)}
 .banner{max-width:948px;margin:0 auto;padding:8px 16px;border-radius:14px;background:var(--card);text-align:center}
 @media(max-width:560px){.top{flex-wrap:wrap}.who{order:3;width:100%;display:flex}.who button{flex:1;justify-content:center;max-width:none}}
@@ -1774,7 +1793,7 @@ function render(){
   const mcq=mode==='mcq';
   avatar();$('login').hidden=true;$('chooser').hidden=mcq||!!current;$('subject').hidden=mcq||!current;$('mcq').hidden=!mcq;$('home').hidden=!(mcq?msub:current);$('home').textContent=mcq&&(mcqAt||mcqRev)?'‹ Back':'‹ Subjects';
   $('modes').hidden=false;$('modes').dataset.on=mode;document.body.classList.add('sided');for(const b of $('modes').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.mode===mode);
-  for(const id of['who','holobtn','inboxbtn','avatar'])$(id).hidden=false;holoRestore();$('collbtn').hidden=!herId();
+  for(const id of['who','holobtn','musicbtn','inboxbtn','avatar'])$(id).hidden=false;holoRestore();$('collbtn').hidden=!herId();
   $('who').innerHTML=`<button data-view="${esc(me)}" aria-pressed="${mine()}">${picOf(me)?face(me):''}Me</button>`+(partnerId?`<button data-view="${esc(partnerId)}" aria-pressed="${!mine()}">${picOf(partnerId)?face(partnerId):''}${esc(nameOf(partnerId))}</button>`:'<button disabled>Partner not joined</button>');
   $('banner').hidden=mine();$('banner').textContent=mine()?'':`Viewing ${nameOf(viewing)}'s marks (view only)`;
   $('welcome').textContent=mine()?api.welcomeForMe():'';
@@ -2589,7 +2608,7 @@ const ACTIONS=[
   tool('delete_paper','Delete one of this person\'s own papers. First call it without confirmed, ask them to confirm, and only after they say yes call it again with confirmed true.',
     {subject:SUBJECT,paper:PAPER,confirmed:{type:'boolean'}}),
   tool('site_action','Change something on the site.',
-    {action:str('What to do',['dark_mode','light_mode','ash_mode','close_windows','turn_off_hologram','download_backup','set_my_name','set_partner_name','set_welcome_note_for_partner']),value:str('The new name or note, when needed')},['action']),
+    {action:str('What to do',['dark_mode','light_mode','ash_mode','close_windows','turn_off_hologram','music_play','music_pause','music_next','music_previous','download_backup','set_my_name','set_partner_name','set_welcome_note_for_partner']),value:str('The new name or note, or the song name for music_play, when needed')},['action']),
   tool('forget','Forget something you remembered about this person.',{about:str('A few words of the thing to forget')},['about'])].filter(t=>MCQ_OPEN||!t.name.endsWith('_mcq'));
 const WEB_TOOL=tool('web_search','Search the internet for current information.',{query:str('What to search for')},['query']);
 const LIVE_TOOLS=[tool('look_at_screen','Read the text now visible on their screen.'),WEB_TOOL,tool('remember','Save one lasting fact about the person for future talks.',{fact:str('One short sentence')},['fact']),...ACTIONS];
@@ -2915,6 +2934,7 @@ async function siteAction(a){
   const value=String(a.value||'').trim();
   switch(a.action){
     case 'dark_mode':case 'light_mode':case 'ash_mode':{const t=a.action.split('_')[0];setTheme(t);return said(`${{dark:'Night',light:'Light',ash:'Cinematic ash'}[t]} mode is on`)}
+    case 'music_play':case 'music_pause':case 'music_next':case 'music_previous':return musicByFelix(a.action.slice(6),a.value);
     case 'close_windows':document.querySelectorAll('dialog[open]').forEach(d=>d.close());return said('Closed');
     case 'turn_off_hologram':keepHolo(false);setTimeout(endVoice,call?2500:0);return said('The hologram will close');
     case 'download_backup':api.downloadBackup();return said('Downloaded the backup');
@@ -3931,6 +3951,127 @@ $('orb').onclick=()=>{
   if(c.mode==='speak'){c.stopped=true;c.turn++;hush(c);c.talking=false;listen(c)}
   else if(c.mode==='listen'&&c.clip.length)answer(c);
 };
+/* ===== Music: your own songs, kept private behind the worker; it drops low while Felix talks ===== */
+const MU_URL=LIVE_URL.replace(/\/$/,'')+'/music';
+const muPref=(()=>{try{return JSON.parse(localStorage.getItem('paperMusic'))||{}}catch{return {}}})();
+const muKeep=()=>{try{localStorage.setItem('paperMusic',JSON.stringify(muPref))}catch{}};
+const mu=new Audio();
+/* iPhones ignore an audio element's volume, so there the level goes through Web Audio */
+const muFixed=(()=>{const a=new Audio();a.volume=.5;return a.volume!==.5})();
+let songs=[],muAt='',muUrl='',muGain=null,muCtx=null,muLevel=null,muRun=0,muSure='',muWant=false;
+const muTitle=n=>n.replace(/\.[^.]+$/,'').replace(/_/g,' ');
+const muSay=t=>$('mumsg').textContent=t||'';
+async function muFetch(path,options={}){
+  const r=await fetch(MU_URL+path,{...options,headers:{Authorization:'Bearer '+await api.idToken(),...options.headers}});
+  if(r.ok)return r;
+  let why='';try{why=(await r.json()).error}catch{}
+  throw Error(r.status===503||r.status===405?'Music storage isn’t set up yet.':why||`Music didn’t answer (${r.status})`);
+}
+/* a song is downloaded once, then kept on this device */
+async function muBlob(song){
+  const key=`${MU_URL}/${encodeURIComponent(song.name)}?s=${song.size}`;
+  let box;try{box=await caches.open('paper-music');const hit=await box.match(key);if(hit)return await hit.blob()}catch{}
+  const r=await muFetch('/'+encodeURIComponent(song.name));
+  try{await box.put(key,r.clone())}catch{}
+  return r.blob();
+}
+/* must run inside a tap, or phones refuse to start sound later */
+function muUnlock(){
+  if(muFixed&&!muCtx){muCtx=new AudioContext();muGain=muCtx.createGain();muCtx.createMediaElementSource(mu).connect(muGain).connect(muCtx.destination)}
+  muCtx?.resume();
+  if(!mu.src){mu.src='data:audio/wav;base64,UklGRiYAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQIAAAAAAA==';mu.play().catch(()=>{})}
+}
+function muVolume(){
+  const want=(muPref.vol??60)/100*(call?.12:1);
+  muLevel=muLevel===null?want:muLevel+(want-muLevel)*.35;
+  if(muGain)muGain.gain.value=muLevel;else mu.volume=Math.min(1,Math.max(0,muLevel));
+}
+setInterval(()=>{if(!mu.paused)muVolume()},100);
+async function muPlay(name=muAt||muPref.last||songs[0]?.name){
+  const song=songs.find(s=>s.name===name)||songs[0];if(!song)return false;
+  muWant=true;const run=++muRun;
+  try{
+    if(muAt!==song.name){
+      mu.pause();muAt=muPref.last=song.name;muKeep();muSay('Loading…');muDraw();
+      const blob=await muBlob(song);if(run!==muRun)return false;
+      URL.revokeObjectURL(muUrl);muUrl=URL.createObjectURL(blob);mu.src=muUrl;muSay('');
+    }
+    muCtx?.resume();muLevel=null;muVolume();await mu.play();muDraw();return true;
+  }catch(e){
+    if(run!==muRun)return false;
+    muSay(e.name==='NotAllowedError'?'Tap play to start.':e.message);muDraw();return false;
+  }
+}
+function muPause(){muWant=false;muRun++;mu.pause();muDraw()}
+function muStep(by){
+  if(!songs.length)return Promise.resolve(false);
+  const i=songs.findIndex(s=>s.name===muAt);
+  let n=(i+by+songs.length)%songs.length;
+  if(muPref.shuffle&&by>0&&songs.length>1)do n=Math.floor(Math.random()*songs.length);while(n===i);
+  return muPlay(songs[n].name);
+}
+function muDraw(){
+  const on=!mu.paused&&muWant;
+  $('muname').textContent=muAt?muTitle(muAt):'Nothing playing';
+  $('muplay').textContent=on?'⏸':'▶';$('muplay').setAttribute('aria-label',on?'Pause':'Play');
+  $('musicbtn').classList.toggle('on',on);
+  $('mushuf').setAttribute('aria-pressed',!!muPref.shuffle);
+  $('mulist').innerHTML=songs.map((s,i)=>`<li aria-current="${s.name===muAt}"><button type="button" class="pick" data-i="${i}">${esc(muTitle(s.name))}</button><button type="button" class="del${muSure===s.name?' sure':''}" data-del="${i}" aria-label="Remove ${esc(muTitle(s.name))}">${muSure===s.name?'Remove?':'✕'}</button></li>`).join('');
+}
+async function muLoad(){
+  try{
+    songs=(await (await muFetch('')).json()).songs.sort((a,b)=>a.name.localeCompare(b.name));
+    muSay(songs.length?'':'No songs yet.');
+  }catch(e){muSay(e.message)}
+  muDraw();
+}
+$('musicbtn').onclick=()=>{muUnlock();muSure='';open($('music'));muDraw();muLoad()};
+$('muclose').onclick=()=>close($('music'));
+$('muplay').onclick=()=>{muUnlock();if(!mu.paused&&muWant)muPause();else muPlay()};
+$('munext').onclick=()=>{muUnlock();muStep(1)};
+$('muprev').onclick=()=>{muUnlock();muStep(-1)};
+$('mushuf').onclick=()=>{muPref.shuffle=!muPref.shuffle;muKeep();muDraw()};
+$('muvol').value=muPref.vol??60;
+$('muvol').oninput=e=>{muPref.vol=+e.target.value;muKeep();muLevel=null;muVolume()};
+$('museek').oninput=e=>{if(mu.duration&&muAt)mu.currentTime=e.target.value/1000*mu.duration};
+mu.ontimeupdate=()=>{if(mu.duration)$('museek').value=mu.currentTime/mu.duration*1000};
+mu.onended=()=>{if(muWant&&muAt)muStep(1)};
+mu.onpause=mu.onplay=()=>muDraw();
+$('mulist').onclick=async e=>{
+  const b=e.target.closest('button');if(!b)return;muUnlock();
+  if(b.dataset.i)return muPlay(songs[b.dataset.i].name);
+  const song=songs[b.dataset.del];
+  if(muSure!==song.name){muSure=song.name;return muDraw()}
+  muSure='';
+  try{
+    await muFetch('/'+encodeURIComponent(song.name),{method:'DELETE'});
+    if(muAt===song.name){muPause();muAt='';mu.removeAttribute('src')}
+    await muLoad();
+  }catch(err){muSay(err.message)}
+};
+$('mufile').onchange=async e=>{
+  const files=[...e.target.files];e.target.value='';const failed=[];
+  for(const [i,f] of files.entries()){
+    muSay(`Adding ${i+1} of ${files.length}…`);
+    const name=f.name.replace(/[\/\\?#%]+/g,' ').trim().replace(/\s+/g,' ').slice(-180);
+    try{await muFetch('/'+encodeURIComponent(name),{method:'PUT',headers:{'Content-Type':f.type||'audio/mpeg'},body:f})}
+    catch(err){failed.push(`${muTitle(name)}: ${err.message}`)}
+  }
+  await muLoad();if(failed.length)muSay(failed.join(' · '));
+};
+if(navigator.mediaSession)for(const [act,fn] of [['play',()=>muPlay()],['pause',muPause],['nexttrack',()=>muStep(1)],['previoustrack',()=>muStep(-1)]])navigator.mediaSession.setActionHandler(act,fn);
+function musicStop(){muPause();muAt='';songs=[];mu.removeAttribute('src')}
+async function musicByFelix(action,value){
+  if(action==='pause'){muPause();return said('Music paused')}
+  if(!songs.length)await muLoad();
+  if(!songs.length)return nope($('mumsg').textContent||'There are no songs yet. They add them with the 🎵 button.');
+  const q=String(value||'').toLowerCase().trim();
+  const song=q&&songs.find(s=>muTitle(s.name).toLowerCase().includes(q));
+  if(q&&action==='play'&&!song)return nope('No song by that name.',{songs:songs.slice(0,40).map(s=>muTitle(s.name))});
+  const ok=await (action==='next'?muStep(1):action==='previous'?muStep(-1):muPlay(song?.name));
+  return ok?said('Playing '+muTitle(muAt)):nope('The phone blocked it. Ask them to tap the 🎵 button and press play once.');
+}
+
 /* if something breaks while you use the site, say what, so it can be fixed */
 function bug(message,line){if(me&&!forHer()&&message&&!/ResizeObserver|AbortError|Transition/i.test(message))toast(`Bug: ${String(message).slice(0,140)}${line?` (line ${line})`:''}`)}
 addEventListener('error',e=>bug(e.message,e.lineno));
@@ -3940,7 +4081,7 @@ api.start(state=>{
   if(state.status!=='ready'){
     online=false;msgSig='';
     document.querySelectorAll('dialog[open]').forEach(d=>d.close());
-    endVoice();delivered=false;announced=false;aiRun++;aiBusy=false;brainClose();
+    endVoice();musicStop();delivered=false;announced=false;aiRun++;aiBusy=false;brainClose();
     me=viewing=current=partnerId=attach=null;ready=false;users={};all={};mall={};msgs=[];sig='';shown=new Set();known=new Set();msub=null;$('modes').hidden=$('mcq').hidden=true;document.body.classList.remove('sided');
     if(state.error)return loginScreen(explain(state.error),state.error!=='setup/no-config');
     if(state.status==='loading')return loginScreen('Loading…',false);
