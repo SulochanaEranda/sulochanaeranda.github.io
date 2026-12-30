@@ -189,12 +189,7 @@ button.qn{min-width:52px;height:46px;font-size:17px;box-shadow:none}
 #login #signin:hover{background:#e6e6ea}
 </style>
 <style>
-body.demo #inboxbtn,body.demo #musicbtn,body.demo #collbtn{display:none!important}
 body.demo #avatar{width:auto;padding:0 16px;border-radius:999px;font-weight:700;font-size:0;white-space:nowrap}body.demo #avatar>*{display:none}body.demo #avatar::after{content:"Sign in";font-size:14px}
-#dftitle small{font-size:12px;font-weight:600;color:var(--mute);margin-left:6px}
-#dflog{display:flex;flex-direction:column;gap:8px;min-height:160px;max-height:38vh;overflow-y:auto}#dflog p{margin:0;padding:10px 14px;border-radius:18px;background:var(--bg);align-self:flex-start;max-width:88%;font-size:14.5px}#dflog p.me{align-self:flex-end;background:var(--acc);color:var(--on)}
-.dfchips{display:flex;flex-wrap:wrap;gap:6px}.dfchips button{font-size:13px;padding:7px 12px}
-#dfform{display:flex;gap:8px}#dfform input{flex:1;min-width:0;margin:0}
 </style>
 </head>
 <body>
@@ -469,13 +464,7 @@ button{transition:background-color .2s,color .2s,border-color .2s,transform .12s
 </dialog>
 <dialog id="demoin" aria-labelledby="ditle">
 <div class="dh"><h2 id="ditle">You’re viewing a demo</h2><button class="x" data-close aria-label="Close">✕</button></div>
-<div class="db stack"><p class="mute">The names and marks here are made up, and nothing you change is saved.</p><button type="button" class="go" id="dgoogle">Continue with Google</button><p class="mute" id="dmsg" role="status"></p></div>
-</dialog>
-<dialog id="demofelix" aria-labelledby="dftitle">
-<div class="dh"><h2 id="dftitle">Felix <small>demo</small></h2><button class="x" data-close aria-label="Close">✕</button></div>
-<div class="db stack"><div id="dflog" aria-live="polite"></div>
-<div class="dfchips"><button type="button" data-q="How am I doing in Physics?">How am I doing?</button><button type="button" data-q="What should I revise?">What should I revise?</button><button type="button" data-q="What can you do?">What can you do?</button></div>
-<form id="dfform"><input id="dfq" maxlength="200" placeholder="Ask Felix" aria-label="Ask Felix" autocomplete="off"><button class="go">Send</button></form></div>
+<div class="db stack"><p><b>Sign-in only works for Mr. Sulochana Eranda and Miss Hiruni Ranathunge.</b></p><p class="mute">Everyone else is welcome to try the demo. The names and marks are made up, Felix is a stand-in, and nothing you change is saved.</p><button type="button" class="go" id="dgoogle">Continue with Google</button><p class="mute" id="dmsg" role="status"></p></div>
 </dialog>
 <dialog id="profile" aria-labelledby="prtitle">
 <div class="dh"><h2 id="prtitle">Your profile</h2><button class="x" data-close aria-label="Close">✕</button></div>
@@ -1468,7 +1457,7 @@ document.addEventListener('click',async e=>{
 const FLASK='M45 8H75M50 8V55L14 128Q8 144 25 144H95Q112 144 106 128L70 55V8';
 function renderChooser(){
   const of=sub=>sorted((all[viewing]||[]).filter(p=>p.subject===sub));
-  $('hello').textContent=mine()?`Hi ${nameOf(me)}, which subject today?`:`${nameOf(viewing)}'s subjects`;
+  $('hello').textContent=mine()?demo?'This is a demo':`Hi ${nameOf(me)}, which subject today?`:`${nameOf(viewing)}'s subjects`;
   $('subs').innerHTML=Object.entries(SUBS).map(([k,[name,c]])=>{
     const m=k==='pure'||k==='applied',list=m?ofPart(k):of(k),v=list.map(m?mscore:p=>score(p).total).filter(x=>x!=null).at(-1);
     return `<button class="sub" data-sub="${k}" style="--c:var(${c})">
@@ -1643,7 +1632,7 @@ function renderMcq(){
   if(!MCQ_OPEN){msub=null;el.innerHTML='<div class="panel empty soon"><h1>Coming soon</h1><p class="mute">MCQ practice by unit, from past paper books.</p></div>';return}
   if(msub&&!MCQ_LIVE.includes(msub))msub=null;
   if(!msub){
-    el.innerHTML=`<h1>${mine()?`Hi ${esc(nameOf(me))}, which MCQs today?`:`${esc(nameOf(viewing))}'s MCQs`}</h1><div class="subs">${['physics','chemistry'].map(k=>{
+    el.innerHTML=`<h1>${mine()?demo?'This is a demo':`Hi ${esc(nameOf(me))}, which MCQs today?`:`${esc(nameOf(viewing))}'s MCQs`}</h1><div class="subs">${['physics','chemistry'].map(k=>{
       if(!MCQ_LIVE.includes(k))return `<div class="sub coresub waiting" style="--c:var(${mcqColor(k)})">${core(k,[])}<h2>${SUBS[k][0]}</h2><span class="mute">Coming soon</span></div>`;
       const l=mcqList(viewing,k),t=tally(l);
       return `<button class="sub coresub" data-msub="${k}" style="--c:var(${mcqColor(k)})">${core(k,l)}<h2>${SUBS[k][0]}</h2><span class="mute">${l.length?t.left?`${t.left} to review`:`${t.total} done, all correct`:'No practice yet'}</span></button>`}).join('')}</div>`;
@@ -2587,7 +2576,7 @@ const CDN='https://www.gstatic.com/firebasejs/13.5.1/';
 const ASKS=['Just chat with me','Where am I weak?','What should I revise next?','Make me a study plan','Which practicals need work?','Tease us a little'];
 let aiSdk=null,aiLog=[],aiBusy=false,aiRun=0;
 let appCheck=null;
-const loadAI=()=>aiSdk||=Promise.all([import(CDN+'firebase-app-check.js'),import(CDN+'firebase-ai.js')]).then(([check,sdk])=>{
+let loadAI=()=>aiSdk||=Promise.all([import(CDN+'firebase-app-check.js'),import(CDN+'firebase-ai.js')]).then(([check,sdk])=>{
   const app=api.myApp();
   appCheck||=check.initializeAppCheck(app,{provider:new check.ReCaptchaEnterpriseProvider(SITE_KEY),isTokenAutoRefreshEnabled:true});
   return {sdk,check,ai:sdk.getAI(app,{backend:new sdk.GoogleAIBackend()})};
@@ -4443,70 +4432,338 @@ function onState(state){
   if($('inbox').open){felixDraw();if(!$('felixv').hidden&&!$('aimem').hidden)memDraw();if(!$('chatlist').hidden)drawChats();backDot()}
   maybeGift();
 }
-/* ===== Demo: what visitors see before signing in. Made-up data, kept in memory, nothing sent anywhere. ===== */
+/* ===== Demo: what visitors see before signing in =====
+   The real screens running on made-up data held in this tab. Nothing is read from or sent to
+   the database, the AI models or the private storage. */
 const cloud={...api};
 let demo=false,sawUser=false;
+const pause=ms=>new Promise(ok=>setTimeout(ok,ms));
+const daysAgo=(d,h=18,m=0)=>{const x=new Date(Date.now()-d*864e5);x.setHours(h,m,0,0);return Math.min(x.getTime(),Date.now()-60000*(d*3+2))};
+const dayOf=d=>new Date(Date.now()-d*864e5).toLocaleDateString('en-CA');
+
+function demoData(){
+  let n=0;
+  const full=(subject,num,ago,marks,extra={})=>({id:'demo'+subject+num,subject,name:'Full paper '+num,date:dayOf(ago),created:dayOf(ago)+'T10:00',marks,qnotes:{},notes:'',wrong:[],...extra});
+  const maths=(part,num,ago,list,qnotes={})=>({id:'demo'+part+num,subject:'maths',part,num,name:(part==='pure'?'Pure':'Applied')+' paper '+num,date:dayOf(ago),created:dayOf(ago)+'T11:00',
+    marks:Object.fromEntries(list.map((v,i)=>[i<10?'s'+(i+1):'e'+(i+1),v]).filter(x=>x[1]!=null)),qnotes});
+  const marks=(mcq,q)=>({mcq,...Object.fromEntries(Object.entries(q).map(([k,v])=>['q'+k,v]))});
+  /* chemistry and physics, climbing over the weeks */
+  const chem=(who,base)=>[58,46,37,29,19,11,4].map((ago,i)=>full('chemistry',i+1,ago+who,marks(base+i*2-(i===3?3:0),{1:48+i*6,2:52+i*5,3:40+i*7,4:55+i*4,5:78+i*9,6:64+i*8,8:70+i*9,9:58+i*8}),
+    i===2?{notes:'Ran out of time on essay B. Start with it next time.',wrong:[7,12,19,33,41],qnotes:{q3:'Mixed up the order of the mechanism.',q5:'Lost marks for missing units.'}}:
+    i===5?{wrong:[9,28,44],qnotes:{mcq:'Equilibrium ones again.',q8:'Good structure, explain the last step better.'}}:{wrong:[3+i,21+i]}));
+  const phys=(who,base)=>[55,43,34,25,16,8,2].map((ago,i)=>full('physics',i+1,ago+who,marks(base+i*2,{1:9+i,2:11+Math.min(i,7),3:8+i,4:10+i,5:15+i*2,6:13+i*2,8:16+i*2,9:14+i*2}),
+    {practicals:{q1:1+i,q2:12+i,q3:22+i,q4:31+i},qpart:{q9:i%2?'b':'a'},wrong:[5+i,18+i,40+i%4],
+     ...(i===4&&{qnotes:{q1:'Forgot the zero error of the vernier caliper.',q5:'Draw the forces before writing equations.'},notes:'Best paper so far.'})}));
+  const pure=[52,40,30,21,13,5].map((ago,i)=>maths('pure',i*2+1,ago,[18+i,20,14+i,22,12+i*2,19,17+i,null,21,15+i,95+i*7,82+i*8,null,104+i*6,76+i*9,null,88+i*7],i===3?{s5:'Check the range before integrating.',e12:'Induction step was not written properly.'}:{}));
+  const applied=[49,38,28,18,9].map((ago,i)=>maths('applied',i*2+2,ago,[16+i,19+i,21,13+i*2,null,20,18,15+i,22,17,90+i*8,78+i*9,101+i*6,null,70+i*10,84+i*7],i===2?{e11:'Relative velocity diagram was wrong.'}:{}));
+  /* real marks go up and down */
+  const wobble=list=>list.map((p,i)=>({...p,marks:Object.fromEntries(Object.entries(p.marks).map(([k,v])=>{
+    const x=Math.round(v*[1,.9,1.05,.95,1.06,.93,1.02][i%7]);return [k,k[0]==='s'?Math.min(25,x):x]}))}));
+  const mcq=(topic,unit,part,ago,total,wrong,unsure=[],reviews)=>['demo'+String(++n).padStart(3,'0'),{v:2,sub:'physics',unit,topic,part,date:dayOf(ago),total,wrong,unsure,created:dayOf(ago)+n,
+    ...(reviews&&{reviews:reviews.map(([a,w,u=[]])=>({date:dayOf(a),wrong:w,unsure:u}))})}];
+  const practice=Object.fromEntries([
+    mcq('p1-all',1,'1.1',48,25,[7,12,19],[3],[[40,[12]],[30,[]]]),mcq('p2-1',2,'2.1',41,30,[4,11,22],[9],[[33,[11]]]),mcq('p2-2',2,'2.2',36,25,[6,17],[],[[27,[]]]),
+    mcq('p3-1',3,'3.1',32,40,[5,19,31],[22],[[23,[19]]]),mcq('p3-2',3,'3.2',26,35,[2,14],[8]),mcq('p4-1',4,'4.1',21,55,[4,9,17],[31,48],[[14,[9],[48]],[6,[]]]),
+    mcq('p4-7',4,'4.2',17,20,[6,11],[14]),mcq('p5-all',5,'5.1',13,30,[4],[],[[9,[]]]),mcq('p6-1',6,'6.1',10,30,[3,27],[12]),
+    mcq('p8-1',8,'8.1',7,30,[2,13,24],[]),mcq('p9-1',9,'9.1',4,28,[10,21],[5]),mcq('p12-1',12,'12.1',1,32,[8,15],[29])]);
+  const partnerPractice=Object.fromEntries([mcq('p4-7',4,'4.2',12,20,[2,5],[9]),mcq('p1-all',1,'1.1',20,25,[3,8],[],[[11,[]]]),mcq('p2-1',2,'2.1',5,30,[13,18,26],[7])]);
+
+  const msg=(id,from,ago,h,m,text,extra={})=>({id:'m'+id,from:'demo'+from,text,gif:'',target:null,reactions:{},at:daysAgo(ago,h,m),...extra});
+  const tag=(owner,paperId,field,label)=>({owner:'demo'+owner,paperId,field,label});
+  const messages=[
+    msg(1,2,5,17,2,'Did you finish the chemistry paper?'),
+    msg(2,1,5,17,6,'Yes! Essay B took forever though 😮‍💨'),
+    msg(3,2,5,17,9,'Do it first next time. You always leave it',{reactions:{demo1:'😂'}}),
+    msg(4,1,4,20,31,'Look at my physics mark 👀',{target:tag(1,'demophysics6','total','Full paper 6, Total')}),
+    msg(5,2,4,20,33,'WAIT. That’s your best one so far 🔥',{reactions:{demo1:'❤️'}}),
+    msg(6,2,3,16,12,'Can you explain Q5 on this one tonight?',{target:tag(2,'demophysics6','q5','Full paper 6, Q5')}),
+    msg(7,1,3,16,20,'Of course. After dinner, bring your diagram'),
+    msg(8,2,3,22,40,'Got it now. Forces first, equations after ✍️',{reactions:{demo1:'👏'}}),
+    msg(9,1,2,7,15,'Morning! One Optics set before class?'),
+    msg(10,2,2,7,18,'Deal. Loser buys milk tea 🧋',{reactions:{demo1:'😂'}}),
+    msg(11,1,2,19,45,'I pinned our timetable for the week 📌'),
+    msg(12,2,1,21,3,'Saw it. Sunday is a full paper day then'),
+    msg(13,1,1,21,5,'No phones till we finish',{reactions:{demo2:'❤️'}}),
+    msg(14,2,0,8,10,'My Unit 4 practicals are so bad, help me revise them this week',{felix:true,target:tag(2,'demophysics5','q1','Full paper 5, Q1')}),
+    msg(15,2,0,8,12,'And good luck for today 💙')
+  ];
+  return {status:'ready',error:'',me:'demo1',partner:'demo2',messages,
+    users:{
+      demo1:{name:'Alex',mcqs:practice,mcqTopics:{},readAt:daysAgo(0,8,0),heardAt:daysAgo(1),felixSeenAt:daysAgo(1),
+        aiMemory:['Physics practicals are revised on Saturdays','Wants 75 in Chemistry this term','Likes quiet music while studying']},
+      demo2:{name:'Sam',mcqs:partnerPractice,online:true,lastSeen:Date.now(),readAt:daysAgo(0,8,0),gifts:{teddy:daysAgo(5)},
+        aiMemory:['Exam day nerves: slow breaths before starting'],welcomeForPartner:'One paper at a time. We’ve got this 💙'}
+    },
+    papers:{demo1:[...wobble(chem(0,26)),...wobble(phys(0,27)),...wobble(pure),...wobble(applied)],demo2:[...wobble(chem(1,29)),...wobble(phys(1,24)),...wobble(pure).map(p=>({...p,id:p.id+'b',marks:Object.fromEntries(Object.entries(p.marks).map(([k,v])=>[k,Math.max(0,v-(k[0]==='s'?2:6))]))}))]}
+  };
+}
+
+/* ----- the database, kept in this tab ----- */
 function demoApi(){
-  const P=(subject,n,date,marks,extra={})=>({id:'sample'+subject+n,subject,name:'Full paper '+n,date,created:date,marks,qnotes:{},...extra});
-  const M=(n,topic,part,date,total,wrong,unsure=[])=>({v:2,sub:'physics',unit:4,topic,part,date,total,wrong,unsure,created:date+n});
-  const state={status:'ready',error:'',me:'demo1',partner:'demo2',messages:[],
-    users:{demo1:{name:'Alex',mcqTopics:{samplea1:{sub:'physics',unit:4,parent:'p4-4',name:'Sample subtopic A',created:'1'}},mcqs:{sample1:{...M(1,'p4-1','4.1','2026-12-18',55,[4,9,17],[31,48]),reviews:[{date:'2026-12-23',wrong:[9],unsure:[48]}]},sample2:M(2,'samplea1','4.1','2026-12-22',15,[3],[8]),sample7:{...M(7,'p3-2','3.1','2026-12-21',40,[5,19],[22]),unit:3},sample8:{...M(8,'p8-3','8.1','2026-12-24',30,[2,13]),unit:8},sample3:M(3,'p4-7','4.2','2026-12-26',20,[6,11],[14]),
-      sample4:{...M(4,'p1-all','1.1','2026-12-10',25,[7,12]),unit:1,reviews:[{date:'2026-12-15',wrong:[],unsure:[]}]},sample5:{...M(5,'p5-all','5.1','2026-12-12',30,[4]),unit:5,reviews:[{date:'2026-12-16',wrong:[],unsure:[]}]}}},demo2:{name:'Sam',mcqs:{sample6:M(6,'p4-7','4.2','2026-12-20',20,[2,5],[9])}}},
-    papers:{demo1:[P('chemistry',1,'2026-11-08',{mcq:28,q1:55,q5:80}),P('chemistry',2,'2026-11-29',{mcq:34,q1:68,q5:105}),P('physics',1,'2026-12-06',{mcq:31,q1:12,q2:15,q5:21}),P('physics',2,'2026-12-20',{mcq:38,q1:16,q2:14,q5:24})],demo2:[P('chemistry',1,'2026-12-01',{mcq:33,q1:70})]}};
-  state.messages=[];
+  const state=demoData(),mine=()=>state.users[state.me];
   const emit=()=>setTimeout(()=>onState(state));
-  const patch=(o,d)=>{for(const [k,v] of Object.entries(d)){const [a,b]=k.split('.');if(b)(o[a]||={})[b]=v;else o[a]=v}emit()};
-  const nothing=()=>Promise.resolve(),no=()=>Promise.reject(new Error('Sign in to use this.'));
+  const patch=(o,d)=>{for(const [k,v] of Object.entries(d)){const [a,b]=k.split('.');if(b)o[a]={...o[a],[b]:v};else o[a]=v}emit()};
+  const nothing=()=>Promise.resolve(),find=id=>state.messages.find(m=>m.id===id);
+  let sent=0,replying=0;
+  const REPLIES=['Okay! Let’s do it after this paper 📚','Haha deal 😄','Send me the question and I’ll check it','Proud of you 💙','Five more minutes, then I’m all yours','Yesss, that one was tricky'];
+  const answerBack=()=>{
+    clearTimeout(replying);
+    replying=setTimeout(()=>{
+      state.users.demo2.readAt=Date.now();state.users.demo2.typingAt=Date.now();state.users.demo2.lastSeen=Date.now();emit();
+      replying=setTimeout(()=>{state.users.demo2.typingAt=0;state.messages.push({id:'r'+Date.now(),from:'demo2',text:REPLIES[sent++%REPLIES.length],gif:'',target:null,reactions:{},at:Date.now()});emit()},2200);
+    },900);
+  };
   /* every door to the real database and services is shut first */
-  for(const key of Object.keys(api))if(!['start','signIn','signOut'].includes(key))api[key]=nothing;
+  for(const key of Object.keys(api))if(!['start','signIn','signOut','pictureFromFile'].includes(key))api[key]=nothing;
   Object.assign(api,{
-    displayName:id=>state.users[id]?.name||'Partner',picture:()=>'',
-    saveProfile:async(id,d)=>patch(state.users[id],d),pictureFromFile:no,
-    welcomeForMe:()=>'',setWelcomeForPartner:async t=>patch(state.users.demo1,{welcomeForPartner:t}),
-    async savePaper(p){const id=p.id||'new'+Date.now(),list=state.papers.demo1.filter(x=>x.id!==id);list.push({created:new Date().toISOString(),...p,id});state.papers.demo1=list;emit();return id},
+    setStatus:()=>{state.users.demo2.lastSeen=Date.now();return Promise.resolve()},
+    displayName:id=>state.users[id]?.name||'Partner',picture:id=>state.users[id]?.pic||'',
+    saveProfile:async(id,d)=>patch(state.users[id],d),
+    welcomeForMe:()=>state.users.demo2.welcomeForPartner||'',setWelcomeForPartner:async t=>patch(mine(),{welcomeForPartner:t}),
+    async savePaper(p){
+      const id=p.id||'new'+Date.now(),list=state.papers.demo1,old=list.find(x=>x.id===id);
+      state.papers.demo1=[...list.filter(x=>x.id!==id),{created:old?.created||new Date().toISOString(),qnotes:{},wrong:[],notes:'',...p,id}]
+        .sort((a,b)=>(a.date+a.created).localeCompare(b.date+b.created));
+      emit();return id;
+    },
     async deletePaper(id){state.papers.demo1=state.papers.demo1.filter(x=>x.id!==id);emit()},
-    feedbackFor:()=>[],unreadCount:()=>0,markRead:()=>{},downloadBackup:()=>{},importBackup:no,
-    myEmail:()=>'',myApp:()=>null,idToken:no,felixWatch:()=>()=>{},
-    mark:async d=>patch(state.users.demo1,d)});
+    async send({text='',gif='',target=null,reply=null,felix=false}){
+      const id='s'+Date.now()+Math.random().toString(36).slice(2,5);
+      state.messages.push({id,from:'demo1',text,gif,target,reactions:{},at:Date.now(),...(reply&&{reply}),...(felix&&{felix:true})});emit();answerBack();return {id};
+    },
+    async react(id,emoji){const m=find(id);if(!m)return;const r={...m.reactions};if(r.demo1===emoji)delete r.demo1;else r.demo1=emoji;m.reactions=r;emit()},
+    async deleteMessage(id){state.messages=state.messages.filter(m=>m.id!==id);emit()},
+    feedbackFor:(owner,paperId,field)=>state.messages.filter(m=>m.at>(mine().clearedAt||0)&&m.target?.owner===owner&&m.target.paperId===paperId&&(!field||m.target.field===field)),
+    unreadCount:()=>state.messages.filter(m=>m.from!=='demo1'&&m.at>(mine().readAt||0)).length,
+    markRead:()=>{if(api.unreadCount()){mine().readAt=state.messages.at(-1).at;emit()}},
+    downloadBackup:()=>toast('Backups work after signing in.'),importBackup:()=>Promise.reject(new Error('Sign in to import a backup.')),
+    myEmail:()=>'demo1@demo',myApp:()=>null,idToken:()=>Promise.reject(new Error('This is the demo.')),
+    felixWatch:ok=>{setTimeout(()=>ok({
+      summary:'',done:0,cleared:0,relayed:daysAgo(1),updated:Date.now(),
+      facts:['Finds Optics harder than Mechanics','Studies best early in the morning'],
+      log:[
+        {role:'user',text:'How am I doing in Physics?',at:daysAgo(1,19,0)},
+        {role:'model',text:'Climbing nicely, sir. Your last three Physics papers each beat the one before. **Full paper 7** is the best so far.\n- Keep an eye on the structured practicals\n- Sam may want help with them too',at:daysAgo(1,19,1)},
+        {role:'user',text:'Play something calm',at:daysAgo(1,19,5)},
+        {role:'model',text:'Of course. Night revision, coming up 🎵',at:daysAgo(1,19,6)}]}),0);return()=>{}},
+    felixSave:nothing,saveMemory:async list=>patch(mine(),{aiMemory:list}),
+    mark:async d=>patch(mine(),d)});
   return state;
 }
-/* a stand-in Felix: a few ready answers worked out from the sample marks */
-function demoFelixAnswer(q){
-  q=q.toLowerCase();
-  const list=Object.values(all).length?(all[me]||[]):[],subject=q.includes('chem')?'chemistry':'physics',label=SUBS[subject][0];
-  const mine=list.filter(p=>p.subject===subject);
-  if(/hello|hi\b|hey|who are you/.test(q))return 'Good to meet you. I’m Felix, the study assistant on this site. This is a demo, so I only know a few things.';
-  if(/what can|help|do you do/.test(q))return 'In the full site I can chat and talk aloud, add and find papers, check MCQ practice and pass on messages. Here I can only show you a taste.';
-  if(/revise|weak|next|focus/.test(q))return 'From the sample practice, open MCQ, then Physics, then Missed questions. Those are the ones to try again first.';
-  if(/physics|chem|how am i|mark|doing|progress/.test(q))return mine.length?`${label} has ${mine.length} sample paper${mine.length>1?'s':''}. The latest is ${mine.at(-1).name}. Open ${label} to see the chart.`:`There are no ${label} papers in the demo yet. Try adding one.`;
-  return 'The demo only has a few ready answers. Try one of the buttons below.';
+
+/* ----- songs made up on the spot, so nothing copyrighted and nothing downloaded ----- */
+const DEMO_SONGS=[['Night revision',[57,53,60,55],230],['Rain on the window',[62,58,53,60],200],['Morning papers',[60,67,57,65],42],['Pendulum',[55,62,52,60],160],['One more question',[64,60,55,62],330]];
+function demoTune(roots){
+  const rate=22050,bar=2.4,len=Math.floor(rate*bar*roots.length*4),pcm=new Int16Array(len),hz=n=>440*2**((n-69)/12);
+  const add=(at,dur,freq,vol)=>{
+    const from=Math.floor(at*rate),n=Math.floor(dur*rate);
+    for(let i=0;i<n&&from+i<len;i++){const t=i/rate,env=Math.min(1,t*25)*Math.min(1,(dur-t)*3)*Math.exp(-t*1.1);pcm[from+i]+=Math.sin(6.2832*freq*t)*env*vol}
+  };
+  for(let b=0;b<roots.length*4;b++){
+    const r=roots[b%roots.length],t=b*bar;
+    for(const k of [0,4,7])add(t,bar,hz(r+k),2300);
+    add(t,bar,hz(r-24),4200);
+    [12,16,19,23,19,16].forEach((k,i)=>add(t+i*bar/6,.8,hz(r+k),2600));
+  }
+  const head=new DataView(new ArrayBuffer(44)),word=(o,s)=>[...s].forEach((c,i)=>head.setUint8(o+i,c.charCodeAt(0)));
+  word(0,'RIFF');head.setUint32(4,36+len*2,true);word(8,'WAVEfmt ');head.setUint32(16,16,true);head.setUint16(20,1,true);head.setUint16(22,1,true);
+  head.setUint32(24,rate,true);head.setUint32(28,rate*2,true);head.setUint16(32,2,true);head.setUint16(34,16,true);word(36,'data');head.setUint32(40,len*2,true);
+  return new Blob([head,pcm],{type:'audio/wav'});
 }
-function demoSay(text,mineMsg){
-  const row=document.createElement('p');row.className=mineMsg?'me':'';row.textContent=text;
-  $('dflog').append(row);$('dflog').scrollTop=$('dflog').scrollHeight;
+function demoCover(hue){
+  const c=document.createElement('canvas');c.width=c.height=300;const g=c.getContext('2d'),wash=g.createLinearGradient(0,0,300,300);
+  wash.addColorStop(0,`hsl(${hue} 60% 55%)`);wash.addColorStop(1,`hsl(${hue+70} 55% 18%)`);g.fillStyle=wash;g.fillRect(0,0,300,300);
+  g.strokeStyle='#ffffff55';g.lineWidth=3;
+  for(let r=30;r<150;r+=26){g.beginPath();g.arc(220,210,r,0,6.2832);g.stroke()}
+  return c.toDataURL('image/jpeg',.8);
 }
-function demoAsk(q){
-  q=q.trim();if(!q)return;
-  demoSay(q,true);$('dfq').value='';
-  setTimeout(()=>demoSay(demoFelixAnswer(q)),450);
+function demoMusic(){
+  const store=new Map(DEMO_SONGS.map(([title,roots,hue])=>{
+    const name=title+'.wav';muInfo[name]={t:title,a:'Demo tune',art:demoCover(hue)};
+    return [name,{roots,size:1e6}];
+  }));
+  muFetch=async(path,options={})=>{
+    if(!path)return Response.json({songs:[...store].map(([name,s])=>({name,size:s.size}))});
+    const name=decodeURIComponent(path.slice(1));
+    if(options.method==='DELETE')store.delete(name);
+    else if(options.method==='PUT')store.set(name,{blob:options.body,size:options.body.size});
+    return Response.json({ok:true});
+  };
+  muBlob=async song=>{const s=store.get(song.name);return s.blob||=demoTune(s.roots)};
 }
+
+/* ----- pins drawn on the spot ----- */
+const DEMO_PINS=[
+  [2,0,'This week',['Mon  Physics MCQ','Tue  Pure essays','Thu  Chemistry','Sun  Full paper'],225,'Our timetable for the week'],
+  [1,1,'Optics',['unit 12','first set done'],265,'Finally started it'],
+  [2,2,'3 papers',['in one week','new record'],160,'Look what we did'],
+  [1,3,'06:00',['study call','both of us'],25,'Tomorrow, don’t oversleep'],
+  [2,5,'Formula sheet',['v = u + at','s = ut + ½at²','v² = u² + 2as','F = ma'],200,'For your wall'],
+  [1,6,'75+',['chemistry target','this term'],340,'Writing it here so I have to do it'],
+  [2,9,'Break',['ten minutes','then one more'],120,'Rule of the day']
+];
+function demoPoster([,,title,lines,hue]){
+  const c=document.createElement('canvas');c.width=800;c.height=1000;const g=c.getContext('2d'),wash=g.createLinearGradient(0,0,500,1000);
+  wash.addColorStop(0,`hsl(${hue} 45% 34%)`);wash.addColorStop(1,`hsl(${hue+40} 50% 10%)`);g.fillStyle=wash;g.fillRect(0,0,800,1000);
+  g.fillStyle='#ffffff14';g.beginPath();g.arc(660,180,260,0,6.2832);g.fill();
+  g.fillStyle='#fff';g.font=`800 ${title.length>8?84:150}px "Bricolage Grotesque",Figtree,sans-serif`;g.fillText(title,64,520);
+  g.font='500 46px Figtree,system-ui,sans-serif';g.fillStyle='#ffffffcc';lines.forEach((t,i)=>g.fillText(t,68,620+i*74));
+  return new Promise(ok=>c.toBlob(ok,'image/jpeg',.85));
+}
+function demoPins(){
+  const store=new Map(DEMO_PINS.map((p,i)=>{
+    const id=`${daysAgo(p[1],19,i)}-demo${String(i).padStart(2,'0')}`;
+    return [id,{by:`demo${p[0]}@demo`,caption:p[5],type:'image/jpeg',make:p}];
+  }));
+  pinFetch=async(path,options={})=>{
+    if(!path)return Response.json({pins:[...store].filter(([,p])=>p.type).map(([id,{by,caption,type}])=>({id,by,caption,type}))});
+    const [name,query]=path.slice(1).split('?'),id=name.replace(/\.t$/,''),p=store.get(id)||{};
+    if(options.method==='DELETE')store.delete(id);
+    else if(options.method==='PUT'){
+      if(name.endsWith('.t'))p.thumb=options.body;else Object.assign(p,{file:options.body,type:options.body.type});
+      Object.assign(p,{by:'demo1@demo',caption:new URLSearchParams(query).get('caption')||''});store.set(id,p);
+    }
+    return Response.json({ok:true});
+  };
+  pinBlob=async name=>{
+    const thumb=name.endsWith('.t'),p=store.get(name.replace(/\.t$/,''));
+    if(p.make)p.file||=await demoPoster(p.make);
+    return thumb&&p.thumb||p.file;
+  };
+  return pinLoad();
+}
+
+/* ----- a stand-in Felix: fixed rules, no AI. He presses the same buttons the real one does. ----- */
+const DEMO_SUBJECT=q=>/chem/.test(q)?'chemistry':/phys/.test(q)?'physics':/pure/.test(q)?'pure':/appl/.test(q)?'applied':null;
+function demoStanding(){
+  return ['chemistry','physics','pure','applied'].map(sub=>{
+    const maths=sub==='pure'||sub==='applied',list=maths?sorted(mall[me]||[]).filter(p=>p.part===sub):sorted(all[me]||[]).filter(p=>p.subject===sub);
+    const v=list.map(p=>maths?mscore(p):score(p).total).filter(x=>x!=null);
+    return {sub,label:SUBS[sub][0],count:v.length,last:v.at(-1),change:v.length>1?v.at(-1)-v.at(-2):0};
+  }).filter(x=>x.count);
+}
+async function demoBrain(text,tools,alive){
+  const said_=text.trim(),q=said_.toLowerCase().replace(/^felix[, ]+/,''),sub=DEMO_SUBJECT(q),you_=you();
+  const run=async(name,args)=>{const r=await tools.run(name,args);return r.ok?`${r.did}, ${you_}.`:r.error};
+  let m;
+  if(m=/^(?:please )?(?:tell|message|text) (?:her|him|sam)(?: that)? (.+)/i.exec(said_.replace(/^felix[, ]+/i,'')))
+    return run('send_message',{message:m[1].replace(/^./,c=>c.toUpperCase())});
+  if(/\badd\b/.test(q)&&sub){
+    const marks=[...q.matchAll(/\b(q|s|e)\s?(\d+)\D{0,6}?(\d+)/g)].map(x=>({question:x[1]+x[2],mark:+x[3]})),mcq=/mcq\D{0,6}(\d+)/.exec(q)?.[1];
+    if(!marks.length&&!mcq)return `Gladly. Give me a mark too, for example “add ${sub==='pure'||sub==='applied'?'pure paper s1 20':'chemistry paper with mcq 40'}”.`;
+    return run('add_paper',{subject:sub,marks,...(mcq&&{mcq:+mcq})});
+  }
+  if(/\b(light|night|dark|ash|cinematic)\b.*\b(mode|theme)\b|\b(mode|theme)\b/.test(q))return run('site_action',{action:/light|day/.test(q)?'light_mode':/ash|cinematic|grad/.test(q)?'ash_mode':'dark_mode'});
+  if(/\b(pause|stop)\b.*|\bquiet\b/.test(q)&&/music|song|pause|quiet/.test(q))return run('site_action',{action:'music_pause'});
+  if(/next (song|track)|skip/.test(q))return run('site_action',{action:'music_next'});
+  if(/\b(play|music|song)\b/.test(q))return run('site_action',{action:'music_play'});
+  if(/\b(open|show|go to|take me)\b/.test(q)){
+    if(/pins?\b/.test(q)){openPins();open($('inbox'));return 'Here are your pins.'}
+    if(/chat|message|inbox/.test(q))return run('go_to',{place:'my_chat'});
+    if(/collection|gift/.test(q))return run('go_to',{place:'collection'});
+    if(/mcq|practice/.test(q))return run('go_to',{place:'mcq'});
+    if(/home|start/.test(q))return run('go_to',{place:'home'});
+    if(sub)return run('go_to',{place:/note/.test(q)?'notes':'charts',subject:sub,whose:/sam|her|his|partner/.test(q)?'partner':'me'});
+    return `Which shall it be, ${you_}: physics, chemistry, pure, applied, MCQ, chat or pins?`;
+  }
+  const rows=demoStanding();
+  if(/weak|revise|focus|improve|practical/.test(q)){
+    const low=[...rows].sort((a,b)=>a.last-b.last)[0];
+    return `I’d start with **${low.label}**, ${you_}. The latest was ${fmt(low.last)}%.\n- Redo the questions under MCQ, then Missed questions\n- Read your notes on the last two papers\n- Sam asked for help with practicals, so revise those together`;
+  }
+  if(/plan|timetable|schedule/.test(q))return `A simple week, ${you_}:\n- Monday: Physics MCQ, one unit\n- Tuesday: two Pure essays\n- Thursday: a Chemistry paper\n- Sunday: one full paper, phones away`;
+  if(/how am i|doing|progress|mark|score|result/.test(q)||sub){
+    const shownRows=sub?rows.filter(r=>r.sub===sub):rows;
+    return `Here’s where you stand, ${you_}:\n${shownRows.map(r=>`- **${r.label}**: ${fmt(r.last)}% on the latest of ${r.count}${r.change>0.05?`, up ${fmt(r.change)}`:r.change<-0.05?`, down ${fmt(-r.change)}`:''}`).join('\n')}`;
+  }
+  if(/news|weather|search|latest|score of|price/.test(q))return 'On the full site I look that up live. The demo isn’t connected to the internet.';
+  if(/tease/.test(q))return `Seven papers each and you still argue about who buys the milk tea, ${you_}. 🧋`;
+  if(/joke|funny/.test(q))return 'Why did the student bring a ladder to the exam? To reach a higher grade.';
+  if(/tired|stress|sad|nervous|scared/.test(q))return `That’s a lot to carry, ${you_}. Take ten minutes, drink some water, then do just one question. One is enough to start.`;
+  if(/thank/.test(q))return `Always a pleasure, ${you_}.`;
+  if(/\b(hi|hello|hey|morning|evening)\b|who are you|chat/.test(q))return `Good to see you, ${you_}. I’m Felix. How is the day treating you?`;
+  if(/what can|help/.test(q))return 'Try these:\n- “Open physics”\n- “Play some music”\n- “Tell her I’m proud of her”\n- “Add chemistry paper with mcq 42”\n- “Switch to light mode”\n- “What should I revise?”';
+  return `I’m only the demo Felix, ${you_}, so my answers are limited. Ask “what can you do?” for things to try.`;
+}
+const DEMO_LINES=['How am I doing?','Play some music','What should I revise?','Tell her I’m proud of her','Open physics','Switch to light mode','Switch to ash mode','Tell me a joke'];
+function demoVoice(){
+  if(call)return;
+  if(!ready)return;
+  brainOpen();
+  const c=call={level:0,turn:0,sources:new Set(),next:0,muted:false,mode:'wait',line:0};
+  dock(true);$('vyou').textContent=$('vfelix').textContent='';$('vmute').setAttribute('aria-pressed',false);vstate('Connecting…');
+  const draw=()=>{
+    if(call!==c)return;
+    const t=Date.now(),mood=c.talking?'speak':c.mode==='think'?'think':c.mode==='listen'?(c.muted?'muted':'listen'):'wait';
+    c.level+=((c.talking?.35+.3*Math.abs(Math.sin(t/110)*Math.sin(t/370)):mood==='listen'?.08:0)-c.level)*.2;
+    drawOrb(mood,c.level,performance.now());
+    if(c.talking)vstate('Speaking');
+    else if(c.mode==='listen'){
+      vstate(c.muted?'Muted':'Listening');
+      const hint=`Tap the light to say “${DEMO_LINES[c.line%DEMO_LINES.length]}”`;
+      if($('vyou').textContent!==hint)$('vyou').textContent=hint;
+    }
+    c.frame=requestAnimationFrame(draw);
+  };
+  draw();
+  setTimeout(async()=>{
+    if(call!==c)return;
+    await demoSay(c,DEMO_HELLO);
+    if(call===c&&unheard().length){await pause(600);await announce(c)}
+    if(call===c&&c.mode!=='listen'&&!c.talking)listen(c);
+  },900);
+}
+/* the only thing the demo ever says aloud; his other replies are shown, not spoken */
+const DEMO_HELLO='You are viewing a demo, and this is a demo voice.';
+async function demoSay(c,text){
+  const turn=++c.turn,words=text.replace(/[*#“”]+/g,'').replace(/\n-/g,'.');
+  c.mode='speak';c.talking=true;$('vyou').textContent='';$('vfelix').textContent=words.slice(-200);
+  await Promise.all([text===DEMO_HELLO&&deviceSpeak(words),pause(Math.min(7000,900+words.length*45))]);
+  if(call===c&&c.turn===turn)c.talking=false;
+}
+async function demoTap(){
+  const c=call;if(!c)return demoVoice();
+  if(c.talking){c.turn++;hush(c);c.talking=false;return listen(c)}
+  if(c.mode!=='listen'||c.muted)return;
+  const line=DEMO_LINES[c.line++%DEMO_LINES.length],turn=++c.turn,live=()=>call===c&&c.turn===turn;
+  c.mode='think';$('vyou').textContent=line;$('vfelix').textContent='';vstate('Thinking…');turnNo++;
+  await pause(700);if(!live())return;
+  const reply=await demoBrain(line,toolbox(live),live);if(!live())return;
+  const at=Date.now();aiLog.push({role:'user',text:line,at},{role:'model',text:reply,at:at+1});aiKeep();if(!$('felixv').hidden)aiDraw();
+  await demoSay(c,reply);if(call===c&&!c.talking&&c.mode==='speak')listen(c);
+}
+
 function startDemo(denied){
   demo=true;document.body.classList.add('demo');
+  try{for(const key of ['paperAI:demo1','paperDraft:demo1','paperPinsSeen'])localStorage.removeItem(key)}catch{}
   const state=demoApi();
+  demoMusic();demoPins().catch(()=>{});
+  /* the AI is never loaded: typed chat, calls and voice samples all use the stand-in */
+  loadAI=()=>Promise.reject(new Error('This is the demo.'));
+  generate=async(list,system,contents,onText,alive,tools)=>{
+    if(!tools)return '';
+    await pause(500);
+    const reply=await demoBrain(contents.at(-1).parts[0].text.replace(/^\(Replying to[^\n]*\n/,''),tools,alive);
+    const words=reply.split(/(?<= )/);
+    for(let i=3;onText&&i<words.length+3;i+=3){if(!alive())return null;onText(words.slice(0,i).join(''));await pause(45)}
+    return alive()?reply:null;
+  };
+  searchWeb=async()=>({text:'On the full site I look that up live. The demo isn’t connected to the internet.',chips:'',sources:[]});
+  startVoice=demoVoice;
+  sayAloud=demoSay;
+  $('orb').onclick=demoTap;
+  $('vtry').onclick=()=>deviceSpeak(DEMO_HELLO);
   $('avatar').setAttribute('aria-label','Sign in');
   $('avatar').onclick=()=>{$('dmsg').textContent='';open($('demoin'))};
   $('dgoogle').onclick=()=>cloud.signIn().catch(e=>$('dmsg').textContent=explain(e.code));
-  $('holobtn').onclick=()=>{if(!$('dflog').children.length)demoSay(demoFelixAnswer('hello'));open($('demofelix'))};
-  $('demofelix').onclick=e=>{const q=e.target.closest('[data-q]')?.dataset.q;if(q)demoAsk(q)};
-  $('dfform').onsubmit=e=>{e.preventDefault();demoAsk($('dfq').value)};
   onState(state);
-  if(denied)toast('That account isn’t allowed, so here is the demo.');
+  if(denied){toast('Only Sulochana and Hiruni can sign in, so here is the demo.');open($('demoin'))}
 }
 cloud.start(state=>{
   if(demo){
     /* someone signed in from the demo: start again as the real site */
     if(state.status==='ready')location.reload();
-    else if(state.status==='denied')$('dmsg').textContent='That account isn’t allowed here.';
+    else if(state.status==='denied')$('dmsg').textContent='Sorry, that account can’t sign in here.';
     else if(state.error){$('dmsg').textContent=explain(state.error)}
     return;
   }
@@ -4517,7 +4774,6 @@ cloud.start(state=>{
   if(state.me||state.status==='ready')sawUser=true;
   onState(state);
 });
-
 
 </script>
 <style>:root[data-theme=ash] .top{background:transparent;backdrop-filter:blur(16px);border-radius:0 0 22px 22px}</style>
