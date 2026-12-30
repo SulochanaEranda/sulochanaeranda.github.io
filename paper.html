@@ -17,7 +17,7 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js">
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@300&family=Figtree:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
 <style>
 :root{--bg:#eef1fa;--card:#fff;--ink:#141a33;--mute:#5a6284;--line:#dde1ef;--chem:#0a8f7a;--maths:#2f63d8;--appl:#c05a12;--phys:#8a47c4;--acc:var(--chem);--bad:#c0362c;--on:#fff;--ease:cubic-bezier(.2,.8,.2,1)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1122;--card:#171c33;--ink:#e9ecfa;--mute:#9aa2c4;--line:#2a3150;--chem:#2fbfa3;--maths:#6f9bff;--appl:#ff9f5c;--phys:#bd85ee;--bad:#ff8b80;--on:#0d1122}}
@@ -151,40 +151,57 @@ button.qn{min-width:52px;height:46px;font-size:17px;box-shadow:none}
 :root[data-theme=ash] .wrongs.full span{color:#8fe6b4}
 </style>
 <script>document.documentElement.dataset.theme='ash';try{const t=localStorage.getItem('paperTheme2');if(t)document.documentElement.dataset.theme=t}catch{}</script>
-<!-- From Uiverse.io by dexter-st - https://uiverse.io/dexter-st/bright-lizard-8
-MIT License, Copyright (c) dexter-st -->
 <style>
-/* Uiverse AI Loader — scoped to the site preloader to avoid global style collisions. */
-#boot{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;background:#000;color:#fff;overflow:hidden;opacity:1;visibility:visible;transition:opacity .6s,visibility .6s}
-#boot.gone{opacity:0;visibility:hidden}
-#boot.flying{pointer-events:none;background:transparent}
-#boot .boot-loader-wrapper{position:relative;display:flex;align-items:center;justify-content:center;width:180px;height:180px;font-family:Inter,sans-serif;font-size:1.2em;font-weight:300;color:#fff;border-radius:50%;background:transparent;user-select:none}
-#boot .boot-loader{position:absolute;top:0;left:0;width:100%;aspect-ratio:1/1;border-radius:50%;background:transparent;animation:boot-loader-rotate 2s linear infinite;z-index:0}
-@keyframes boot-loader-rotate{0%{transform:rotate(90deg);box-shadow:0 10px 20px 0 #fff inset,0 20px 30px 0 #ad5fff inset,0 60px 60px 0 #471eec inset}50%{transform:rotate(270deg);box-shadow:0 10px 20px 0 #fff inset,0 20px 10px 0 #d60a47 inset,0 40px 60px 0 #311e80 inset}100%{transform:rotate(450deg);box-shadow:0 10px 20px 0 #fff inset,0 20px 30px 0 #ad5fff inset,0 60px 60px 0 #471eec inset}}
-#boot .boot-loader-letter{display:inline-block;opacity:.4;transform:translateY(0);animation:boot-loader-letter-anim 2s infinite;z-index:1;border-radius:50ch;border:0}
-#boot .boot-loader-letter:nth-child(1){animation-delay:0s}#boot .boot-loader-letter:nth-child(2){animation-delay:.1s}#boot .boot-loader-letter:nth-child(3){animation-delay:.2s}#boot .boot-loader-letter:nth-child(4){animation-delay:.3s}#boot .boot-loader-letter:nth-child(5){animation-delay:.4s}#boot .boot-loader-letter:nth-child(6){animation-delay:.5s}#boot .boot-loader-letter:nth-child(7){animation-delay:.6s}#boot .boot-loader-letter:nth-child(8){animation-delay:.7s}#boot .boot-loader-letter:nth-child(9){animation-delay:.8s}#boot .boot-loader-letter:nth-child(10){animation-delay:.9s}
-@keyframes boot-loader-letter-anim{0%,100%{opacity:.4;transform:translateY(0)}20%{opacity:1;transform:scale(1.15)}40%{opacity:.7;transform:translateY(0)}}
-@media(prefers-reduced-motion:reduce){#boot .boot-loader,#boot .boot-loader-letter{animation:none!important}#boot{transition:none}}
+#boot,#login{position:fixed;inset:0;margin:0;background:#17181d;color:#f4f4f6}
+#boot{z-index:99;display:grid;place-items:center;transition:opacity .3s,visibility .3s}
+#boot.gone{opacity:0;visibility:hidden;pointer-events:none}
+/* From Uiverse.io by dexter-st - https://uiverse.io/dexter-st/bright-lizard-8
+   MIT License, Copyright (c) dexter-st */
+.uv-ai{position:relative;display:flex;align-items:center;justify-content:center;width:180px;height:180px;font-family:"Inter",sans-serif;font-size:1.2em;font-weight:300;color:white;border-radius:50%;background-color:transparent;user-select:none}
+.uv-ai-ring{position:absolute;top:0;left:0;width:100%;aspect-ratio:1/1;border-radius:50%;background-color:transparent;animation:uv-ai-rotate 2s linear infinite;z-index:0}
+@keyframes uv-ai-rotate{
+  0%{transform:rotate(90deg);box-shadow:0 10px 20px 0 #fff inset,0 20px 30px 0 #ad5fff inset,0 60px 60px 0 #471eec inset}
+  50%{transform:rotate(270deg);box-shadow:0 10px 20px 0 #fff inset,0 20px 10px 0 #d60a47 inset,0 40px 60px 0 #311e80 inset}
+  100%{transform:rotate(450deg);box-shadow:0 10px 20px 0 #fff inset,0 20px 30px 0 #ad5fff inset,0 60px 60px 0 #471eec inset}
+}
+.uv-ai-letter{display:inline-block;opacity:.4;transform:translateY(0);animation:uv-ai-letter 2s infinite;z-index:1;border-radius:50ch;border:none}
+.uv-ai-letter:nth-child(1){animation-delay:0s}
+.uv-ai-letter:nth-child(2){animation-delay:0.1s}
+.uv-ai-letter:nth-child(3){animation-delay:0.2s}
+.uv-ai-letter:nth-child(4){animation-delay:0.3s}
+.uv-ai-letter:nth-child(5){animation-delay:0.4s}
+.uv-ai-letter:nth-child(6){animation-delay:0.5s}
+.uv-ai-letter:nth-child(7){animation-delay:0.6s}
+.uv-ai-letter:nth-child(8){animation-delay:0.7s}
+.uv-ai-letter:nth-child(9){animation-delay:0.8s}
+.uv-ai-letter:nth-child(10){animation-delay:0.9s}
+@keyframes uv-ai-letter{
+  0%,100%{opacity:.4;transform:translateY(0)}
+  20%{opacity:1;transform:scale(1.15)}
+  40%{opacity:.7;transform:translateY(0)}
+}
+#login{z-index:12;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;border:0;border-radius:0;box-shadow:none;max-width:none;width:auto}
+#login[hidden]{display:none}
+#login h1{margin:0;color:inherit;font:700 30px/1.2 "Bricolage Grotesque",Figtree,system-ui,sans-serif}
+#login #status{margin:8px 0 24px;min-height:1.5em;max-width:34ch;color:#f4f4f699;font-size:14.5px}
+#login #signin{width:min(280px,100%);padding:13px 20px;border:0;border-radius:12px;background:#fff;color:#17181d;box-shadow:none;font-weight:700;font-size:15px}
+#login #signin[hidden]{display:none}
+#login #signin:hover{background:#e6e6ea}
+</style>
+<style>
+body.demo #inboxbtn,body.demo #musicbtn,body.demo #collbtn{display:none!important}
+body.demo #avatar{width:auto;padding:0 16px;border-radius:999px;font-weight:700;font-size:0;white-space:nowrap}body.demo #avatar>*{display:none}body.demo #avatar::after{content:"Sign in";font-size:14px}
+#dftitle small{font-size:12px;font-weight:600;color:var(--mute);margin-left:6px}
+#dflog{display:flex;flex-direction:column;gap:8px;min-height:160px;max-height:38vh;overflow-y:auto}#dflog p{margin:0;padding:10px 14px;border-radius:18px;background:var(--bg);align-self:flex-start;max-width:88%;font-size:14.5px}#dflog p.me{align-self:flex-end;background:var(--acc);color:var(--on)}
+.dfchips{display:flex;flex-wrap:wrap;gap:6px}.dfchips button{font-size:13px;padding:7px 12px}
+#dfform{display:flex;gap:8px}#dfform input{flex:1;min-width:0;margin:0}
 </style>
 </head>
 <body>
 <div id="boot" role="status" aria-label="Loading">
-  <div class="boot-loader-wrapper" aria-hidden="true">
-    <span class="boot-loader-letter">G</span><span class="boot-loader-letter">e</span><span class="boot-loader-letter">n</span><span class="boot-loader-letter">e</span><span class="boot-loader-letter">r</span><span class="boot-loader-letter">a</span><span class="boot-loader-letter">t</span><span class="boot-loader-letter">i</span><span class="boot-loader-letter">n</span><span class="boot-loader-letter">g</span>
-    <div class="boot-loader"></div>
-  </div>
+<!-- From Uiverse.io by dexter-st - https://uiverse.io/dexter-st/bright-lizard-8 (MIT License, Copyright (c) dexter-st) -->
+<div class="uv-ai" aria-hidden="true"><span class="uv-ai-letter">G</span><span class="uv-ai-letter">e</span><span class="uv-ai-letter">n</span><span class="uv-ai-letter">e</span><span class="uv-ai-letter">r</span><span class="uv-ai-letter">a</span><span class="uv-ai-letter">t</span><span class="uv-ai-letter">i</span><span class="uv-ai-letter">n</span><span class="uv-ai-letter">g</span><div class="uv-ai-ring"></div></div>
 </div>
-<script>
-/* Keep the existing app-ready handoff API: fade the new loader away when the site is ready. */
-(function(){
-  var box=document.getElementById('boot');
-  var reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
-  box.pour=function(x,y,done){
-    box.classList.add('gone');
-    setTimeout(function(){if(box.isConnected)box.remove();if(done)done()},reduced?0:650);
-  };
-})();
-</script>
 <script>/* never leave the loader up if something fails to load */setTimeout(function(){var b=document.getElementById('boot');if(b)b.classList.add('gone')},12000)</script>
 <style>
 .top,main{max-width:980px;margin:auto;padding:16px}.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -278,7 +295,8 @@ MIT License, Copyright (c) dexter-st -->
 <nav id="modes" aria-label="Dashboard" hidden><button type="button" data-mode="full" aria-pressed="true">Full papers</button><i aria-hidden="true"></i><button type="button" data-mode="mcq" aria-pressed="false">MCQ</button></nav>
 <p class="banner" id="banner" hidden></p>
 <main>
-<section id="login" class="view panel empty"><h1>Hasta las estrellas</h1><p class="mute" id="status" role="status">Loading…</p><button class="go" id="signin" hidden>Sign in with Google</button></section>
+<section id="login" class="view"><h1>A/L Progress</h1><p id="status" role="status"></p><button type="button" id="signin" hidden>Continue with Google</button></section>
+
 <section id="chooser" class="view" hidden><h1 id="hello">Which subject today?</h1><p id="welcome" style="font-size:18px;color:var(--acc);font-weight:700;overflow-wrap:anywhere"></p><p class="mute">Each flask fills to the latest mark.</p><div class="subs" id="subs"></div></section>
 
 <style>
@@ -449,6 +467,16 @@ button{transition:background-color .2s,color .2s,border-color .2s,transform .12s
 <p id="merr" role="alert" style="color:var(--bad);font-size:13px;padding:0 20px 6px"></p>
 <div class="df"><button id="mback" type="button">Back</button><span class="mute" id="mlive"></span><button id="mgo" type="button" class="go">Next</button></div>
 </dialog>
+<dialog id="demoin" aria-labelledby="ditle">
+<div class="dh"><h2 id="ditle">You’re viewing a demo</h2><button class="x" data-close aria-label="Close">✕</button></div>
+<div class="db stack"><p class="mute">The names and marks here are made up, and nothing you change is saved.</p><button type="button" class="go" id="dgoogle">Continue with Google</button><p class="mute" id="dmsg" role="status"></p></div>
+</dialog>
+<dialog id="demofelix" aria-labelledby="dftitle">
+<div class="dh"><h2 id="dftitle">Felix <small>demo</small></h2><button class="x" data-close aria-label="Close">✕</button></div>
+<div class="db stack"><div id="dflog" aria-live="polite"></div>
+<div class="dfchips"><button type="button" data-q="How am I doing in Physics?">How am I doing?</button><button type="button" data-q="What should I revise?">What should I revise?</button><button type="button" data-q="What can you do?">What can you do?</button></div>
+<form id="dfform"><input id="dfq" maxlength="200" placeholder="Ask Felix" aria-label="Ask Felix" autocomplete="off"><button class="go">Send</button></form></div>
+</dialog>
 <dialog id="profile" aria-labelledby="prtitle">
 <div class="dh"><h2 id="prtitle">Your profile</h2><button class="x" data-close aria-label="Close">✕</button></div>
 <div class="db stack">
@@ -585,14 +613,7 @@ button{transition:background-color .2s,color .2s,border-color .2s,transform .12s
 #fpicbox .line{display:flex;gap:8px;margin-bottom:12px}#fpicbox[hidden]{display:none}
 #felixv{position:relative}
 /* Felix is made of light: no panel, no button */
-#holobtn{position:fixed;left:50%;bottom:max(6px,env(safe-area-inset-bottom));translate:-50% 0;z-index:14;width:84px;height:84px;padding:0;border:0;background:none;box-shadow:none;border-radius:50%;cursor:pointer;transition:scale .25s var(--ease)}
-#holobtn:hover{scale:1.08}#holobtn:active{scale:.94}
-body.arriving #holobtn,body.arriving #orb{opacity:0}
-body.arrived #holobtn{animation:felixborn .9s var(--ease)}
-body.arrived #holobtn::before{content:"";position:absolute;inset:14px;border-radius:50%;border:2px solid #bfe6ff;animation:felixring 1.1s ease-out forwards;pointer-events:none}
-@keyframes felixborn{0%{scale:.6;filter:brightness(3)}60%{scale:1.14}100%{scale:1;filter:none}}
-@keyframes felixring{to{transform:scale(2.4);opacity:0}}
-#holobtn[hidden],body.holo #holobtn{display:none}#seed{display:block;width:100%;height:100%}
+#holobtn{position:fixed;left:50%;bottom:max(4px,env(safe-area-inset-bottom));translate:-50% 0;z-index:14;width:84px;height:84px;padding:0;border:0;background:radial-gradient(closest-side,#03102ee6 0 30%,#06204a88 62%,transparent);border-radius:50%;cursor:pointer}#holobtn[hidden],body.holo #holobtn{display:none}#seed{display:block;width:100%;height:100%}
 #holobtn.news::after{content:"";position:absolute;top:12px;right:12px;width:11px;height:11px;border-radius:50%;background:#ff5a5f;box-shadow:0 0 12px 3px #ff5a5f}
 body:not(.holo):has(#holobtn:not([hidden])){padding-bottom:92px}body:not(.holo):has(#holobtn:not([hidden])) .toast{bottom:96px}
 #voice{position:fixed;left:50%;bottom:max(4px,env(safe-area-inset-bottom));translate:-50% 0;width:min(460px,calc(100% - 12px));z-index:15;display:grid;grid-template-columns:1fr 136px 1fr;grid-template-areas:"mute orb end" "caps caps caps";align-items:center;color:#f2f9ff;pointer-events:none}#voice[hidden]{display:none}#voice>*,.vbtns>*{pointer-events:auto}
@@ -933,7 +954,7 @@ themeIcon();
 let motion=true,view='charts',noteTab='paper',noteSort='new',noteQ='mcq',noteLimit=10,hit=null;
 const openNotes=new Set();
 let mall={};
-const nameOf=api.displayName,picOf=api.picture;
+const nameOf=id=>api.displayName(id),picOf=id=>api.picture(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const fmt=v=>v==null?'–':String(+v.toFixed(1));
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
@@ -3566,35 +3587,14 @@ function idle(now){
   const cv=$('seed'),size=cv.clientWidth,dpr=Math.min(2,devicePixelRatio||1);if(!size)return;
   if(cv.width!==Math.round(size*dpr))cv.width=cv.height=Math.round(size*dpr);
   const g=cv.getContext('2d'),t=still?0:now/1000,mid=size/2;
-  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,size,size);
-  drawSeed(g,size/2,size,t);
-}
-/* a small dark glass world with a star inside and two streams of sand around it */
-function drawSeed(g,mid,size,t){
-  const R=size*.29,pulse=1+Math.sin(t*2.2)*.07;
-  g.globalCompositeOperation='source-over';
-  const halo=g.createRadialGradient(mid,mid,R*.8,mid,mid,size/2);halo.addColorStop(0,'rgba(80,160,255,.42)');halo.addColorStop(1,'rgba(80,160,255,0)');
-  g.fillStyle=halo;g.beginPath();g.arc(mid,mid,size/2,0,7);g.fill();
-  const ring=(back,tilt,speed,reach,n,ink)=>{
-    for(let i=0;i<n;i++){
-      const a=i/n*6.2832+t*speed+Math.sin(i*7.3)*.12,depth=Math.sin(a);
-      if((depth<0)!==back)continue;
-      const r=R*reach*(1+Math.sin(i*12.9)*.07),x=Math.cos(a)*r,y=depth*r*.3;
-      const d=.7+(depth+1)*.55,al=(.25+(depth+1)*.34)*(.6+.4*Math.sin(t*3+i));
-      g.fillStyle=`rgba(${ink},${al})`;g.fillRect(mid+x*Math.cos(tilt)-y*Math.sin(tilt)-d/2,mid+x*Math.sin(tilt)+y*Math.cos(tilt)-d/2,d,d);
-    }
-  };
-  ring(true,-.45,.9,1.36,70,'190,230,255');ring(true,.7,-.6,1.2,44,'255,222,170');
-  const glass=g.createRadialGradient(mid-R*.3,mid-R*.35,R*.1,mid,mid,R);glass.addColorStop(0,'#24406e');glass.addColorStop(.55,'#0a1330');glass.addColorStop(1,'#04060f');
-  g.fillStyle=glass;g.beginPath();g.arc(mid,mid,R,0,7);g.fill();
-  g.globalCompositeOperation='lighter';
-  const star=g.createRadialGradient(mid,mid,0,mid,mid,R*.82*pulse);star.addColorStop(0,'rgba(255,255,255,1)');star.addColorStop(.18,'rgba(200,236,255,.9)');star.addColorStop(.45,'rgba(80,165,255,.35)');star.addColorStop(1,'rgba(60,100,255,0)');
-  g.fillStyle=star;g.beginPath();g.arc(mid,mid,R,0,7);g.fill();
-  g.lineCap='round';g.lineWidth=1.4;
-  g.strokeStyle='rgba(190,228,255,.85)';g.beginPath();g.arc(mid,mid,R,t*.8,t*.8+1.7);g.stroke();
-  g.strokeStyle='rgba(150,190,255,.45)';g.beginPath();g.arc(mid,mid,R,t*.8+3.3,t*.8+4.4);g.stroke();
-  g.globalCompositeOperation='source-over';
-  ring(false,-.45,.9,1.36,70,'215,242,255');ring(false,.7,-.6,1.2,44,'255,226,180');
+  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,size,size);g.globalCompositeOperation='lighter';
+  for(let i=0;i<150;i++){
+    const [x,y,z]=DOTS[i*3],spin=t*.6,cs=Math.cos(spin),sn=Math.sin(spin),X=x*cs+z*sn,Z=z*cs-x*sn;
+    /* some points drift out and fall back in */
+    const out=i%5?1:1+.7*Math.abs(Math.sin(t*.7+i)),near=(Z+1.3)/2.3,R=size*.22*out;
+    g.fillStyle=`rgba(${i%9?'90,200,255':'225,245,255'},${(.25+near*.75)/out})`;
+    const d=.8+near*1.3;g.fillRect(mid+X*R-d/2,mid+y*R-d/2,d,d);
+  }
 }
 /* LIVE VOICE: paste your worker's address between the quotes, for example 'https://felix-live.yourname.workers.dev' */
 const LIVE_URL='https://felix-live.dailydeveloper.workers.dev/';
@@ -3831,7 +3831,7 @@ function asleep(text='Tap the light to wake me.'){
   dock(true);$('voice').classList.remove('long');vstate('Asleep');$('vyou').textContent='';$('vfelix').textContent=me&&unheard().length?`I have news from ${them()}, ${you()}. Tap the light.`:text;
   requestAnimationFrame(t=>{if(!call)drawOrb('wait',0,t)});
 }
-function holoRestore(){let want;try{want=localStorage.getItem('paperHolo')}catch{}if(want&&!call&&$('voice').hidden)asleep()}
+function holoRestore(){if(demo)return;let want;try{want=localStorage.getItem('paperHolo')}catch{}if(want&&!call&&$('voice').hidden)asleep()}
 $('holobtn').onclick=()=>{
   if($('voice').hidden){keepHolo(true);startVoice();if(!$('voice').hidden)swarm(false,$('orb').getBoundingClientRect())}
   else dismissFelix();
@@ -4411,18 +4411,10 @@ addEventListener('unhandledrejection',e=>bug(e.reason?.message||e.reason));
 let booted=false;
 function bootDone(){
   if(booted)return;booted=true;
-  setTimeout(()=>{
-    const boot=$('boot');if(!boot)return;
-    const home=[$('holobtn'),$('orb')].find(e=>e.getBoundingClientRect().width);
-    if(!home){boot.classList.add('gone');setTimeout(()=>boot.remove(),700);return}
-    const r=home.getBoundingClientRect();document.body.classList.add('arriving');
-    boot.pour(r.left+r.width/2,r.top+r.height/2,()=>{
-      document.body.classList.remove('arriving');document.body.classList.add('arrived');
-      setTimeout(()=>document.body.classList.remove('arrived'),1200);
-    });
-  },Math.max(0,2600-performance.now()));
+  /* stays long enough to be seen, never just a flash */
+  setTimeout(()=>{const b=$('boot');if(!b)return;b.classList.add('gone');setTimeout(()=>b.remove(),350)},Math.max(0,1500-performance.now()));
 }
-api.start(state=>{
+function onState(state){
   if(state.status!=='loading'&&(state.status!=='ready'||state.papers[state.me]))requestAnimationFrame(bootDone);
   if(state.status!=='ready'){
     online=false;msgSig='';
@@ -4430,8 +4422,8 @@ api.start(state=>{
     endVoice();musicStop();delivered=false;announced=false;aiRun++;aiBusy=false;brainClose();
     me=viewing=current=partnerId=attach=null;ready=false;users={};all={};mall={};msgs=[];sig='';shown=new Set();known=new Set();msub=null;$('modes').hidden=$('mcq').hidden=true;document.body.classList.remove('sided');
     if(state.error)return loginScreen(explain(state.error),state.error!=='setup/no-config');
-    if(state.status==='loading'){loginScreen('Loading…',false);$('login').hidden=true;return}
-    return loginScreen(state.status==='denied'?'That account is not allowed, or the database rules are not published yet.':'Sign in with your own Google account.',true);
+    if(state.status==='loading'){loginScreen('',false);if(!booted)$('login').hidden=true;return}
+    return loginScreen(state.status==='denied'?'That account is not allowed, or the database rules are not published yet.':'Sign in to continue',true);
   }
   me=state.me;viewing||=me;partnerId=state.partner;users=state.users;msgs=state.messages;
   const lists=Object.entries(state.papers).map(([id,list])=>[id,convert(list)]);
@@ -4450,7 +4442,82 @@ api.start(state=>{
   if(ready&&!resumed){resumed=true;reopen()}
   if($('inbox').open){felixDraw();if(!$('felixv').hidden&&!$('aimem').hidden)memDraw();if(!$('chatlist').hidden)drawChats();backDot()}
   maybeGift();
+}
+/* ===== Demo: what visitors see before signing in. Made-up data, kept in memory, nothing sent anywhere. ===== */
+const cloud={...api};
+let demo=false,sawUser=false;
+function demoApi(){
+  const P=(subject,n,date,marks,extra={})=>({id:'sample'+subject+n,subject,name:'Full paper '+n,date,created:date,marks,qnotes:{},...extra});
+  const M=(n,topic,part,date,total,wrong,unsure=[])=>({v:2,sub:'physics',unit:4,topic,part,date,total,wrong,unsure,created:date+n});
+  const state={status:'ready',error:'',me:'demo1',partner:'demo2',messages:[],
+    users:{demo1:{name:'Alex',mcqTopics:{samplea1:{sub:'physics',unit:4,parent:'p4-4',name:'Sample subtopic A',created:'1'}},mcqs:{sample1:{...M(1,'p4-1','4.1','2026-12-18',55,[4,9,17],[31,48]),reviews:[{date:'2026-12-23',wrong:[9],unsure:[48]}]},sample2:M(2,'samplea1','4.1','2026-12-22',15,[3],[8]),sample7:{...M(7,'p3-2','3.1','2026-12-21',40,[5,19],[22]),unit:3},sample8:{...M(8,'p8-3','8.1','2026-12-24',30,[2,13]),unit:8},sample3:M(3,'p4-7','4.2','2026-12-26',20,[6,11],[14]),
+      sample4:{...M(4,'p1-all','1.1','2026-12-10',25,[7,12]),unit:1,reviews:[{date:'2026-12-15',wrong:[],unsure:[]}]},sample5:{...M(5,'p5-all','5.1','2026-12-12',30,[4]),unit:5,reviews:[{date:'2026-12-16',wrong:[],unsure:[]}]}}},demo2:{name:'Sam',mcqs:{sample6:M(6,'p4-7','4.2','2026-12-20',20,[2,5],[9])}}},
+    papers:{demo1:[P('chemistry',1,'2026-11-08',{mcq:28,q1:55,q5:80}),P('chemistry',2,'2026-11-29',{mcq:34,q1:68,q5:105}),P('physics',1,'2026-12-06',{mcq:31,q1:12,q2:15,q5:21}),P('physics',2,'2026-12-20',{mcq:38,q1:16,q2:14,q5:24})],demo2:[P('chemistry',1,'2026-12-01',{mcq:33,q1:70})]}};
+  state.messages=[];
+  const emit=()=>setTimeout(()=>onState(state));
+  const patch=(o,d)=>{for(const [k,v] of Object.entries(d)){const [a,b]=k.split('.');if(b)(o[a]||={})[b]=v;else o[a]=v}emit()};
+  const nothing=()=>Promise.resolve(),no=()=>Promise.reject(new Error('Sign in to use this.'));
+  /* every door to the real database and services is shut first */
+  for(const key of Object.keys(api))if(!['start','signIn','signOut'].includes(key))api[key]=nothing;
+  Object.assign(api,{
+    displayName:id=>state.users[id]?.name||'Partner',picture:()=>'',
+    saveProfile:async(id,d)=>patch(state.users[id],d),pictureFromFile:no,
+    welcomeForMe:()=>'',setWelcomeForPartner:async t=>patch(state.users.demo1,{welcomeForPartner:t}),
+    async savePaper(p){const id=p.id||'new'+Date.now(),list=state.papers.demo1.filter(x=>x.id!==id);list.push({created:new Date().toISOString(),...p,id});state.papers.demo1=list;emit();return id},
+    async deletePaper(id){state.papers.demo1=state.papers.demo1.filter(x=>x.id!==id);emit()},
+    feedbackFor:()=>[],unreadCount:()=>0,markRead:()=>{},downloadBackup:()=>{},importBackup:no,
+    myEmail:()=>'',myApp:()=>null,idToken:no,felixWatch:()=>()=>{},
+    mark:async d=>patch(state.users.demo1,d)});
+  return state;
+}
+/* a stand-in Felix: a few ready answers worked out from the sample marks */
+function demoFelixAnswer(q){
+  q=q.toLowerCase();
+  const list=Object.values(all).length?(all[me]||[]):[],subject=q.includes('chem')?'chemistry':'physics',label=SUBS[subject][0];
+  const mine=list.filter(p=>p.subject===subject);
+  if(/hello|hi\b|hey|who are you/.test(q))return 'Good to meet you. I’m Felix, the study assistant on this site. This is a demo, so I only know a few things.';
+  if(/what can|help|do you do/.test(q))return 'In the full site I can chat and talk aloud, add and find papers, check MCQ practice and pass on messages. Here I can only show you a taste.';
+  if(/revise|weak|next|focus/.test(q))return 'From the sample practice, open MCQ, then Physics, then Missed questions. Those are the ones to try again first.';
+  if(/physics|chem|how am i|mark|doing|progress/.test(q))return mine.length?`${label} has ${mine.length} sample paper${mine.length>1?'s':''}. The latest is ${mine.at(-1).name}. Open ${label} to see the chart.`:`There are no ${label} papers in the demo yet. Try adding one.`;
+  return 'The demo only has a few ready answers. Try one of the buttons below.';
+}
+function demoSay(text,mineMsg){
+  const row=document.createElement('p');row.className=mineMsg?'me':'';row.textContent=text;
+  $('dflog').append(row);$('dflog').scrollTop=$('dflog').scrollHeight;
+}
+function demoAsk(q){
+  q=q.trim();if(!q)return;
+  demoSay(q,true);$('dfq').value='';
+  setTimeout(()=>demoSay(demoFelixAnswer(q)),450);
+}
+function startDemo(denied){
+  demo=true;document.body.classList.add('demo');
+  const state=demoApi();
+  $('avatar').setAttribute('aria-label','Sign in');
+  $('avatar').onclick=()=>{$('dmsg').textContent='';open($('demoin'))};
+  $('dgoogle').onclick=()=>cloud.signIn().catch(e=>$('dmsg').textContent=explain(e.code));
+  $('holobtn').onclick=()=>{if(!$('dflog').children.length)demoSay(demoFelixAnswer('hello'));open($('demofelix'))};
+  $('demofelix').onclick=e=>{const q=e.target.closest('[data-q]')?.dataset.q;if(q)demoAsk(q)};
+  $('dfform').onsubmit=e=>{e.preventDefault();demoAsk($('dfq').value)};
+  onState(state);
+  if(denied)toast('That account isn’t allowed, so here is the demo.');
+}
+cloud.start(state=>{
+  if(demo){
+    /* someone signed in from the demo: start again as the real site */
+    if(state.status==='ready')location.reload();
+    else if(state.status==='denied')$('dmsg').textContent='That account isn’t allowed here.';
+    else if(state.error){$('dmsg').textContent=explain(state.error)}
+    return;
+  }
+  if(!state.error&&(state.status==='signedOut'||state.status==='denied')){
+    if(sawUser)return location.reload();
+    return startDemo(state.status==='denied');
+  }
+  if(state.me||state.status==='ready')sawUser=true;
+  onState(state);
 });
+
 
 </script>
 <style>:root[data-theme=ash] .top{background:transparent;backdrop-filter:blur(16px);border-radius:0 0 22px 22px}</style>
