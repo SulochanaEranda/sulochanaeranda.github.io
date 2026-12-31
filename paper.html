@@ -90,7 +90,7 @@ body.sided{padding-left:56px}body.sided .top,body.sided main{padding-left:8px;pa
 .mkey b{display:inline-block;width:11px;height:11px;border-radius:4px;margin:0 2px 0 6px;vertical-align:-1px}
 .core{display:block;width:100%;max-width:300px;margin:auto;overflow:visible}
 .core .track{fill:var(--line);opacity:.55}.core .fill{fill:var(--ink);opacity:.82}.core .done .fill{fill:#2f9e6a;opacity:1}
-.core .slice[data-slice]{cursor:pointer}.core .slice[data-slice]:hover .track{opacity:1}
+.core .slice[data-slice],.core .slice[data-tslice]{cursor:pointer}.core .slice[data-slice]:hover .track,.core .slice[data-tslice]:hover .track{opacity:1}
 .core .slice text{fill:var(--mute);font-size:11px;font-weight:700;text-anchor:middle;dominant-baseline:central}
 .core .hub{fill:none;stroke:var(--line)}.core .big{fill:var(--ink);font:800 34px "Bricolage Grotesque",Figtree,sans-serif;text-anchor:middle}
 .core .clbl{fill:var(--mute);font-size:10px;text-anchor:middle}
@@ -100,6 +100,7 @@ body.sided{padding-left:56px}body.sided .top,body.sided main{padding-left:8px;pa
 .core.full .hub{stroke:#8ff0c4;filter:drop-shadow(0 0 6px rgba(111,232,180,.6))}
 @media(prefers-reduced-motion:reduce){.core .rim,.core .orbit{animation:none}}@keyframes orbit{to{rotate:360deg}}
 button.sub.coresub{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}button.sub.coresub .core{width:100%;height:auto;max-width:240px}
+.mentry.hit,.mrow.hit{animation:found 1.6s ease}@keyframes found{20%,60%{box-shadow:0 0 0 3px var(--acc)}}
 .corebox{text-align:center}.corebox p{margin-top:10px;font-size:13px}
 .mtop{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.mtop>button{flex:1 1 auto;justify-content:center}.mtop>.go{flex-basis:100%}@media(min-width:641px){.mtop>button,.mtop>.go{flex:0 0 auto}}.mreview b{display:inline-block;min-width:22px;border-radius:11px;background:#d9463c;color:#fff;font-size:12px;padding:1px 6px;margin-left:4px}
 .mtiles{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(124px,1fr))}
@@ -126,6 +127,9 @@ button.mtile.done{border:2px solid #2f9e6a;background:color-mix(in srgb,#2f9e6a 
 .mset>span small{display:block;font-size:12px;line-height:1.2;opacity:.75}
 .mdates{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin:4px 0 8px}
 .mbin{display:flex;align-items:center;justify-content:space-between;gap:12px}.mbin:first-child{border-top:0;margin-top:0;padding-top:0}.mbin>div{min-width:0}.mbin button{flex:none}
+.rsum{display:flex;gap:14px;flex-wrap:wrap;margin:0}.rsum span{color:var(--mute)}
+.qrow button.rq{min-width:44px}
+.rmsg{background:var(--bg);border-radius:18px;padding:12px 14px;margin-bottom:12px;max-width:92%}.rmsg small{color:var(--mute)}.rmsg p{white-space:pre-line;margin:6px 0 10px}.rmsg p:last-child{margin-bottom:0}
 .mcard.brief .mleft{margin-top:0}.mcard.brief .mleft>b{display:none}
 .mentry{margin-top:14px;border:1px solid var(--line);border-left:5px solid #f0bd3a;border-radius:16px;padding:12px}.mentry.finished{border:1px solid #2f9e6a;border-left-width:5px}
 .mentry .mtitle{font-size:17px}
@@ -697,6 +701,10 @@ dialog>#voice.typing{margin:4px 8px 4px auto;width:max-content}body.holo:has(#vo
 <div class="db"><form id="pinnew" hidden><div id="pinprev"></div><input id="pincap" maxlength="200" placeholder="Caption, if you like" aria-label="Caption" autocomplete="off"><div class="line"><button type="button" id="pincancel">Cancel</button><button class="go" id="pingo">Pin</button></div></form><p class="mute" id="pinmsg" role="status"></p><div id="pingrid"></div></div>
 <div id="pinview" hidden><div class="pinbar"><button type="button" class="x" id="pinback" aria-label="Back to Pins">‹</button><span id="pinwho"></span><button type="button" id="pindel">Remove</button></div><div id="pinstage"></div><p id="pintext"></p></div>
 </div>
+<div id="revv" class="pane" hidden>
+<div class="dh chathead"><button type="button" class="x back" aria-label="All chats">‹</button><div><h2>Revise</h2><p class="mute">Your daily questions</p></div><button class="x" data-close aria-label="Close">✕</button></div>
+<div class="db" id="revlog"></div>
+</div>
 <div id="flist" class="pane" hidden>
 <nav class="rail" id="frail" aria-label="Chats"></nav>
 <div class="fside">
@@ -927,6 +935,7 @@ function downloadBackup() {
     papers: state.papers[state.me] || [],
     mcqs: me.mcqs || {},
     mcqTopics: me.mcqTopics || {},
+    revise: me.revise || {},
     messages: state.messages,
   };
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }));
@@ -948,6 +957,9 @@ async function importBackup(file) {
     const id = /^[A-Za-z0-9]{6,40}$/.test(p.id) ? p.id : undefined;
     await savePaper({ ...p, id, marks });
     count++;
+  }
+  for (const [id, r] of Object.entries(data.revise || {})) {
+    if (r) await updateDoc(doc(db, 'users', state.me), { ['revise.' + id]: r });
   }
   for (const [id, t] of Object.entries(data.mcqTopics || {})) {
     if (!/^[a-z0-9]{6,40}$/.test(id) || !t?.name) continue;
@@ -985,7 +997,7 @@ const CFG={chemistry:{name:'chemistry',parts:[['a','Essay A',[5,6,7],2],['b','Es
 let papers=[],ready=false,current=null,metric='total',group='st',sig='';
 let me=null,viewing=null,partnerId=null,users={},all={},msgs=[],attach=null,openBar=null;
 const mine=()=>viewing===me;
-const IC={gift:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5.5 12.5V20h13v-7.5M12 8.5V20M12 8.5C10.5 4 6 4.2 6.6 6.6 7 8.3 12 8.5 12 8.5zm0 0c1.5-4.5 6-4.3 5.400-1.900C17 8.3 12 8.5 12 8.500z"/></svg>',music:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17.5V5.5l11-2v12"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="15.5" r="2.5"/></svg>',chat:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.400L3 21l2.100-5.700A8.4 8.4 0 1 1 21 11.500z"/></svg>',pin:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6l-1 6 3.5 3.500v2h-11v-2L10 9zM12 14.500V21"/></svg>',spark:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3l1.8 5.700L18.5 10.500l-5.7 1.800L11 18l-1.800-5.700L3.5 10.500l5.700-1.800zM18.5 15l.8 2.2 2.200.8-2.200.8-.8 2.200-.8-2.200-2.200-.8 2.200-.8z"/></svg>',mic:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.500V21"/></svg>',trash:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4h5v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg>',gear:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.3"/><circle cx="9" cy="17" r="2.3"/></svg>',smile:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 14.500q4 3.5 8 0M9 9.500v.1M15 9.500v.1"/></svg>',send:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L10.5 13.500M21 3l-6.5 18-4-7.500L3 9.500z"/></svg>',news:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M4 7.500l8 6 8-6"/></svg>',flask:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v6L5 18.500A1.7 1.7 0 0 0 6.5 21h11a1.7 1.7 0 0 0 1.500-2.500L13.5 9V3M8 15h8"/></svg>',doc:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg>'};
+const IC={redo:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4.5V11h-6.5"/></svg>',gift:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5.5 12.5V20h13v-7.5M12 8.5V20M12 8.5C10.5 4 6 4.2 6.6 6.6 7 8.3 12 8.5 12 8.5zm0 0c1.5-4.5 6-4.3 5.400-1.900C17 8.3 12 8.5 12 8.500z"/></svg>',music:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17.5V5.5l11-2v12"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="15.5" r="2.5"/></svg>',chat:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.400L3 21l2.100-5.700A8.4 8.4 0 1 1 21 11.500z"/></svg>',pin:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6l-1 6 3.5 3.500v2h-11v-2L10 9zM12 14.500V21"/></svg>',spark:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3l1.8 5.700L18.5 10.500l-5.7 1.800L11 18l-1.800-5.700L3.5 10.500l5.700-1.800zM18.5 15l.8 2.2 2.200.8-2.200.8-.8 2.200-.8-2.200-2.200-.8 2.200-.8z"/></svg>',mic:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.500V21"/></svg>',trash:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4h5v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg>',gear:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.3"/><circle cx="9" cy="17" r="2.3"/></svg>',smile:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 14.500q4 3.5 8 0M9 9.500v.1M15 9.500v.1"/></svg>',send:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L10.5 13.500M21 3l-6.5 18-4-7.500L3 9.500z"/></svg>',news:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M4 7.500l8 6 8-6"/></svg>',flask:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v6L5 18.500A1.7 1.7 0 0 0 6.5 21h11a1.7 1.7 0 0 0 1.500-2.500L13.5 9V3M8 15h8"/></svg>',doc:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg>'};
 const themeNow=()=>document.documentElement.dataset.theme||'ash';
 const isDark=()=>themeNow()!=='light';
 /* the button goes light, night, ash, and shows the one that comes next */
@@ -1599,19 +1611,35 @@ function mcqUnit(sub,unit,list){
 const share=(sub,unit)=>{const w=MCQ_EXAM[sub]?.[unit-1];return w?(w[0]+w[1])/2:1};
 const shareText=(sub,unit)=>{if(sub==='physics'&&(unit===3||unit===12))return `7–9 with ${unit===3?'Optics':'Waves'}`;const w=MCQ_EXAM[sub]?.[unit-1];return w?`${w[0]===w[1]?w[0]:w[0]+'–'+w[1]} in exam`:''};
 /* the core: one slice per unit, as wide as its share of the exam, growing outwards as it is mastered */
-function core(sub,list,tap){
-  const units=mcqOrder(sub).map(unit=>({unit,name:MCQ_UNITS[sub][unit-1],w:share(sub,unit),...mcqUnit(sub,unit,list)}));
-  const all=units.reduce((t,u)=>t+u.w,0),ready=units.reduce((t,u)=>t+u.w*u.fill,0);
+function ring(units,{mint,big,note,aria,tapped}){
+  const all=units.reduce((t,u)=>t+u.w,0);
   const at=(a,r)=>`${(130+r*Math.sin(a)).toFixed(2)} ${(130-r*Math.cos(a)).toFixed(2)}`;
   const arc=(a,b,r0,r1)=>`M${at(a,r1)}A${r1} ${r1} 0 ${b-a>Math.PI?1:0} 1 ${at(b,r1)}L${at(b,r0)}A${r0} ${r0} 0 ${b-a>Math.PI?1:0} 0 ${at(a,r0)}Z`;
   let from=0;
-  const mint=`mint-${sub}`;
   const slices=units.map(u=>{
     const a=from+.016,b=(from+=u.w/all*Math.PI*2)-.016,mid=(a+b)/2;
-    return `<g class="slice${u.done?' done':''}"${tap?` data-slice="${u.unit}"`:''}><title>${uno(sub,u.unit)}. ${u.name}: ${Math.round(u.fill*100)}%</title><path class="track" d="${arc(a,b,58,108)}"/>${u.fill?`<path class="fill" d="${arc(a,b,58,58+50*u.fill)}"${u.done?` style="fill:url(#${mint})"`:''}/>`:''}${u.done?`<path class="rim" d="M${at(a,112)}A112 112 0 ${b-a>Math.PI?1:0} 1 ${at(b,112)}"/>`:''}<text x="${at(mid,119).split(' ')[0]}" y="${at(mid,119).split(' ')[1]}">${uno(sub,u.unit)}</text></g>`;
+    return `<g class="slice${u.done?' done':''}"${tapped?tapped(u):''}><title>${u.no}. ${esc(u.name)}: ${Math.round(u.fill*100)}%</title><path class="track" d="${arc(a,b,58,108)}"/>${u.fill?`<path class="fill" d="${arc(a,b,58,58+50*u.fill)}"${u.done?` style="fill:url(#${mint})"`:''}/>`:''}${u.done?`<path class="rim" d="M${at(a,112)}A112 112 0 ${b-a>Math.PI?1:0} 1 ${at(b,112)}"/>`:''}<text x="${at(mid,119).split(' ')[0]}" y="${at(mid,119).split(' ')[1]}">${u.no}</text></g>`;
   }).join('');
-  const big=MCQ_EXAM[sub]?fmt(Math.round(ready*10)/10):Math.round(ready/all*100)+'%';
-  return `<svg class="core${units.every(u=>u.done)?' full':''}" viewBox="0 0 260 260" role="img" aria-label="${SUBS[sub][0]}: ${big}${MCQ_EXAM[sub]?' of 50 exam questions':''} mastered"><defs><radialGradient id="${mint}" gradientUnits="userSpaceOnUse" cx="130" cy="130" r="108"><stop offset=".5" stop-color="#1f7a5c"/><stop offset=".85" stop-color="#4fcf9b"/><stop offset="1" stop-color="#c9ffe6"/></radialGradient></defs><circle class="orbit" cx="130" cy="130" r="128"/><circle class="hub" cx="130" cy="130" r="50"/>${slices}<text class="big" x="130" y="128">${big}</text><text class="clbl" x="130" y="148">${MCQ_EXAM[sub]?'of 50 exam MCQs':'mastered'}</text></svg>`;
+  return `<svg class="core${units.every(u=>u.done)?' full':''}" viewBox="0 0 260 260" role="img" aria-label="${aria}"><defs><radialGradient id="${mint}" gradientUnits="userSpaceOnUse" cx="130" cy="130" r="108"><stop offset=".5" stop-color="#1f7a5c"/><stop offset=".85" stop-color="#4fcf9b"/><stop offset="1" stop-color="#c9ffe6"/></radialGradient></defs><circle class="orbit" cx="130" cy="130" r="128"/><circle class="hub" cx="130" cy="130" r="50"/>${slices}<text class="big" x="130" y="128">${big}</text><text class="clbl" x="130" y="148">${note}</text></svg>`;
+}
+function core(sub,list,tap){
+  const units=mcqOrder(sub).map(unit=>({unit,no:uno(sub,unit),name:MCQ_UNITS[sub][unit-1],w:share(sub,unit),...mcqUnit(sub,unit,list)}));
+  const all=units.reduce((t,u)=>t+u.w,0),ready=units.reduce((t,u)=>t+u.w*u.fill,0);
+  const exam=MCQ_EXAM[sub],big=exam?fmt(Math.round(ready*10)/10):Math.round(ready/all*100)+'%';
+  return ring(units,{mint:`mint-${sub}`,big,note:exam?'of 50 exam MCQs':'mastered',aria:`${SUBS[sub][0]}: ${big}${exam?' of 50 exam questions':''} mastered`,tapped:tap?u=>` data-slice="${u.unit}"`:null});
+}
+/* the same ring for one unit: a slice for each topic */
+function unitCore(sub,unit,x){
+  const topics=x.leaves.map((n,i)=>{const t=tally(x.u.filter(e=>e.topic===n.id));return {id:n.id,no:i+1,name:n.name,w:1,fill:t.total?t.right/t.total:0,done:t.total>0&&!t.left}});
+  const big=Math.round(x.fill*100)+'%';
+  return ring(topics,{mint:`mint-${sub}-${unit}`,big,note:'mastered',aria:`${MCQ_UNITS[sub][unit-1]}: ${big} mastered`,tapped:t=>` data-tslice="${esc(t.id)}"`});
+}
+/* tapping a topic's slice goes to it */
+function toTopic(id){
+  const el=$('mcq').querySelector(`[data-topic="${CSS.escape(id)}"]`)||$('mcq').querySelector(`[data-trow="${CSS.escape(id)}"]`);if(!el)return;
+  for(let d=el.closest('details');d;d=d.parentElement.closest('details'))d.open=true;
+  el.scrollIntoView({block:'center',behavior:still?'auto':'smooth'});
+  el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit');
 }
 const mcqColor=sub=>sub==='physics'?'--phys':'--chem';
 const mcqName=e=>{const nodes=mcqNodes(e.sub,e.unit),n=nodes.find(x=>x.id===e.topic),up=n?.parent&&nodes.find(x=>x.id===n.parent);return `unit ${uno(e.sub,e.unit)} ${MCQ_UNITS[e.sub][e.unit-1]}, ${up?up.name+' > ':''}${n?n.name:'removed topic'}${e.part?` (part ${e.part})`:''}`};
@@ -1645,7 +1673,7 @@ function tryRow(e,t,i){
   return fold(`t:${e.id}:${i}`,'mtry',`<b>${ordinal(i+1)} try</b><span class="mute">${tryDay(t.date)}</span><span class="mnote${missed?'':' good'}">${missed?`${missed} missed`:'all correct'}</span>`,
     `${i?chips(t.got,'ok','Got right'):''}${chips(t.wrong,'no','Wrong')}${chips(t.unsure,'maybe','Unsure')}${!i&&!missed?'<div class="mute">No mistakes.</div>':''}${mine()?`<button type="button" class="medit" data-medit="${esc(e.id)}|${i}">✎ Edit</button>`:''}`);
 }
-const entryHTML=e=>`<div class="mentry${e.left?'':' finished'}"><div class="mline"><span class="mtitle">${topicName(e)}</span><span class="mute mfig">${e.total} MCQs</span></div>
+const entryHTML=e=>`<div class="mentry${e.left?'':' finished'}" data-topic="${esc(e.topic)}"><div class="mline"><span class="mtitle">${topicName(e)}</span><span class="mute mfig">${e.total} MCQs</span></div>
 ${openHTML(e)}${e.tries.map((t,i)=>tryRow(e,t,i)).join('')}</div>`;
 /* one block for each book part, with the topics practised from it */
 function partsHTML(x,unit){
@@ -1679,7 +1707,7 @@ function restHTML(x,unit){
   const rest=x.leaves.filter(n=>!x.u.some(e=>e.topic===n.id));if(!rest.length)return '';
   const label=n=>{const up=n.parent&&x.nodes.find(y=>y.id===n.parent);return esc(up?up.name+' › ':'')+esc(n.name)};
   const used=n=>Object.values(users).some(u=>Object.values(u?.mcqs||{}).some(e=>e&&e.topic===n.id));
-  return fold(`r:${msub}:${unit}`,'panel mrest',`<h2>Not practised yet<small>${rest.length} ${rest.length===1?'topic':'topics'}</small></h2>`,rest.map(n=>`<div class="mrow"><div>${label(n)}</div>${mine()?`<button type="button" data-madd="${unit}|${n.id}">＋ Add</button>${n.added&&!used(n)&&users[me]?.mcqTopics?.[n.id]?`<button type="button" data-mtdel="${n.id}" aria-label="Remove topic">✕</button>`:''}`:''}</div>`).join(''));
+  return fold(`r:${msub}:${unit}`,'panel mrest',`<h2>Not practised yet<small>${rest.length} ${rest.length===1?'topic':'topics'}</small></h2>`,rest.map(n=>`<div class="mrow" data-trow="${esc(n.id)}"><div>${label(n)}</div>${mine()?`<button type="button" data-madd="${unit}|${n.id}">＋ Add</button>${n.added&&!used(n)&&users[me]?.mcqTopics?.[n.id]?`<button type="button" data-mtdel="${n.id}" aria-label="Remove topic">✕</button>`:''}`:''}</div>`).join(''));
 }
 const pill=(t,any)=>!any?'<span class="mpill">Not started</span>':t.left?`<span class="mpill todo">${t.left} to review</span>`:'<span class="mpill done">✓ All correct</span>';
 const where=e=>`<b>${topicName(e)}</b><div class="mute">Unit ${uno(e.sub,e.unit)} ${MCQ_UNITS[e.sub][e.unit-1]}${e.part?`, part ${esc(e.part)}`:''}</div>`;
@@ -1702,6 +1730,51 @@ function binPage(){
 }
 const localDay=ms=>{const t=new Date(ms);return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`};
 const binButton=()=>mine()&&binList(msub).length?'<button type="button" data-mbin>Recently deleted</button>':'';
+/* ---------- Revise: old mistakes come back before they are forgotten ----------
+   Kept apart from the practice itself, in users[me].revise[entry][question] = {s: times right in a row, due, at, m: times missed} */
+const REV_CAP=15,REV_WAIT=[7,30];
+const addDays=(d,n)=>{const t=new Date(d+'T00:00');t.setDate(t.getDate()+n);return localDay(t.getTime())};
+/* what is due today, what has to wait, and when the next one comes */
+function revisePlan(uid,sub){
+  const now=today(),pool=[];let done=0,next='',nextN=0,total=0;
+  for(const e of mcqList(uid,sub)){
+    const kept=users[uid]?.revise?.[e.id]||{},cleared=e.tries.at(-1).date||now;
+    for(const n of inOrder(e.first.wrong,e.first.unsure)){
+      const r=kept[n]||{s:0,due:addDays(cleared,REV_WAIT[0]),m:1};
+      total++;if(r.at===now)done++;
+      /* still in Review, or finished */
+      if(e.left||r.s>=REV_WAIT.length)continue;
+      if(r.due<=now&&r.at!==now)pool.push({e,n,r});
+      else if(r.due>now){if(!next||r.due<next){next=r.due;nextN=0}if(r.due===next)nextN++}
+    }
+  }
+  pool.sort((a,b)=>(b.r.m||1)-(a.r.m||1)||share(b.e.sub,b.e.unit)-share(a.e.sub,a.e.unit)||String(a.r.due).localeCompare(b.r.due));
+  const picks=pool.slice(0,Math.max(0,REV_CAP-done));
+  return {picks,waiting:pool.length-picks.length,done,next,nextN,total};
+}
+let revMissed={};
+function revisePage(){
+  const x=revisePlan(me,msub),sets=new Map();
+  for(const q of x.picks){if(!sets.has(q.e.id))sets.set(q.e.id,{e:q.e,qs:[]});sets.get(q.e.id).qs.push(q.n)}
+  const cards=[...sets.values()].map(({e,qs})=>`<div class="mcard brief">${topicHead(e,`${qs.length} to revise`)}<div class="mute mdates">Unit ${uno(e.sub,e.unit)} ${MCQ_UNITS[e.sub][e.unit-1]}</div>
+<div class="qrow">${inOrder(qs).map(n=>{const no=revMissed[e.id]?.has(n);return `<button type="button" class="qn rq${no?' no':''}" data-rq="${esc(e.id)}|${n}" aria-pressed="${!!no}">${n}</button>`}).join('')}</div>
+<button type="button" class="go msave" data-rdone="${esc(e.id)}|${inOrder(qs).join(',')}">Done</button></div>`).join('');
+  const empty=x.done?`✓ Done for today (${x.done} revised)`:x.next?`Nothing today. Next: ${x.nextN} on ${day(x.next)}`:x.total?'Nothing to revise yet':'Questions you miss will show up here';
+  return `<div class="head"><h1>Revise</h1></div>${x.picks.length?`<p class="mute">Do these from your book. Tap any you got wrong or were not sure why, then Done.</p>
+<div class="panel mgroup"><p class="rsum"><b>${x.picks.length} today</b>${x.done?`<span>${x.done} done</span>`:''}${x.waiting?`<span>${x.waiting} waiting</span>`:''}</p>${cards}</div>`
+    :`<div class="panel finished"><p class="mdone">${empty}</p></div>`}`;
+}
+function reviseDone(id,list){
+  const qs=list.split(',').map(Number),e=mcqList(me).find(x=>x.id===id);if(!e)return;
+  const before=users[me]?.revise?.[id]||null,after={...before},now=today();let wrong=0;
+  for(const n of qs){
+    const r=after[n]||{s:0,m:1},no=revMissed[id]?.has(n),s=no?0:r.s+1;if(no)wrong++;
+    after[n]={s,m:(r.m||1)+(no?1:0),at:now,due:s<REV_WAIT.length?addDays(now,REV_WAIT[s]):''};
+  }
+  delete revMissed[id];putField('revise',id,after);
+  toast(wrong?`Saved. ${wrong} back in a week.`:'Saved. All right.','Undo',()=>putField('revise',id,before));
+}
+const reviseButton=()=>{if(!mine())return '';const n=revisePlan(me,msub).picks.length;return `<button type="button" class="mreview" data-mrevise>Revise${n?` <b>${n}</b>`:''}</button>`};
 const reviewButton=left=>`<button type="button" class="mreview" data-mreviews>Review${left?` <b>${left}</b>`:''}</button>`;
 const missedButton='<button type="button" data-mmissed>Missed questions</button>';
 function renderMcq(){
@@ -1717,10 +1790,11 @@ function renderMcq(){
   }
   const l=mcqList(viewing,msub);
   const add=unit=>mine()?`<button class="go" type="button" data-madd="${unit}">＋ Add practice</button>`:'';
-  if(mcqRev==='bin')el.innerHTML=binPage();
+  if(mcqRev==='revise'&&mine())el.innerHTML=revisePage();
+  else if(mcqRev==='bin')el.innerHTML=binPage();
   else if(mcqRev)el.innerHTML=(mcqRev==='missed'?missedPage:reviewPage)(mcqAt?l.filter(e=>e.unit===mcqAt):l);
   else if(!mcqAt){
-    el.innerHTML=`<div class="head"><h1>${SUBS[msub][0]} MCQ</h1></div><div class="mtop">${add('')}${reviewButton(tally(l).left)}${missedButton}${binButton()}</div>
+    el.innerHTML=`<div class="head"><h1>${SUBS[msub][0]} MCQ</h1>${add('')}</div><div class="mtop">${reviewButton(tally(l).left)}${reviseButton()}${missedButton}${binButton()}</div>
 <div class="panel corebox">${core(msub,l,true)}</div>
 <div class="mtiles">${mcqOrder(msub).map(unit=>{
       const name=MCQ_UNITS[msub][unit-1],x=mcqUnit(msub,unit,l);
@@ -1728,8 +1802,9 @@ function renderMcq(){
       return `<button type="button" class="mtile ${state}" data-munit="${unit}"><span class="mno">${uno(msub,unit)}</span><span class="mname_">${name}</span><span class="mute">${shareText(msub,unit)}</span><span class="mstate">${x.done?'✓ Completed':state==='todo'?`${x.t.left} to review`:state==='clean'?`${x.tried} of ${x.leaves.length} topics done`:'Not started'}</span></button>`}).join('')}</div>`;
   }else{
     const x=mcqUnit(msub,mcqAt,l),name=MCQ_UNITS[msub][mcqAt-1];
-    el.innerHTML=`<div class="head"><h1>${name}</h1></div><p class="mute">Unit ${uno(msub,mcqAt)}${shareText(msub,mcqAt)?`, ${shareText(msub,mcqAt)}`:''}</p>
-<div class="mtop">${add(mcqAt)}${reviewButton(x.t.left)}${missedButton}${binButton()}</div>
+    el.innerHTML=`<div class="head"><h1>${name}</h1>${add(mcqAt)}</div><p class="mute">Unit ${uno(msub,mcqAt)}${shareText(msub,mcqAt)?`, ${shareText(msub,mcqAt)}`:''}</p>
+<div class="mtop">${reviewButton(x.t.left)}${reviseButton()}${missedButton}${binButton()}</div>
+${x.leaves.length?`<div class="panel corebox">${unitCore(msub,mcqAt,x)}</div>`:''}
 ${x.done?'<div class="panel finished"><p class="mdone">✓ All reviewed and done</p></div>':''}
 ${partsHTML(x,mcqAt)}${restHTML(x,mcqAt)}`;
   }
@@ -1935,13 +2010,14 @@ function saveTicks(id){
   const left=saveTry(id,wrong,unsure);
   if(left!=null)toast(left?`Saved. ${left} still left.`:'All reviewed and done');
 }
-const mcqMove=()=>{ticks={};motion=true;render();scrollTo(0,0);animate()};
+const mcqMove=()=>{ticks={};revMissed={};motion=true;render();scrollTo(0,0);animate()};
 function mcqBack(){
   if(mcqRev)mcqRev=false;else if(mcqAt)mcqAt=0;else msub=null;
   mcqMove();
 }
 $('mcq').addEventListener('toggle',e=>{const k=e.target.dataset?.k;if(k)unfolded[e.target.open?'add':'delete'](k)},true);
 $('mcq').addEventListener('click',e=>{
+  const topic=e.target.closest('[data-tslice]');if(topic)return toTopic(topic.dataset.tslice);
   const slice=e.target.closest('[data-slice]');if(slice){mcqAt=+slice.dataset.slice;return mcqMove()}
   const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.msub){msub=d.msub;mcqAt=0;mcqRev=false;mcqMove()}
@@ -1949,6 +2025,12 @@ $('mcq').addEventListener('click',e=>{
   else if('mreviews' in d){mcqRev='review';mcqMove()}
   else if('mmissed' in d){mcqRev='missed';mcqMove()}
   else if('mbin' in d){mcqRev='bin';mcqMove()}
+  else if('mrevise' in d){mcqRev='revise';mcqMove()}
+  else if(d.rq){
+    const [id,n]=d.rq.split('|'),set=revMissed[id]||=new Set(),no=!set.delete(+n);if(no)set.add(+n);
+    b.classList.toggle('no',no);b.setAttribute('aria-pressed',no);
+  }
+  else if(d.rdone)reviseDone(...d.rdone.split('|'));
   else if(d.mrestore)restoreMcq(d.mrestore);
   else if('madd' in d)mcqOpen(null,...d.madd.split('|'));
   else if(d.medit){const [id,i]=d.medit.split('|');+i?tryOpen(id,+i):mcqOpen(id)}
@@ -2013,9 +2095,10 @@ function render(){
   const on=mcq?msub:current;
   document.documentElement.style.setProperty('--acc',on?`var(${SUBS[on][1]})`:'var(--chem)');
   mcq?renderMcq():current?renderSubject():renderChooser();
+  setTimeout(()=>{dropRevise();addDots()},1500);
 }
 let dataStamp='';
-const signature=()=>JSON.stringify([viewing,partnerId,Object.entries(users).map(([id,u])=>[id,u.name,u.pic,u.photo,u.welcomeForPartner,u.mcqs,u.mcqTopics]),dataStamp]);
+const signature=()=>JSON.stringify([viewing,partnerId,Object.entries(users).map(([id,u])=>[id,u.name,u.pic,u.photo,u.welcomeForPartner,u.mcqs,u.mcqTopics,u.revise,u.revLog,u.revSeen]),dataStamp]);
 function refresh(){
   const next=signature();
   if(next!==sig){sig=next;motion=false;render()}
@@ -2354,7 +2437,43 @@ function showAttach(){
     .map(([k,l])=>`<button type="button" data-field="${k}" aria-pressed="${attach.field===k}">${l}</button>`).join('');
 }
 $('fields').onclick=e=>{const k=e.target.closest('[data-field]')?.dataset.field;if(k){attach.field=k;showAttach();$('text').focus()}};
-const pane=id=>{closeEmoji();clearReply();aiReplyClear();pinShut();for(const x of['chatlist','dm','flist','felixv','pinsv'])$(x).hidden=x!==id};
+/* the Revise chat: one message on each day there is something to revise */
+const revPicks=()=>MCQ_LIVE.flatMap(k=>revisePlan(me,k).picks);
+const revMsgs=()=>Object.entries(users[me]?.revLog||{}).filter(([,m])=>m).sort(([a],[b])=>a.localeCompare(b));
+const revUnseen=()=>{const d=revMsgs().at(-1)?.[0];return !!d&&d>(users[me]?.revSeen||'')};
+function revText(picks){
+  const sets=new Map();
+  for(const q of picks){if(!sets.has(q.e.id))sets.set(q.e.id,{e:q.e,qs:[]});sets.get(q.e.id).qs.push(q.n)}
+  return `${picks.length} ${picks.length===1?'question':'questions'} to revise today\n\n`+[...sets.values()].map(({e,qs})=>{
+    const n=mcqNodes(e.sub,e.unit).find(x=>x.id===e.topic);
+    return `${MCQ_UNITS[e.sub][e.unit-1]}, ${n?.name||'Removed topic'}${e.part?` (part ${e.part})`:''}\nQ ${inOrder(qs).join(', ')}`}).join('\n\n');
+}
+function dropRevise(){
+  if(!me||!MCQ_OPEN||users[me]?.revLog?.[today()])return;
+  const picks=revPicks();if(!picks.length)return;
+  /* two weeks of messages are enough */
+  for(const [d,m] of revMsgs())if(d<addDays(today(),-14))putField('revLog',d,null);
+  putField('revLog',today(),{at:Date.now(),text:revText(picks)});
+  addDots();if($('inbox').open&&!$('chatlist').hidden)drawChats();
+  if(!$('inbox').open&&!document.querySelector('.toast'))toast(`Revise: ${picks.length} today`,'Open',()=>{open($('inbox'));openRevise()});
+}
+setInterval(dropRevise,600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)dropRevise()});
+function revDraw(){
+  const left=revPicks().length,list=revMsgs();
+  $('revlog').innerHTML=list.map(([d,m])=>`<div class="rmsg"><small>${tryDay(d)}</small><p>${esc(m.text)}</p>${d!==today()?'':left?`<button type="button" class="go" data-revgo>Start revising</button>`:'<b class="good">✓ Done for today</b>'}</div>`).join('')||'<p class="mute">Nothing to revise yet. A message comes here on each day there is.</p>';
+}
+function openRevise(){
+  pane('revv');typing(false);revDraw();if(!$('inbox').open)open($('inbox'));
+  const last=revMsgs().at(-1)?.[0];if(last&&revUnseen())mark({revSeen:last});
+  addDots();$('revlog').scrollTop=$('revlog').scrollHeight;
+}
+$('revlog').onclick=e=>{
+  if(!e.target.closest('[data-revgo]'))return;
+  const sub=MCQ_LIVE.find(k=>revisePlan(me,k).picks.length);if(!sub)return revDraw();
+  document.querySelectorAll('dialog[open]').forEach(d=>close(d));
+  setMode('mcq');viewing=me;current=null;msub=sub;mcqAt=0;mcqRev='revise';motion=true;render();sig=signature();scrollTo(0,0);animate();
+};
+const pane=id=>{closeEmoji();clearReply();aiReplyClear();pinShut();for(const x of['chatlist','dm','flist','felixv','pinsv','revv'])$(x).hidden=x!==id};
 const backDot=()=>document.querySelectorAll('#inbox .back').forEach(b=>b.classList.toggle('new',!$('felixv').hidden&&api.unreadCount()>0));
 function drawChats(){
   const last=chatMsgs().at(-1),n=api.unreadCount(),felix=aiLog.filter(m=>m.role!=='bad').at(-1);
@@ -2363,6 +2482,7 @@ function drawChats(){
       last?`${last.from===me?'You: ':''}${esc(last.text||(last.gif?'GIF':''))}`:partnerId?'Say hi':'Waiting for your partner to sign in',
       `${last?clock(last.at):''}${n?`<b>${n}</b>`:''}`)
     +row('felix',felixFace(),'Felix',felix?`${felix.role==='user'?'You: ':''}${esc(felix.text.replace(/[*#]+/g,'').slice(0,80))}`:'Your personal assistant',felixUnseen().length?`<b>${felixUnseen().length}</b>`:'')
+    +row('revise',IC.redo,'Revise',revMsgs().length?esc(revMsgs().at(-1)[1].text.split('\n')[0]):'Daily reminders',revUnseen()?'<b>1</b>':'')
     +row('pins',IC.pin,'Pins',pinList.length?`${pinList.length} saved`:'Photos and videos',pinFresh()?`<b>${pinFresh()}</b>`:'');
 }
 function openInbox(){
@@ -2370,7 +2490,7 @@ function openInbox(){
 }
 function openFelix(id){aiLoad();fileInChats();curChat=id||curChat||chatList()[0]?.id||freshChat('t');aiShown=40;aiBar=null;pane('felixv');chatHead();felixDraw();typing(false);aiLoad();setTimeout(seeFelix,300);$('aiasks').innerHTML=ASKS.map(q=>`<button type="button">${q}</button>`).join('');aiSettings(false);loadAI().catch(()=>{});backDot()}
 function openChats(){pinLoad();aiLoad();pane('chatlist');typing(false);drawChats();if(!$('inbox').open)open($('inbox'))}
-$('rows').onclick=e=>{const id=e.target.closest('[data-chat]')?.dataset.chat;if(id==='dm')openInbox();if(id==='felix')openFlist();if(id==='pins')openPins()};
+$('rows').onclick=e=>{const id=e.target.closest('[data-chat]')?.dataset.chat;if(id==='dm')openInbox();if(id==='felix')openFlist();if(id==='pins')openPins();if(id==='revise')openRevise()};
 document.querySelectorAll('#inbox .back').forEach(b=>b.onclick=()=>{attach=null;if(b.closest('#felixv'))openFlist();else openChats()});
 function send(extra){
   const target=attach&&{owner:attach.owner,paperId:attach.paperId,field:attach.field,label:`${attach.name}, ${(fieldsFor(attach)||FIELDS).find(f=>f[0]===attach.field)?.[1]||'Paper'}`};
@@ -3399,7 +3519,7 @@ const chatHead=()=>{$('ftitle').textContent=curChat?chatTitle(curChat):'New chat
 function flistDraw(){
   const find=$('ffind').value.toLowerCase().trim(),unseen=felixUnseen().length;
   const rail=(id,pic,name,n,on)=>`<button type="button" data-rail="${id}" aria-current="${!!on}"><span class="cava">${pic}</span><span>${name}</span>${n?`<b>${n}</b>`:''}</button>`;
-  $('frail').innerHTML=rail('dm',partnerId?face(partnerId):IC.chat,partnerId?esc(nameOf(partnerId)):'Chat',api.unreadCount())+rail('felix',felixFace(),'Felix',0,true)+rail('pins',IC.pin,'Pins',pinFresh());
+  $('frail').innerHTML=rail('dm',partnerId?face(partnerId):IC.chat,partnerId?esc(nameOf(partnerId)):'Chat',api.unreadCount())+rail('felix',felixFace(),'Felix',0,true)+rail('revise',IC.redo,'Revise',revUnseen()?1:0)+rail('pins',IC.pin,'Pins',pinFresh());
   const shownChats=chatList().filter(c=>(chatKind==='all'||(chatKind==='voice')===c.voice)&&(!find||chatTitle(c.id,c.lines).toLowerCase().includes(find)||c.lines.some(m=>m.text?.toLowerCase().includes(find))));
   $('frows').innerHTML=shownChats.map(c=>{
     const last=c.lines.at(-1),today_=dayName(c.at)==='Today';
@@ -3408,7 +3528,7 @@ function flistDraw(){
 }
 function openFlist(){pane('flist');typing(false);aiLoad();flistDraw();backDot();loadAI().catch(()=>{})}
 $('frows').onclick=e=>{const id=e.target.closest('[data-cid]')?.dataset.cid;if(id)openFelix(id)};
-$('frail').onclick=e=>{const id=e.target.closest('[data-rail]')?.dataset.rail;if(id==='dm')openInbox();if(id==='pins')openPins()};
+$('frail').onclick=e=>{const id=e.target.closest('[data-rail]')?.dataset.rail;if(id==='dm')openInbox();if(id==='pins')openPins();if(id==='revise')openRevise()};
 $('ftabs').onclick=e=>{const b=e.target.closest('[data-kind]');if(!b)return;chatKind=b.dataset.kind;for(const x of $('ftabs').children)x.setAttribute('aria-pressed',x===b);flistDraw()};
 $('ffind').oninput=flistDraw;
 $('fchat').onclick=()=>{openFelix(freshChat('t'));$('aiq').focus()};
@@ -4467,7 +4587,7 @@ let toldAdds='';
 function seeAdd(kind){const a=unseenAdd(kind);if(a){mark({[kind+'SeenAt']:a.at});addDots()}}
 function addDots(){
   $('musicbtn').classList.toggle('news',!!unseenAdd('song'));
-  $('inboxbtn').classList.toggle('news',!!unseenAdd('pin'));
+  $('inboxbtn').classList.toggle('news',!!unseenAdd('pin')||revUnseen());
 }
 /* what you added, for them to be told about; songs they have not looked at yet stay listed */
 function tellAdded(kind,extra={}){
