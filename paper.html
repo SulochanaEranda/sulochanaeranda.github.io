@@ -130,6 +130,11 @@ button.mtile.done{border:2px solid #2f9e6a;background:color-mix(in srgb,#2f9e6a 
 .rsum{display:flex;gap:14px;flex-wrap:wrap;margin:0}.rsum span{color:var(--mute)}
 .qrow button.rq{min-width:44px}
 .rmsg{background:var(--bg);border-radius:18px;padding:12px 14px;margin-bottom:12px;max-width:92%}.rmsg small{color:var(--mute)}.rmsg p{white-space:pre-line;margin:6px 0 10px}.rmsg p:last-child{margin-bottom:0}
+.rdays{display:grid;gap:14px}.rday{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.rday>div:first-child{display:grid}.rday .mute{font-size:13px}
+.rweek{display:flex;gap:5px}.rweek i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);font-style:normal;font-size:11px;font-weight:700;color:var(--mute)}
+.rweek i.on{background:#2f9e6a;border-color:#2f9e6a;color:#fff;box-shadow:0 0 8px #4fcf9b88}
+.tree{padding:10px;max-width:520px;margin:14px auto 16px;text-align:center}.tree canvas{display:block;width:100%;height:auto;border-radius:14px;image-rendering:pixelated}
+.tree p{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:8px 0 0}.tree .stars{font-size:13px;font-weight:700;margin-top:2px}.tree .sp{color:#e0a92a}.tree .sc{color:#1fb597}
 .mcard.brief .mleft{margin-top:0}.mcard.brief .mleft>b{display:none}
 .mentry{margin-top:14px;border:1px solid var(--line);border-left:5px solid #f0bd3a;border-radius:16px;padding:12px}.mentry.finished{border:1px solid #2f9e6a;border-left-width:5px}
 .mentry .mtitle{font-size:17px}
@@ -936,6 +941,7 @@ function downloadBackup() {
     mcqs: me.mcqs || {},
     mcqTopics: me.mcqTopics || {},
     revise: me.revise || {},
+    revDays: me.revDays || {},
     messages: state.messages,
   };
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }));
@@ -960,6 +966,9 @@ async function importBackup(file) {
   }
   for (const [id, r] of Object.entries(data.revise || {})) {
     if (r) await updateDoc(doc(db, 'users', state.me), { ['revise.' + id]: r });
+  }
+  for (const day of Object.keys(data.revDays || {})) {
+    if (data.revDays[day]) await updateDoc(doc(db, 'users', state.me), { ['revDays.' + day]: data.revDays[day] });
   }
   for (const [id, t] of Object.entries(data.mcqTopics || {})) {
     if (!/^[a-z0-9]{6,40}$/.test(id) || !t?.name) continue;
@@ -1670,7 +1679,7 @@ ${ticks[e.id]?`<button type="button" class="go msave" data-msave="${esc(e.id)}">
 }
 function tryRow(e,t,i){
   const missed=t.wrong.length+t.unsure.length;
-  return fold(`t:${e.id}:${i}`,'mtry',`<b>${ordinal(i+1)} try</b><span class="mute">${tryDay(t.date)}</span><span class="mnote${missed?'':' good'}">${missed?`${missed} missed`:'all correct'}</span>`,
+  return fold(`t:${e.id}:${i}`,'mtry',`<b>${ordinal(i+1)} try</b><span class="mute">${tryDay(t.date)}</span><span class="mnote${missed?'':' good'}">${e.total} MCQs, ${t.left} left</span>`,
     `${i?chips(t.got,'ok','Got right'):''}${chips(t.wrong,'no','Wrong')}${chips(t.unsure,'maybe','Unsure')}${!i&&!missed?'<div class="mute">No mistakes.</div>':''}${mine()?`<button type="button" class="medit" data-medit="${esc(e.id)}|${i}">✎ Edit</button>`:''}`);
 }
 const entryHTML=e=>`<div class="mentry${e.left?'':' finished'}" data-topic="${esc(e.topic)}"><div class="mline"><span class="mtitle">${topicName(e)}</span><span class="mute mfig">${e.total} MCQs</span></div>
@@ -1715,7 +1724,7 @@ const where=e=>`<b>${topicName(e)}</b><div class="mute">Unit ${uno(e.sub,e.unit)
 function reviewPage(list){
   const open_=list.filter(e=>e.left);
   return `<div class="head"><h1>Review</h1></div>${open_.length&&mine()?'<p class="mute">Tap the correct ones.</p>':''}${
-    byUnit(open_,'v',own=>`${tally(own).left} left`,e=>`<div class="mcard brief">${topicHead(e,`${e.left} left`)}<div class="mdates">${e.tries.map((t,i)=>`<span>${ordinal(i+1)} try: ${tryDay(t.date)}</span>`).join('')}</div>${openHTML(e)}</div>`)||`<div class="panel finished"><p class="mdone">${list.length?'✓ All reviewed and done':'Nothing here yet'}</p></div>`}`;
+    byUnit(open_,'v',own=>`${tally(own).left} left`,e=>`<div class="mcard brief">${topicHead(e,`${e.total} MCQs, ${e.left} left`)}<div class="mdates">${e.tries.map((t,i)=>`<span>${ordinal(i+1)} try: ${tryDay(t.date)}, ${t.left} left</span>`).join('')}</div>${openHTML(e)}</div>`)||`<div class="panel finished"><p class="mdone">${list.length?'✓ All reviewed and done':'Nothing here yet'}</p></div>`}`;
 }
 /* deleted practices and tries wait here for 30 days */
 const BIN_DAYS=30;
@@ -1736,12 +1745,12 @@ const REV_CAP=15,REV_WAIT=[7,30];
 const addDays=(d,n)=>{const t=new Date(d+'T00:00');t.setDate(t.getDate()+n);return localDay(t.getTime())};
 /* what is due today, what has to wait, and when the next one comes */
 function revisePlan(uid,sub){
-  const now=today(),pool=[];let done=0,next='',nextN=0,total=0;
+  const now=today(),pool=[],tried=[];let done=0,next='',nextN=0,total=0;
   for(const e of mcqList(uid,sub)){
     const kept=users[uid]?.revise?.[e.id]||{},cleared=e.tries.at(-1).date||now;
     for(const n of inOrder(e.first.wrong,e.first.unsure)){
       const r=kept[n]||{s:0,due:addDays(cleared,REV_WAIT[0]),m:1};
-      total++;if(r.at===now)done++;
+      total++;if(r.at===now){done++;tried.push({e,n,r})}
       /* still in Review, or finished */
       if(e.left||r.s>=REV_WAIT.length)continue;
       if(r.due<=now&&r.at!==now)pool.push({e,n,r});
@@ -1750,9 +1759,128 @@ function revisePlan(uid,sub){
   }
   pool.sort((a,b)=>(b.r.m||1)-(a.r.m||1)||share(b.e.sub,b.e.unit)-share(a.e.sub,a.e.unit)||String(a.r.due).localeCompare(b.r.due));
   const picks=pool.slice(0,Math.max(0,REV_CAP-done));
-  return {picks,waiting:pool.length-picks.length,done,next,nextN,total};
+  return {picks,tried,waiting:pool.length-picks.length,done,next,nextN,total};
 }
 let revMissed={};
+/* the days each of them sat down to revise, right or wrong: users[uid].revDays[date] */
+function daysCard(){
+  const now=today(),week=[6,5,4,3,2,1,0].map(i=>addDays(now,-i));
+  const row=uid=>{
+    const d=users[uid]?.revDays||{},month=Object.keys(d).filter(k=>d[k]&&k.slice(0,7)===now.slice(0,7)).length;
+    return `<div class="rday"><div><b>${uid===me?'You':esc(nameOf(uid))}</b><span class="mute">${month} ${month===1?'day':'days'} this month</span></div>
+<div class="rweek">${week.map(k=>`<i class="${d[k]?'on':''}" title="${tryDay(k)}: ${d[k]?'done':'not ticked'}">${new Date(k+'T00:00').toLocaleDateString('en-GB',{weekday:'narrow'})}</i>`).join('')}</div></div>`;
+  };
+  const did=!!users[me]?.revDays?.[now];
+  /* only your own day can be ticked, and not while looking at theirs */
+  const tick=mine()||$('inbox').open?`<button type="button" class="${did?'':'go'}" data-rtick aria-pressed="${did}">${did?'✓ Done today':'Tick today'}</button>`:'';
+  return `<div class="panel rdays">${row(me)}${partnerId?row(partnerId):''}${tick}</div>`;
+}
+/* ---------- the pixel tree ----------
+   One tree for both subjects. It grows with the two charts, 50 marks each, so it is fully grown at 100; each revision day leaves a star.
+   users[uid].revDays[date] is true or {p,c}: which subject was revised that day. */
+/* the number in the middle of a subject's chart, out of 50 */
+function treeMarks(uid,sub){
+  if(!MCQ_LIVE.includes(sub))return 0;
+  const list=mcqList(uid,sub),units=mcqOrder(sub),all=units.reduce((t,u)=>t+share(sub,u),0);
+  const ready=units.reduce((t,u)=>t+share(sub,u)*mcqUnit(sub,u,list).fill,0),full=units.every(u=>mcqUnit(sub,u,list).done);
+  return full?50:Math.min(49.9,Math.round((MCQ_EXAM[sub]?ready:ready/all*50)*10)/10);
+}
+function treeStats(uid){
+  const list=Object.entries(users[uid]?.revDays||{}).filter(([,v])=>v).sort(([a],[b])=>a.localeCompare(b));
+  const stars=[];for(const [,v] of list){if(v===true||v.p)stars.push(0);if(v!==true&&v.c)stars.push(1)}
+  const p50=treeMarks(uid,'physics'),c50=treeMarks(uid,'chemistry');
+  return {p50,c50,score:Math.round((p50+c50)*10)/10,phys:stars.filter(s=>!s).length,chem:stars.filter(s=>s).length,stars};
+}
+const treeStage=m=>!m?'A seed':m<5?'A sprout':m<12?'A seedling':m<35?'A young tree':m<60?'A growing tree':m<100?'A big tree':'In full bloom';
+function treeHTML(uid){
+  const s=treeStats(uid);
+  return `<div class="panel tree"><canvas data-tree="${esc(uid)}" width="160" height="128" role="img" aria-label="${treeStage(s.score)}, ${fmt(s.score)} of 100 marks, ${s.stars.length} stars"></canvas>
+<p><b>${treeStage(s.score)}</b><span class="mute">${fmt(s.score)} of 100 marks</span></p>
+<p class="stars"><span class="sp">★ ${s.phys} Physics</span><span class="sc">★ ${s.chem} Chemistry</span></p></div>`;
+}
+let treeT=0;
+/* the same numbers every time, so leaves and flowers stay where they are */
+const rnd=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
+function treeDraw(c){
+  const g=c.getContext('2d'),W=c.width,H=c.height,t=treeT,s=treeStats(c.dataset.tree);
+  const grown=Math.min(1,s.score/100),ground=110,cx=80;
+  const px=(x,y,col,w=1,h=1)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,h)};
+  const disc=(x,y,r,col)=>{for(let dy=-r;dy<=r;dy++){const dx=Math.floor(Math.sqrt(r*r-dy*dy)+.3);px(x-dx,y+dy,col,dx*2+1)}};
+  /* sky, moon, far hills */
+  ['#070b1f','#0a1029','#0e1634','#131d40','#19264c','#213059','#2a3b66'].forEach((col,i)=>px(0,i*16,col,W,16));
+  disc(140,17,8,'#f4efcf');disc(137,14,7,'#070b1f');
+  for(let x=0;x<W;x++){const a=ground-16-Math.round(7*Math.sin(x*.033+1)+3*Math.sin(x*.09));px(x,a,'#1b3150',1,ground-a);const b=ground-7-Math.round(4*Math.sin(x*.05+4)+2*Math.sin(x*.13));px(x,b,'#17422f',1,ground-b)}
+  /* a star for each revision: gold for physics, aqua for chemistry. The newest one shines. */
+  s.stars.forEach((kind,i)=>{
+    const x=4+Math.floor(((i+1)*.618034%1)*(W-8)),y=3+Math.floor(((i+1)*.754877%1)*44),col=kind?'#6af0d0':'#ffd76a';
+    const bright=i===s.stars.length-1,tw=Math.sin(t*.35+i*1.9);
+    px(x,y,col);
+    if(bright||tw>.72){const arm=bright?2+(t>>2)%2:1;px(x-arm,y,col,arm*2+1);px(x,y-arm,col,1,arm*2+1);px(x,y,'#ffffff')}
+  });
+  if(s.stars.length&&t%70<9){const k=t%70,x=18+k*9,y=6+k*3;for(let j=0;j<6;j++)px(x-j*3,y-j,j?'#9fb4e8':'#ffffff',j?3:2)}
+  /* the ground */
+  px(0,ground,'#3f8f45',W,3);px(0,ground+3,'#2f6f38',W,3);px(0,ground+6,'#4a2f1f',W,H-ground-6);
+  for(let i=0;i<70;i++)px(rnd(i+5)*W,ground+7+rnd(i+90)*(H-ground-8),i%3?'#5c3c27':'#37231a',2,1);
+  /* pond */
+  if(grown>.45){for(let j=0;j<4;j++)px(122+j*2,ground+1+j,'#2d6ea8',30-j*4);px(128+(t>>3)%14,ground+2,'#9fd8ff',3)}
+  const wind=Math.sin(t*.12);
+  if(!s.score){
+    disc(cx,ground+3,6,'#6b4329');px(cx-7,ground+4,'#4a2f1f',15,4);disc(cx,ground-1,2,'#d9a75b');px(cx,ground-4,'#f4d79a');
+  }else if(grown<.12){
+    const h=4+Math.round(grown*90);px(cx,ground-h,'#6fbf4a',2,h);
+    const sw=wind>.3?1:0,leaf=2+Math.round(grown*14);
+    disc(cx-leaf+sw,ground-h,leaf-1,'#57a83c');disc(cx+leaf+1+sw,ground-h-1,leaf-1,'#7bd257');px(cx+sw,ground-h-2,'#b5f08a',2,2);
+  }else{
+    const tall=14+grown*48,thick=2+grown*9,top=ground-tall;
+    /* trunk and roots */
+    for(let y=0;y<tall;y++){const f=y/tall,w=Math.max(1,Math.round(thick*(1-f*.6)+(y<4?(4-y)*grown:0)));
+      px(cx-w/2,ground-y,'#6e4326',w,1);px(cx-w/2,ground-y,'#4f2f1b',Math.max(1,w/3|0),1);if(w>3)px(cx+w/2-2,ground-y,'#8d5a33',1,1);if(y%7===3&&w>4)px(cx-1,ground-y,'#4f2f1b',2,1)}
+    /* branches, each with its own clump of leaves */
+    const limbs=[[-1,.55,.95,.18],[1,.66,.9,.22],[-1,.8,.7,.34],[1,.86,.65,.42],[-1,.42,.75,.6],[1,.48,.8,.68]],ends=[[cx,top,1]];
+    for(const [side,at,len,from] of limbs){
+      if(grown<from)continue;
+      const k=Math.min(1,(grown-from)*3+.25),n=Math.round((8+grown*24)*len*k),y0=ground-tall*at;
+      for(let i=0;i<n;i++)px(cx+side*i,y0-i*.55,'#6e4326',2,Math.max(1,Math.round((1-i/n)*grown*4)));
+      ends.push([cx+side*n,y0-n*.55,.55+.3*k]);
+    }
+    const clumps=ends.map(([x,y,k],i)=>[Math.round(x+(wind*Math.sin(i+1)>.45?1:0)),Math.round(y),Math.max(3,Math.round((3+grown*14)*k))]);
+    for(const [x,y,r] of clumps)disc(x+1,y+2,r,'#14532d');
+    for(const [x,y,r] of clumps)disc(x,y,r-1,'#23783c');
+    for(const [x,y,r] of clumps)disc(x-1,y-2,Math.round(r*.66),'#34a04c');
+    clumps.forEach(([x,y,r],i)=>{
+      for(let j=0;j<r*3;j++){const a=rnd(i*97+j)*6.283,d=Math.sqrt(rnd(i*31+j*7))*r;px(x+Math.cos(a)*d,y+Math.sin(a)*d,j%3?'#5fc766':'#9be27c',j%4?1:2,1)}
+      if(grown>.55)for(let j=0;j<r*(grown-.5)*1.6;j++){const a=rnd(i*53+j*3)*6.283,d=Math.sqrt(rnd(i*11+j))*r*.95,bx=x+Math.cos(a)*d,by=y+Math.sin(a)*d;px(bx,by,'#ff9ec7',2,2);px(bx,by,'#ffe0ef')}
+      if(grown>.75&&i%2===0){px(x-r*.4,y+r*.55,'#e8453c',2,2);px(x+r*.45,y+r*.3,'#e8453c',2,2)}
+    });
+    /* a swing for two, hung from the big tree */
+    if(grown>.8){const sx=cx-27+Math.round(wind*2),from=ground-tall*.55-8;for(let y=from;y<ground-9;y+=1){const f=(y-from)/(ground-9-from);px(cx-27+(sx-(cx-27))*f,y,'#d8c29a');px(cx-17+(sx-(cx-27))*f,y,'#d8c29a')}px(sx-1,ground-9,'#a8713d',13,2)}
+    if(grown>.55)for(let i=0;i<9;i++){const fall=(t*(.5+rnd(i)*.5)+i*29)%70,x=cx-34+rnd(i+3)*68+Math.sin(t*.1+i)*4,y=top+fall;if(y<ground)px(x,y,'#ffb6d5')}
+  }
+  /* grass, flowers, bushes and visitors come in as it grows */
+  for(let i=0;i<34+grown*110;i++){const x=Math.floor(rnd(i+200)*W),h=2+Math.floor(rnd(i+400)*(2+grown*3)),lean=Math.sin(t*.15+x*.2)>.5?1:0;
+    px(x,ground-h+2,i%2?'#4fae4a':'#6cc75a',1,h);px(x+lean,ground-h+1,'#8ee06d')}
+  for(let i=0;i<Math.floor(grown*22);i++){let x=6+Math.floor(rnd(i+600)*148);if(Math.abs(x-cx)<9)x+=20;const y=ground-1+Math.floor(rnd(i+700)*5),col=['#ff7fb0','#ffd34d','#ffffff','#b99bff'][i%4];
+    px(x,y,'#3f8f45',1,3);px(x-1,y,col,3);px(x,y-1,col,1,3);px(x,y,'#ffb020')}
+  if(grown>.3)for(const [bx,r] of [[14,7],[24,5],[150,6]]){disc(bx,ground,r,'#1f6b38');disc(bx-1,ground-2,r-2,'#2f9046')}
+  if(grown>.2){px(46,ground,'#e8453c',5,2);px(47,ground-1,'#e8453c',3);px(48,ground+2,'#f4e7d0',1,3);px(47,ground,'#ffffff')}
+  if(grown>.38)for(let i=0;i<2;i++){const x=cx+Math.sin(t*.06+i*3)*48,y=ground-22+Math.sin(t*.17+i*2)*9,flap=(t+i)%4<2?2:1,col=i?'#ffd34d':'#8fd8ff';px(x-flap,y,col,flap);px(x+1,y,col,flap);px(x,y,'#222',1,2)}
+  if(grown>.65)for(let i=0;i<7;i++)if(Math.sin(t*.2+i*2.3)>0)px(10+rnd(i+800)*140+Math.sin(t*.05+i)*6,ground-6-rnd(i+900)*30+Math.cos(t*.07+i)*4,'#f6ff8a')
+}
+setInterval(()=>{
+  if(document.hidden)return;
+  treeT++;
+  for(const c of document.querySelectorAll('canvas[data-tree]')){
+    const st=treeStats(c.dataset.tree),key=st.score+':'+st.stars.length;
+    if(!c.offsetParent||(still&&c.dataset.drawn===key))continue;
+    treeDraw(c);c.dataset.drawn=key;
+  }
+},110);
+const tickToday=on=>putField('revDays',today(),on||null);
+/* finishing a set also records which subject it was */
+function markDay(subject){
+  const cur=users[me]?.revDays?.[today()],kept=cur===true?{p:true}:{...cur},k=subject==='chemistry'?'c':'p';
+  if(!kept[k])putField('revDays',today(),{...kept,[k]:true});
+}
 function revisePage(){
   const x=revisePlan(me,msub),sets=new Map();
   for(const q of x.picks){if(!sets.has(q.e.id))sets.set(q.e.id,{e:q.e,qs:[]});sets.get(q.e.id).qs.push(q.n)}
@@ -1760,9 +1888,21 @@ function revisePage(){
 <div class="qrow">${inOrder(qs).map(n=>{const no=revMissed[e.id]?.has(n);return `<button type="button" class="qn rq${no?' no':''}" data-rq="${esc(e.id)}|${n}" aria-pressed="${!!no}">${n}</button>`}).join('')}</div>
 <button type="button" class="go msave" data-rdone="${esc(e.id)}|${inOrder(qs).join(',')}">Done</button></div>`).join('');
   const empty=x.done?`✓ Done for today (${x.done} revised)`:x.next?`Nothing today. Next: ${x.nextN} on ${day(x.next)}`:x.total?'Nothing to revise yet':'Questions you miss will show up here';
-  return `<div class="head"><h1>Revise</h1></div>${x.picks.length?`<p class="mute">Do these from your book. Tap any you got wrong or were not sure why, then Done.</p>
+  return `<div class="head"><h1>Revise</h1></div>${daysCard()}${x.picks.length?`<p class="mute">Do these from your book. Tap any you got wrong or were not sure why, then Done.</p>
 <div class="panel mgroup"><p class="rsum"><b>${x.picks.length} today</b>${x.done?`<span>${x.done} done</span>`:''}${x.waiting?`<span>${x.waiting} waiting</span>`:''}</p>${cards}</div>`
     :`<div class="panel finished"><p class="mdone">${empty}</p></div>`}`;
+}
+/* their Revise, to look at: what is left today and what they have done */
+function watchRevise(){
+  const x=revisePlan(viewing,msub),who=esc(nameOf(viewing));
+  const block=(list,title,chip)=>{
+    if(!list.length)return '';const sets=new Map();
+    for(const q of list){if(!sets.has(q.e.id))sets.set(q.e.id,{e:q.e,qs:[]});sets.get(q.e.id).qs.push(q)}
+    return `<div class="panel mgroup"><p class="rsum"><b>${title}</b></p>${[...sets.values()].map(({e,qs})=>`<div class="mcard brief">${topicHead(e,`Unit ${uno(e.sub,e.unit)}`)}<div class="qrow">${qs.sort((a,b)=>a.n-b.n).map(chip).join('')}</div></div>`).join('')}</div>`;
+  };
+  const left=block(x.picks,`${x.picks.length} left today`,q=>`<i class="qn">${q.n}</i>`);
+  const did=block(x.tried,`${x.tried.length} done today`,q=>`<i class="qn ${q.r.s?'ok':'no'}" title="${q.r.s?'correct':'wrong or unsure'}">${q.n}</i>`);
+  return `<div class="head"><h1>${who}'s Revise</h1></div>${daysCard()}${left}${did}${left||did?'':`<div class="panel"><p class="mute">Nothing to revise today${x.next?`. Next: ${x.nextN} on ${day(x.next)}`:''}</p></div>`}`;
 }
 function reviseDone(id,list){
   const qs=list.split(',').map(Number),e=mcqList(me).find(x=>x.id===id);if(!e)return;
@@ -1771,10 +1911,10 @@ function reviseDone(id,list){
     const r=after[n]||{s:0,m:1},no=revMissed[id]?.has(n),s=no?0:r.s+1;if(no)wrong++;
     after[n]={s,m:(r.m||1)+(no?1:0),at:now,due:s<REV_WAIT.length?addDays(now,REV_WAIT[s]):''};
   }
-  delete revMissed[id];putField('revise',id,after);
+  delete revMissed[id];putField('revise',id,after);markDay(e.sub);
   toast(wrong?`Saved. ${wrong} back in a week.`:'Saved. All right.','Undo',()=>putField('revise',id,before));
 }
-const reviseButton=()=>{if(!mine())return '';const n=revisePlan(me,msub).picks.length;return `<button type="button" class="mreview" data-mrevise>Revise${n?` <b>${n}</b>`:''}</button>`};
+const reviseButton=()=>{const n=revisePlan(viewing,msub).picks.length;return `<button type="button" class="mreview" data-mrevise>Revise${n?` <b>${n}</b>`:''}</button>`};
 const reviewButton=left=>`<button type="button" class="mreview" data-mreviews>Review${left?` <b>${left}</b>`:''}</button>`;
 const missedButton='<button type="button" data-mmissed>Missed questions</button>';
 function renderMcq(){
@@ -1785,12 +1925,12 @@ function renderMcq(){
     el.innerHTML=`<h1>${mine()?demo?'This is a demo':`Hi ${esc(nameOf(me))}, which MCQs today?`:`${esc(nameOf(viewing))}'s MCQs`}</h1><div class="subs">${['physics','chemistry'].map(k=>{
       if(!MCQ_LIVE.includes(k))return `<div class="sub coresub waiting" style="--c:var(${mcqColor(k)})">${core(k,[])}<h2>${SUBS[k][0]}</h2><span class="mute">Coming soon</span></div>`;
       const l=mcqList(viewing,k),t=tally(l);
-      return `<button class="sub coresub" data-msub="${k}" style="--c:var(${mcqColor(k)})">${core(k,l)}<h2>${SUBS[k][0]}</h2><span class="mute">${l.length?t.left?`${t.left} to review`:`${t.total} done, all correct`:'No practice yet'}</span></button>`}).join('')}</div>`;
+      return `<button class="sub coresub" data-msub="${k}" style="--c:var(${mcqColor(k)})">${core(k,l)}<h2>${SUBS[k][0]}</h2><span class="mute">${l.length?t.left?`${t.left} to review`:`${t.total} done, all correct`:'No practice yet'}</span></button>`}).join('')}</div>${treeHTML(viewing)}`;
     return;
   }
   const l=mcqList(viewing,msub);
   const add=unit=>mine()?`<button class="go" type="button" data-madd="${unit}">＋ Add practice</button>`:'';
-  if(mcqRev==='revise'&&mine())el.innerHTML=revisePage();
+  if(mcqRev==='revise')el.innerHTML=mine()?revisePage():watchRevise();
   else if(mcqRev==='bin')el.innerHTML=binPage();
   else if(mcqRev)el.innerHTML=(mcqRev==='missed'?missedPage:reviewPage)(mcqAt?l.filter(e=>e.unit===mcqAt):l);
   else if(!mcqAt){
@@ -1803,7 +1943,7 @@ function renderMcq(){
   }else{
     const x=mcqUnit(msub,mcqAt,l),name=MCQ_UNITS[msub][mcqAt-1];
     el.innerHTML=`<div class="head"><h1>${name}</h1>${add(mcqAt)}</div><p class="mute">Unit ${uno(msub,mcqAt)}${shareText(msub,mcqAt)?`, ${shareText(msub,mcqAt)}`:''}</p>
-<div class="mtop">${reviewButton(x.t.left)}${reviseButton()}${missedButton}${binButton()}</div>
+${binButton()?`<div class="mtop">${binButton()}</div>`:''}
 ${x.leaves.length?`<div class="panel corebox">${unitCore(msub,mcqAt,x)}</div>`:''}
 ${x.done?'<div class="panel finished"><p class="mdone">✓ All reviewed and done</p></div>':''}
 ${partsHTML(x,mcqAt)}${restHTML(x,mcqAt)}`;
@@ -2030,6 +2170,7 @@ $('mcq').addEventListener('click',e=>{
     const [id,n]=d.rq.split('|'),set=revMissed[id]||=new Set(),no=!set.delete(+n);if(no)set.add(+n);
     b.classList.toggle('no',no);b.setAttribute('aria-pressed',no);
   }
+  else if('rtick' in d)tickToday(!users[me]?.revDays?.[today()]);
   else if(d.rdone)reviseDone(...d.rdone.split('|'));
   else if(d.mrestore)restoreMcq(d.mrestore);
   else if('madd' in d)mcqOpen(null,...d.madd.split('|'));
@@ -2098,7 +2239,7 @@ function render(){
   setTimeout(()=>{dropRevise();addDots()},1500);
 }
 let dataStamp='';
-const signature=()=>JSON.stringify([viewing,partnerId,Object.entries(users).map(([id,u])=>[id,u.name,u.pic,u.photo,u.welcomeForPartner,u.mcqs,u.mcqTopics,u.revise,u.revLog,u.revSeen]),dataStamp]);
+const signature=()=>JSON.stringify([viewing,partnerId,Object.entries(users).map(([id,u])=>[id,u.name,u.pic,u.photo,u.welcomeForPartner,u.mcqs,u.mcqTopics,u.revise,u.revLog,u.revSeen,u.revDays]),dataStamp]);
 function refresh(){
   const next=signature();
   if(next!==sig){sig=next;motion=false;render()}
@@ -2395,8 +2536,16 @@ function presence(){
   const tabBtn=document.querySelector(`#who [data-view="${CSS.escape(partnerId||'-')}"]`),dot=tabBtn?.querySelector('.dot');
   if(on&&tabBtn&&!dot){const i=document.createElement('i');i.className='dot';i.title='Online';tabBtn.append(i)}else if(!on&&dot)dot.remove();
 }
-const beat=()=>{if(me&&!document.hidden)api.setStatus({online:true,lastSeen:Date.now()})};
-const away=()=>{if(me){typedAt=0;api.setStatus({online:false,lastSeen:Date.now(),typingAt:0})}};
+/* online means using it: the page is in front and was touched in the last two minutes (or they are talking to Felix).
+   A page left open on a desk says nothing, and its "last seen" stays at the last touch. */
+const IDLE=120000;
+let touched=Date.now(),shownOn=false;
+const here=()=>!document.hidden&&(!!call||(document.hasFocus()&&Date.now()-touched<IDLE));
+const beat=()=>{if(!me)return;if(here()){shownOn=true;api.setStatus({online:true,lastSeen:Date.now()})}else if(shownOn)away(Math.min(touched,Date.now()))};
+const away=(seen=Date.now())=>{if(me){shownOn=false;typedAt=0;api.setStatus({online:false,lastSeen:seen,typingAt:0})}};
+const touch=()=>{touched=Date.now();if(!shownOn&&!document.hidden)beat()};
+for(const type of['pointerdown','pointermove','keydown','wheel','touchstart','scroll'])addEventListener(type,touch,{capture:true,passive:true});
+addEventListener('focus',touch);
 let typedAt=0;
 function typing(active){
   if(!active){if(typedAt){typedAt=0;api.setStatus({typingAt:0})}return}
@@ -2405,8 +2554,8 @@ function typing(active){
 $('text').addEventListener('input',()=>typing(!!$('text').value.trim()));
 $('inbox').addEventListener('close',()=>{typing(false)});
 setInterval(beat,25000);setInterval(presence,1500);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){away()}else{beat();markRead();call?.ctx?.resume?.()}});
-addEventListener('pagehide',away);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(shownOn)away(Math.min(touched+IDLE,Date.now()))}else{touched=Date.now();beat();markRead();call?.ctx?.resume?.()}});
+addEventListener('pagehide',()=>{if(shownOn)away()});
 
 /* tapping a tagged paper or question in the chat opens it */
 function openTarget(t){
@@ -2460,7 +2609,7 @@ function dropRevise(){
 setInterval(dropRevise,600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)dropRevise()});
 function revDraw(){
   const left=revPicks().length,list=revMsgs();
-  $('revlog').innerHTML=list.map(([d,m])=>`<div class="rmsg"><small>${tryDay(d)}</small><p>${esc(m.text)}</p>${d!==today()?'':left?`<button type="button" class="go" data-revgo>Start revising</button>`:'<b class="good">✓ Done for today</b>'}</div>`).join('')||'<p class="mute">Nothing to revise yet. A message comes here on each day there is.</p>';
+  $('revlog').innerHTML=daysCard()+(list.map(([d,m])=>`<div class="rmsg"><small>${tryDay(d)}</small><p>${esc(m.text)}</p>${d!==today()?'':left?`<button type="button" class="go" data-revgo>Start revising</button>`:'<b class="good">✓ Done for today</b>'}</div>`).join('')||'<p class="mute">Nothing to revise yet. A message comes here on each day there is.</p>');
 }
 function openRevise(){
   pane('revv');typing(false);revDraw();if(!$('inbox').open)open($('inbox'));
@@ -2468,6 +2617,7 @@ function openRevise(){
   addDots();$('revlog').scrollTop=$('revlog').scrollHeight;
 }
 $('revlog').onclick=e=>{
+  if(e.target.closest('[data-rtick]')){tickToday(!users[me]?.revDays?.[today()]);return revDraw()}
   if(!e.target.closest('[data-revgo]'))return;
   const sub=MCQ_LIVE.find(k=>revisePlan(me,k).picks.length);if(!sub)return revDraw();
   document.querySelectorAll('dialog[open]').forEach(d=>close(d));
@@ -4920,9 +5070,9 @@ function demoData(){
   ];
   return {status:'ready',error:'',me:'demo1',partner:'demo2',messages,
     users:{
-      demo1:{name:'Alex',mcqs:practice,mcqTopics:{},readAt:daysAgo(0,8,0),heardAt:daysAgo(1),felixSeenAt:daysAgo(1),
+      demo1:{name:'Alex',revDays:Object.fromEntries([1,2,3,5,6,...Array.from({length:110},(_,i)=>i+8).filter(n=>n%7)].map(n=>{const x=new Date(Date.now()-n*864e5);return [new Date(x-x.getTimezoneOffset()*6e4).toISOString().slice(0,10),true]})),mcqs:practice,mcqTopics:{},readAt:daysAgo(0,8,0),heardAt:daysAgo(1),felixSeenAt:daysAgo(1),
         aiMemory:['Physics practicals are revised on Saturdays','Wants 75 in Chemistry this term','Likes quiet music while studying']},
-      demo2:{name:'Sam',mcqs:partnerPractice,online:true,lastSeen:Date.now(),readAt:daysAgo(0,8,0),gifts:{teddy:daysAgo(5)},
+      demo2:{name:'Sam',revDays:Object.fromEntries([0,1,3,4,5,6].map(n=>{const x=new Date(Date.now()-n*864e5);return [new Date(x-x.getTimezoneOffset()*6e4).toISOString().slice(0,10),true]})),mcqs:partnerPractice,online:true,lastSeen:Date.now(),readAt:daysAgo(0,8,0),gifts:{teddy:daysAgo(5)},
         aiMemory:['Exam day nerves: slow breaths before starting'],added:{song:{at:daysAgo(0,7,0),names:['Pendulum.wav']},pin:{at:daysAgo(0,7,5)}},welcomeForPartner:'One paper at a time. We’ve got this 💙'}
     },
     papers:{demo1:[...wobble(chem(0,26)),...wobble(phys(0,27)),...wobble(pure),...wobble(applied)],demo2:[...wobble(chem(1,29)),...wobble(phys(1,24)),...wobble(pure).map(p=>({...p,id:p.id+'b',marks:Object.fromEntries(Object.entries(p.marks).map(([k,v])=>[k,Math.max(0,v-(k[0]==='s'?2:6))]))}))]}
