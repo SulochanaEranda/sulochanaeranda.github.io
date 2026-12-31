@@ -123,6 +123,9 @@ button.mtile.done{border:2px solid #2f9e6a;background:color-mix(in srgb,#2f9e6a 
 .medit{margin-top:10px;font-size:13px;padding:5px 11px}
 #mcq .head+p{margin-bottom:12px}.mgroup{margin-bottom:12px}.mgroup h2{flex:1;min-width:0;margin:0;font-size:19px;line-height:1.3}
 .mcard{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.mcard .mtitle small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.mset>span small{display:block;font-size:12px;line-height:1.2;opacity:.75}
+.mdates{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mute);margin:4px 0 8px}
+.mbin{display:flex;align-items:center;justify-content:space-between;gap:12px}.mbin:first-child{border-top:0;margin-top:0;padding-top:0}.mbin>div{min-width:0}.mbin button{flex:none}
 .mcard.brief .mleft{margin-top:0}.mcard.brief .mleft>b{display:none}
 .mentry{margin-top:14px;border:1px solid var(--line);border-left:5px solid #f0bd3a;border-radius:16px;padding:12px}.mentry.finished{border:1px solid #2f9e6a;border-left-width:5px}
 .mentry .mtitle{font-size:17px}
@@ -222,6 +225,16 @@ body.demo #avatar{width:auto;padding:0 16px;border-radius:999px;font-weight:700;
 .tools>button>.ic{width:22px;height:22px}
 .cava .ic,.rail .cava .ic{width:20px;height:20px}
 .aitools .ic,.emo .ic,#aisend .ic,#dmclear .ic{width:19px;height:19px;display:block}
+/* gentle entrances for panels that appear */
+.pane:not([hidden]){animation:softx .28s var(--ease)}
+[data-pane]:not([hidden]),#aimem:not([hidden]),#gifs:not([hidden]),#attach:not([hidden]),#egrid,#pinview:not([hidden]),.replybar:not([hidden]){animation:softy .26s var(--ease)}
+@keyframes softx{from{opacity:0;transform:translateX(16px)}}@keyframes softy{from{opacity:0;transform:translateY(8px)}}
+.toast{animation:rise .3s var(--ease),toastout .35s 5.65s forwards}@keyframes toastout{to{opacity:0;translate:0 14px}}
+#mcq details[open].shutting>summary::after{rotate:-45deg}
+/* icon buttons: always dead centre */
+#theme,#dmclear,.aitools button,#aiform button,.compose button.emo{display:inline-grid;place-items:center;line-height:1}
+#theme,#dmclear,.aitools button{padding:0}
+#theme[hidden],#dmclear[hidden],.aitools button[hidden],#aiform button[hidden]{display:none}
 #holobtn{transform:translateZ(0);backface-visibility:hidden;-webkit-tap-highlight-color:transparent}
 </style>
 </head>
@@ -1607,6 +1620,13 @@ const cellState=(e,n)=>e.wrong.includes(n)?'no':e.unsure.includes(n)?'maybe':'ok
 const cellLabel={ok:'correct',no:'wrong',maybe:'unsure but correct'};
 const ordinal=n=>n+(n%10===1&&n%100!==11?'st':n%10===2&&n%100!==12?'nd':n%10===3&&n%100!==13?'rd':'th');
 const day=d=>{const t=new Date(d+'T00:00');return isNaN(t)?d:t.toLocaleDateString('en-GB',{day:'numeric',month:'short'})};
+/* the date of a try, said the way people say it */
+const tryDay=d=>{
+  const t=new Date(d+'T00:00');if(isNaN(t))return d||'No date';
+  const ago=Math.round((new Date(today()+'T00:00')-t)/864e5);
+  if(ago===0)return 'Today';if(ago===1)return 'Yesterday';
+  return t.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',...(d.slice(0,4)!==today().slice(0,4)&&{year:'numeric'})});
+};
 const inOrder=(...l)=>l.flat().sort((a,b)=>a-b);
 const chips=(list,state,label)=>list.length?`<div class="mset"><span>${label}</span><div>${list.map(n=>`<i class="qn ${state}">${n}</i>`).join('')}</div></div>`:'';
 const topicName=e=>{const nodes=mcqNodes(e.sub,e.unit),n=nodes.find(x=>x.id===e.topic),up=n?.parent&&nodes.find(x=>x.id===n.parent);return esc(up?up.name+' › ':'')+esc(n?.name||'Removed topic')};
@@ -1622,7 +1642,7 @@ ${ticks[e.id]?`<button type="button" class="go msave" data-msave="${esc(e.id)}">
 }
 function tryRow(e,t,i){
   const missed=t.wrong.length+t.unsure.length;
-  return fold(`t:${e.id}:${i}`,'mtry',`<b>${ordinal(i+1)} try</b><span class="mute">${day(t.date)}</span><span class="mnote${missed?'':' good'}">${missed?`${missed} missed`:'all correct'}</span>`,
+  return fold(`t:${e.id}:${i}`,'mtry',`<b>${ordinal(i+1)} try</b><span class="mute">${tryDay(t.date)}</span><span class="mnote${missed?'':' good'}">${missed?`${missed} missed`:'all correct'}</span>`,
     `${i?chips(t.got,'ok','Got right'):''}${chips(t.wrong,'no','Wrong')}${chips(t.unsure,'maybe','Unsure')}${!i&&!missed?'<div class="mute">No mistakes.</div>':''}${mine()?`<button type="button" class="medit" data-medit="${esc(e.id)}|${i}">✎ Edit</button>`:''}`);
 }
 const entryHTML=e=>`<div class="mentry${e.left?'':' finished'}"><div class="mline"><span class="mtitle">${topicName(e)}</span><span class="mute mfig">${e.total} MCQs</span></div>
@@ -1651,7 +1671,7 @@ function byUnit(list,key,note,card){
 const topicHead=(e,note)=>`<div class="mline"><span class="mtitle">${topicName(e)}${e.part?`<small>Part ${esc(e.part)}</small>`:''}</span><span class="mute mfig">${note}</span></div>`;
 function missedPage(list){
   const missed=list.filter(e=>e.first.wrong.length+e.first.unsure.length);
-  const row=(t,i)=>{const n=inOrder(t.wrong,t.unsure);return `<div class="mset"><span>${ordinal(i+1)} try</span><div>${n.map(q=>`<i class="qn ${t.wrong.includes(q)?'no':'maybe'}">${q}</i>`).join('')||'<em class="good">all correct</em>'}</div></div>`};
+  const row=(t,i)=>{const n=inOrder(t.wrong,t.unsure);return `<div class="mset"><span>${ordinal(i+1)} try<small>${tryDay(t.date)}</small></span><div>${n.map(q=>`<i class="qn ${t.wrong.includes(q)?'no':'maybe'}">${q}</i>`).join('')||'<em class="good">all correct</em>'}</div></div>`};
   return `<div class="head"><h1>Missed questions</h1></div>${missed.length?`<p class="mute mkey"><b class="no"></b> wrong <b class="maybe"></b> unsure</p>`:''}${
     byUnit(missed,'x',own=>`${own.length} ${own.length===1?'topic':'topics'}`,e=>`<div class="mcard">${topicHead(e,`${e.total} MCQs`)}${e.tries.map(row).join('')}</div>`)||`<div class="panel"><p class="mute">${list.length?'Nothing missed':'Nothing here yet'}</p></div>`}`;
 }
@@ -1667,8 +1687,21 @@ const where=e=>`<b>${topicName(e)}</b><div class="mute">Unit ${uno(e.sub,e.unit)
 function reviewPage(list){
   const open_=list.filter(e=>e.left);
   return `<div class="head"><h1>Review</h1></div>${open_.length&&mine()?'<p class="mute">Tap the correct ones.</p>':''}${
-    byUnit(open_,'v',own=>`${tally(own).left} left`,e=>`<div class="mcard brief">${topicHead(e,`${e.left} left`)}${openHTML(e)}</div>`)||`<div class="panel finished"><p class="mdone">${list.length?'✓ All reviewed and done':'Nothing here yet'}</p></div>`}`;
+    byUnit(open_,'v',own=>`${tally(own).left} left`,e=>`<div class="mcard brief">${topicHead(e,`${e.left} left`)}<div class="mdates">${e.tries.map((t,i)=>`<span>${ordinal(i+1)} try: ${tryDay(t.date)}</span>`).join('')}</div>${openHTML(e)}</div>`)||`<div class="panel finished"><p class="mdone">${list.length?'✓ All reviewed and done':'Nothing here yet'}</p></div>`}`;
 }
+/* deleted practices and tries wait here for 30 days */
+const BIN_DAYS=30;
+const binList=(sub)=>Object.entries(users[me]?.mcqBin||{}).filter(([,b])=>b&&Date.now()-b.at<BIN_DAYS*864e5&&(!sub||b.entry?.sub===sub)).sort((a,b)=>b[1].at-a[1].at);
+function binPage(){
+  const rows=binList(msub).map(([key,b])=>{
+    const e=b.entry,n=mcqNodes(e.sub,e.unit).find(x=>x.id===e.topic),name=n?.name||b.topics?.[e.topic]?.name||'Removed topic';
+    const gone=b.review?`${ordinal(b.k+2)} try, ${tryDay(b.review.date)}`:`${e.total} MCQs, 1st try ${tryDay(e.date)}`;
+    return `<div class="mcard mbin"><div><b>${esc(name)}</b><div class="mute">Unit ${uno(e.sub,e.unit)} ${MCQ_UNITS[e.sub]?.[e.unit-1]||''}${e.part?`, part ${esc(e.part)}`:''}</div><div>${gone}</div><div class="mute">Deleted ${tryDay(localDay(b.at)).replace(/^(Today|Yesterday)$/,m=>m.toLowerCase())}</div></div><button type="button" class="go" data-mrestore="${esc(key)}">Restore</button></div>`;
+  }).join('');
+  return `<div class="head"><h1>Recently deleted</h1></div><div class="panel mgroup">${rows||'<p class="mute">Nothing deleted</p>'}</div>${rows?`<p class="mute">Kept for ${BIN_DAYS} days.</p>`:''}`;
+}
+const localDay=ms=>{const t=new Date(ms);return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`};
+const binButton=()=>mine()&&binList(msub).length?'<button type="button" data-mbin>Recently deleted</button>':'';
 const reviewButton=left=>`<button type="button" class="mreview" data-mreviews>Review${left?` <b>${left}</b>`:''}</button>`;
 const missedButton='<button type="button" data-mmissed>Missed questions</button>';
 function renderMcq(){
@@ -1684,9 +1717,10 @@ function renderMcq(){
   }
   const l=mcqList(viewing,msub);
   const add=unit=>mine()?`<button class="go" type="button" data-madd="${unit}">＋ Add practice</button>`:'';
-  if(mcqRev)el.innerHTML=(mcqRev==='missed'?missedPage:reviewPage)(mcqAt?l.filter(e=>e.unit===mcqAt):l);
+  if(mcqRev==='bin')el.innerHTML=binPage();
+  else if(mcqRev)el.innerHTML=(mcqRev==='missed'?missedPage:reviewPage)(mcqAt?l.filter(e=>e.unit===mcqAt):l);
   else if(!mcqAt){
-    el.innerHTML=`<div class="head"><h1>${SUBS[msub][0]} MCQ</h1></div><div class="mtop">${add('')}${reviewButton(tally(l).left)}${missedButton}</div>
+    el.innerHTML=`<div class="head"><h1>${SUBS[msub][0]} MCQ</h1></div><div class="mtop">${add('')}${reviewButton(tally(l).left)}${missedButton}${binButton()}</div>
 <div class="panel corebox">${core(msub,l,true)}</div>
 <div class="mtiles">${mcqOrder(msub).map(unit=>{
       const name=MCQ_UNITS[msub][unit-1],x=mcqUnit(msub,unit,l);
@@ -1695,7 +1729,7 @@ function renderMcq(){
   }else{
     const x=mcqUnit(msub,mcqAt,l),name=MCQ_UNITS[msub][mcqAt-1];
     el.innerHTML=`<div class="head"><h1>${name}</h1></div><p class="mute">Unit ${uno(msub,mcqAt)}${shareText(msub,mcqAt)?`, ${shareText(msub,mcqAt)}`:''}</p>
-<div class="mtop">${add(mcqAt)}${reviewButton(x.t.left)}${missedButton}</div>
+<div class="mtop">${add(mcqAt)}${reviewButton(x.t.left)}${missedButton}${binButton()}</div>
 ${x.done?'<div class="panel finished"><p class="mdone">✓ All reviewed and done</p></div>':''}
 ${partsHTML(x,mcqAt)}${restHTML(x,mcqAt)}`;
   }
@@ -1819,9 +1853,34 @@ function carry(reviews,before,after,from){
   return reviews.map((r,i)=>i<from?r:{...r,wrong:[...new Set([...(r.wrong||[]),...fresh('wrong')])],unsure:[...new Set([...(r.unsure||[]),...fresh('unsure')])]});
 }
 $('mcqdel').onclick=()=>{const id=medits;mcqState=null;close($('mcqform'));removeMcq(id)};
+function binAdd(item){
+  for(const [key,b] of Object.entries(users[me]?.mcqBin||{}))if(b&&Date.now()-b.at>=BIN_DAYS*864e5)putField('mcqBin',key,null);
+  const key=newId();putField('mcqBin',key,{...item,at:Date.now()});return key;
+}
+function restoreMcq(key){
+  const b=users[me]?.mcqBin?.[key];if(!b)return;
+  if(b.review){
+    const raw=users[me]?.mcqs?.[b.id];if(!raw)return toast('Restore the whole practice first.');
+    const reviews=[...(raw.reviews||[])];reviews.splice(b.k,0,b.review);
+    putMcq(b.id,{...raw,reviews});
+  }else{
+    for(const [tid,t] of Object.entries(b.topics||{}))if(!users[me]?.mcqTopics?.[tid])putField('mcqTopics',tid,t);
+    putMcq(b.id,b.entry);
+  }
+  putField('mcqBin',key,null);toast('Restored');
+}
 function removeMcq(id){
   const kept=users[me]?.mcqs?.[id];if(!kept)return;
-  putMcq(id,null);toast('Practice deleted','Undo',()=>putMcq(id,kept));
+  /* keep a topic they added themselves, and the one above it, so the record comes back whole */
+  const topics={};for(let tid=kept.topic;users[me].mcqTopics?.[tid]&&!topics[tid];tid=topics[tid].parent)topics[tid]=users[me].mcqTopics[tid];
+  const key=binAdd({id,entry:kept,topics});
+  putMcq(id,null);toast('Practice deleted','Undo',()=>restoreMcq(key));
+}
+/* k is the place in reviews: 0 is the 2nd try */
+function removeTry(id,k){
+  const raw=users[me]?.mcqs?.[id],gone=raw?.reviews?.[k];if(!gone)return null;
+  const key=binAdd({id,k,review:gone,entry:{sub:raw.sub,unit:raw.unit,topic:raw.topic,part:raw.part||'',total:raw.total,date:raw.date}});
+  setReviews(id,raw.reviews.filter((_,i)=>i!==k));return key;
 }
 /* change a try that is already saved (2nd or later) */
 function tryOpen(id,i){
@@ -1845,8 +1904,8 @@ $('mrevcells').onclick=e=>{
 };
 const setReviews=(id,reviews)=>putMcq(id,{...users[me].mcqs[id],reviews});
 $('mrevdel').onclick=()=>{
-  const {id,i}=review,raw=users[me].mcqs[id];close($('mrevform'));
-  setReviews(id,raw.reviews.filter((_,k)=>k!==i-1));toast('Try removed','Undo',()=>putMcq(id,raw));
+  const {id,i}=review;close($('mrevform'));
+  const key=removeTry(id,i-1);if(key)toast('Try removed','Undo',()=>restoreMcq(key));
 };
 /* returns how many are still left after saving the try */
 function saveTry(id,wrong,unsure){
@@ -1889,6 +1948,8 @@ $('mcq').addEventListener('click',e=>{
   else if(d.munit){mcqAt=+d.munit;mcqMove()}
   else if('mreviews' in d){mcqRev='review';mcqMove()}
   else if('mmissed' in d){mcqRev='missed';mcqMove()}
+  else if('mbin' in d){mcqRev='bin';mcqMove()}
+  else if(d.mrestore)restoreMcq(d.mrestore);
   else if('madd' in d)mcqOpen(null,...d.madd.split('|'));
   else if(d.medit){const [id,i]=d.medit.split('|');+i?tryOpen(id,+i):mcqOpen(id)}
   else if(d.tick){const [id,n]=d.tick.split('|');tick(id,+n)}
@@ -1984,7 +2045,7 @@ function toast(text,action,fn){
   document.querySelector('.toast')?.remove();
   const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=text;
   if(action){const b=document.createElement('button');b.textContent=action;b.onclick=()=>{t.remove();fn()};t.append(b)}
-  (document.querySelector('dialog[open]:modal')||document.body).append(t);setTimeout(()=>t.remove(),6000);
+  (document.querySelector('dialog[open]:modal:not(.closing)')||document.body).append(t);setTimeout(()=>t.remove(),6000);
 }
 function confetti(){
   if(still)return;
@@ -1994,6 +2055,28 @@ function confetti(){
     b.animate([{transform:'none',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r+160}px) rotate(${r*3}deg)`,opacity:0}],{duration:1100+Math.random()*500,easing:'cubic-bezier(.1,.7,.4,1)'}).onfinish=()=>b.remove();
   }
 }
+/* every folding block opens and shuts smoothly */
+const folding=new WeakMap();
+document.addEventListener('click',e=>{
+  const s=e.target.closest?.('summary'),d=s?.parentElement;
+  if(still||e.defaultPrevented||d?.tagName!=='DETAILS'||!d.animate||e.target.closest('button,a,input,select,label'))return;
+  e.preventDefault();
+  const from=d.offsetHeight,shut=d.open&&!d.classList.contains('shutting');
+  folding.get(d)?.cancel();
+  d.classList.toggle('shutting',shut);
+  if(!shut)d.open=true;
+  const c=getComputedStyle(d),edge=['paddingTop','paddingBottom','borderTopWidth','borderBottomWidth'].reduce((t,k)=>t+parseFloat(c[k]),0);
+  const to=shut?s.offsetHeight+edge:d.offsetHeight,box={boxSizing:'border-box',overflow:'hidden'};
+  const a=d.animate([{...box,height:from+'px'},{...box,height:to+'px'}],{duration:Math.min(420,220+Math.abs(to-from)/6),easing:'cubic-bezier(.22,.8,.24,1)',fill:'forwards'});
+  folding.set(d,a);
+  a.onfinish=()=>{if(shut){d.open=false;d.classList.remove('shutting')}a.cancel();folding.delete(d)};
+});
+/* switching a tab or filter fades the new content in */
+document.querySelector('main').addEventListener('click',e=>{
+  const b=e.target.closest('.seg button,.qsec button');
+  if(still||!b||b.closest('#who,#mcq'))return;
+  for(const v of [$('subject'),$('chooser')])if(!v.hidden)v.animate([{opacity:.35},{opacity:1}],{duration:260,easing:'ease-out'});
+},true);
 const open=d=>{d.classList.remove('closing');if(!d.open)d.showModal()};
 function close(d){if(!d.open||d.classList.contains('closing'))return;if(still)return d.close();d.classList.add('closing');setTimeout(()=>{d.close();d.classList.remove('closing')},220)}
 
@@ -2988,7 +3071,7 @@ function editMcq(a){
   const raw=users[me].mcqs[e.id],reviews=raw.reviews||[],k=Math.round(Number(a.try_number))||1;
   if(k>1){
     const t=e.tries[k-1];if(!t)return nope(`It has only ${e.tries.length} tries.`,{entries:[mcqLine(e)]});
-    if(a.remove_try){setReviews(e.id,reviews.filter((_,i)=>i!==k-2));return said(`Removed try ${k} of ${mcqName(e)}`,{id:e.id})}
+    if(a.remove_try){removeTry(e.id,k-2);return said(`Removed try ${k} of ${mcqName(e)}`,{id:e.id})}
     const before=e.tries[k-2],after=retry(inOrder(before.wrong,before.unsure),n=>t.wrong.includes(n)?'no':t.unsure.includes(n)?'maybe':'ok',a);
     setReviews(e.id,carry(reviews.map((r,i)=>i===k-2?{...r,...after,...(a.date&&{date:a.date})}:r),t,after,k-1));
     return said(`Changed try ${k} of ${mcqName(e)}`,{id:e.id});
@@ -3014,7 +3097,7 @@ function deleteMcq(a){
   const {e,none}=pickMcq(a);if(none)return none;
   const what=`${mcqName(e)}, ${e.right}/${e.total} on ${e.date}`;
   if(!a.confirmed)return nope(`Ask them to confirm deleting ${what}. Then call delete_mcq with this id and confirmed true.`,{id:e.id});
-  removeMcq(e.id);tidyTopic(e.topic);return said(`Deleted ${what}`);
+  removeMcq(e.id);tidyTopic(e.topic);return said(`Deleted ${what}. It can be restored from Recently deleted for ${BIN_DAYS} days`);
 }
 function goPlace(a){
   const place=a.place,uid=uidOf(a.whose)||(a.whose?null:viewing);
