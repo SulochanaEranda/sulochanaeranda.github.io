@@ -133,8 +133,8 @@ button.mtile.done{border:2px solid #2f9e6a;background:color-mix(in srgb,#2f9e6a 
 .rdays{display:grid;gap:14px}.rday{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.rday>div:first-child{display:grid}.rday .mute{font-size:13px}
 .rweek{display:flex;gap:5px}.rweek i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);font-style:normal;font-size:11px;font-weight:700;color:var(--mute)}
 .rweek i.on{background:#2f9e6a;border-color:#2f9e6a;color:#fff;box-shadow:0 0 8px #4fcf9b88}
-.tree{padding:10px;max-width:520px;margin:14px auto 16px;text-align:center}.tree canvas{display:block;width:100%;height:auto;border-radius:14px;image-rendering:pixelated}
-.tree p{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:8px 0 0}.tree .stars{font-size:13px;font-weight:700;margin-top:2px}.tree .sp{color:#e0a92a}.tree .sc{color:#1fb597}
+.sub.tree{position:relative;display:block;padding:0;overflow:hidden;min-height:260px}.sub.tree:hover{transform:none}.tree canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated}
+@media(min-width:700px){.subs.mcqsubs{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .mcard.brief .mleft{margin-top:0}.mcard.brief .mleft>b{display:none}
 .mentry{margin-top:14px;border:1px solid var(--line);border-left:5px solid #f0bd3a;border-radius:16px;padding:12px}.mentry.finished{border:1px solid #2f9e6a;border-left-width:5px}
 .mentry .mtitle{font-size:17px}
@@ -1794,33 +1794,37 @@ function treeStats(uid){
 const treeStage=m=>!m?'A seed':m<5?'A sprout':m<12?'A seedling':m<35?'A young tree':m<60?'A growing tree':m<100?'A big tree':'In full bloom';
 function treeHTML(uid){
   const s=treeStats(uid);
-  return `<div class="panel tree"><canvas data-tree="${esc(uid)}" width="160" height="128" role="img" aria-label="${treeStage(s.score)}, ${fmt(s.score)} of 100 marks, ${s.stars.length} stars"></canvas>
-<p><b>${treeStage(s.score)}</b><span class="mute">${fmt(s.score)} of 100 marks</span></p>
-<p class="stars"><span class="sp">★ ${s.phys} Physics</span><span class="sc">★ ${s.chem} Chemistry</span></p></div>`;
+  return `<div class="sub tree"><canvas data-tree="${esc(uid)}" width="160" height="128" role="img" aria-label="${treeStage(s.score)}, ${fmt(s.score)} of 100 marks, ${s.stars.length} stars"></canvas></div>`;
 }
 let treeT=0;
 /* the same numbers every time, so leaves and flowers stay where they are */
 const rnd=n=>{const x=Math.sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)};
 function treeDraw(c){
-  const g=c.getContext('2d'),W=c.width,H=c.height,t=treeT,s=treeStats(c.dataset.tree);
+  /* the picture takes the shape of its tile: more sky when it is tall, more land when it is wide */
+  const a=c.clientWidth/c.clientHeight||1.25,W=a>=1.25?Math.round(128*a):136,H=a>=1.25?128:Math.round(136/a),dx=Math.round((W-160)/2),dy=H-128;
+  if(c.width!==W||c.height!==H){c.width=W;c.height=H}
+  const g=c.getContext('2d'),t=treeT,s=treeStats(c.dataset.tree);
+  g.setTransform(1,0,0,1,0,0);
   const grown=Math.min(1,s.score/100),ground=110,cx=80;
   const px=(x,y,col,w=1,h=1)=>{g.fillStyle=col;g.fillRect(Math.round(x),Math.round(y),w,h)};
   const disc=(x,y,r,col)=>{for(let dy=-r;dy<=r;dy++){const dx=Math.floor(Math.sqrt(r*r-dy*dy)+.3);px(x-dx,y+dy,col,dx*2+1)}};
   /* sky, moon, far hills */
-  ['#070b1f','#0a1029','#0e1634','#131d40','#19264c','#213059','#2a3b66'].forEach((col,i)=>px(0,i*16,col,W,16));
-  disc(140,17,8,'#f4efcf');disc(137,14,7,'#070b1f');
-  for(let x=0;x<W;x++){const a=ground-16-Math.round(7*Math.sin(x*.033+1)+3*Math.sin(x*.09));px(x,a,'#1b3150',1,ground-a);const b=ground-7-Math.round(4*Math.sin(x*.05+4)+2*Math.sin(x*.13));px(x,b,'#17422f',1,ground-b)}
+  ['#070b1f','#0a1029','#0e1634','#131d40','#19264c','#213059','#2a3b66'].forEach((col,i)=>px(0,i*H/7|0,col,W,Math.ceil(H/7)+1));
+  disc(W-20,17,8,'#f4efcf');disc(W-23,14,7,'#070b1f');
   /* a star for each revision: gold for physics, aqua for chemistry. The newest one shines. */
   s.stars.forEach((kind,i)=>{
-    const x=4+Math.floor(((i+1)*.618034%1)*(W-8)),y=3+Math.floor(((i+1)*.754877%1)*44),col=kind?'#6af0d0':'#ffd76a';
+    const x=4+Math.floor(((i+1)*.618034%1)*(W-8)),y=3+Math.floor(((i+1)*.754877%1)*(44+dy)),col=kind?'#6af0d0':'#ffd76a';
     const bright=i===s.stars.length-1,tw=Math.sin(t*.35+i*1.9);
     px(x,y,col);
     if(bright||tw>.72){const arm=bright?2+(t>>2)%2:1;px(x-arm,y,col,arm*2+1);px(x,y-arm,col,1,arm*2+1);px(x,y,'#ffffff')}
   });
   if(s.stars.length&&t%70<9){const k=t%70,x=18+k*9,y=6+k*3;for(let j=0;j<6;j++)px(x-j*3,y-j,j?'#9fb4e8':'#ffffff',j?3:2)}
+  g.translate(dx,dy);
+  /* from here on the middle of the scene is 160 wide, and land runs on to both sides */
+  for(let x=-dx;x<W-dx;x++){const a=ground-16-Math.round(7*Math.sin(x*.033+1)+3*Math.sin(x*.09));px(x,a,'#1b3150',1,ground-a);const b=ground-7-Math.round(4*Math.sin(x*.05+4)+2*Math.sin(x*.13));px(x,b,'#17422f',1,ground-b)}
   /* the ground */
-  px(0,ground,'#3f8f45',W,3);px(0,ground+3,'#2f6f38',W,3);px(0,ground+6,'#4a2f1f',W,H-ground-6);
-  for(let i=0;i<70;i++)px(rnd(i+5)*W,ground+7+rnd(i+90)*(H-ground-8),i%3?'#5c3c27':'#37231a',2,1);
+  px(-dx,ground,'#3f8f45',W,3);px(-dx,ground+3,'#2f6f38',W,3);px(-dx,ground+6,'#4a2f1f',W,128-ground-6);
+  for(let i=0;i<70;i++)px(rnd(i+5)*W-dx,ground+7+rnd(i+90)*(128-ground-8),i%3?'#5c3c27':'#37231a',2,1);
   /* pond */
   if(grown>.45){for(let j=0;j<4;j++)px(122+j*2,ground+1+j,'#2d6ea8',30-j*4);px(128+(t>>3)%14,ground+2,'#9fd8ff',3)}
   const wind=Math.sin(t*.12);
@@ -1857,7 +1861,7 @@ function treeDraw(c){
     if(grown>.55)for(let i=0;i<9;i++){const fall=(t*(.5+rnd(i)*.5)+i*29)%70,x=cx-34+rnd(i+3)*68+Math.sin(t*.1+i)*4,y=top+fall;if(y<ground)px(x,y,'#ffb6d5')}
   }
   /* grass, flowers, bushes and visitors come in as it grows */
-  for(let i=0;i<34+grown*110;i++){const x=Math.floor(rnd(i+200)*W),h=2+Math.floor(rnd(i+400)*(2+grown*3)),lean=Math.sin(t*.15+x*.2)>.5?1:0;
+  for(let i=0;i<34+grown*110;i++){const x=Math.floor(rnd(i+200)*W)-dx,h=2+Math.floor(rnd(i+400)*(2+grown*3)),lean=Math.sin(t*.15+x*.2)>.5?1:0;
     px(x,ground-h+2,i%2?'#4fae4a':'#6cc75a',1,h);px(x+lean,ground-h+1,'#8ee06d')}
   for(let i=0;i<Math.floor(grown*22);i++){let x=6+Math.floor(rnd(i+600)*148);if(Math.abs(x-cx)<9)x+=20;const y=ground-1+Math.floor(rnd(i+700)*5),col=['#ff7fb0','#ffd34d','#ffffff','#b99bff'][i%4];
     px(x,y,'#3f8f45',1,3);px(x-1,y,col,3);px(x,y-1,col,1,3);px(x,y,'#ffb020')}
@@ -1870,7 +1874,7 @@ setInterval(()=>{
   if(document.hidden)return;
   treeT++;
   for(const c of document.querySelectorAll('canvas[data-tree]')){
-    const st=treeStats(c.dataset.tree),key=st.score+':'+st.stars.length;
+    const st=treeStats(c.dataset.tree),key=st.score+':'+st.stars.length+':'+c.clientWidth+'x'+c.clientHeight;
     if(!c.offsetParent||(still&&c.dataset.drawn===key))continue;
     treeDraw(c);c.dataset.drawn=key;
   }
@@ -1922,10 +1926,10 @@ function renderMcq(){
   if(!MCQ_OPEN){msub=null;el.innerHTML='<div class="panel empty soon"><h1>Coming soon</h1><p class="mute">MCQ practice by unit, from past paper books.</p></div>';return}
   if(msub&&!MCQ_LIVE.includes(msub))msub=null;
   if(!msub){
-    el.innerHTML=`<h1>${mine()?demo?'This is a demo':`Hi ${esc(nameOf(me))}, which MCQs today?`:`${esc(nameOf(viewing))}'s MCQs`}</h1><div class="subs">${['physics','chemistry'].map(k=>{
+    el.innerHTML=`<h1>${mine()?demo?'This is a demo':`Hi ${esc(nameOf(me))}, which MCQs today?`:`${esc(nameOf(viewing))}'s MCQs`}</h1><div class="subs mcqsubs">${['physics','chemistry'].map(k=>{
       if(!MCQ_LIVE.includes(k))return `<div class="sub coresub waiting" style="--c:var(${mcqColor(k)})">${core(k,[])}<h2>${SUBS[k][0]}</h2><span class="mute">Coming soon</span></div>`;
       const l=mcqList(viewing,k),t=tally(l);
-      return `<button class="sub coresub" data-msub="${k}" style="--c:var(${mcqColor(k)})">${core(k,l)}<h2>${SUBS[k][0]}</h2><span class="mute">${l.length?t.left?`${t.left} to review`:`${t.total} done, all correct`:'No practice yet'}</span></button>`}).join('')}</div>${treeHTML(viewing)}`;
+      return `<button class="sub coresub" data-msub="${k}" style="--c:var(${mcqColor(k)})">${core(k,l)}<h2>${SUBS[k][0]}</h2><span class="mute">${l.length?t.left?`${t.left} to review`:`${t.total} done, all correct`:'No practice yet'}</span></button>`}).join('')}${treeHTML(viewing)}</div>`;
     return;
   }
   const l=mcqList(viewing,msub);
