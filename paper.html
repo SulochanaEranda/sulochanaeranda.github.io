@@ -314,10 +314,10 @@ body.demo #avatar{width:auto;padding:0 16px;border-radius:999px;font-weight:700;
 <div class="dh"><h2 id="mcqtitle">Add MCQ practice</h2><button class="x" type="button" data-close aria-label="Close">✕</button></div>
 <form class="db stack" id="mcqf" novalidate>
 <label>Unit<select name="unit"></select></label>
-<div class="mfield"><span>Book part</span><div id="mparts" role="group" aria-label="Book part"></div><input name="part" type="hidden"></div>
-<label>Topic<select name="topic"></select></label>
+<div class="mfield" id="mpartfield"><span>Book part</span><div id="mparts" role="group" aria-label="Book part"></div><input name="part" type="hidden"></div>
+<label><span id="mtopiclabel">Topic</span><select name="topic"></select></label>
 <label id="mnewtopic" hidden>New topic name<input name="newtopic" maxlength="80" autocomplete="off"></label>
-<label>Subtopic<select name="subtopic"></select></label>
+<label id="msubfield">Subtopic<select name="subtopic"></select></label>
 <label id="mnewsub" hidden>New subtopic name<input name="newsub" maxlength="80" autocomplete="off"></label>
 <label>Number of MCQs<input name="total" type="number" inputmode="numeric" min="1" max="500"></label>
 <p class="mute mkey">1 tap <b class="no"></b> wrong, 2 taps <b class="maybe"></b> unsure</p>
@@ -1549,7 +1549,7 @@ function renderChooser(){
 /* ===== MCQ: unit > topic > subtopic, marked question by question like the paper MCQs ===== */
 const MCQ_UNITS={
   physics:['Measurement','Mechanics','Oscillations and waves','Thermal physics','Gravitational fields','Electric fields','Magnetic fields','Current electricity','Electronics','Mechanical properties of matter','Matter and radiation','Optics'],
-  chemistry:['Atomic structure','Structure and bonding','Chemical calculations','Gaseous state','Energetics','s, p and d block elements','Basic organic chemistry','Hydrocarbons and halohydrocarbons','Oxygen containing organic compounds','Nitrogen containing organic compounds','Chemical kinetics','Equilibrium','Electrochemistry','Industrial chemistry and pollution']};
+  chemistry:['Atomic structure','Structure and bonding','Chemical calculations','Gaseous state of matter','Energetics','Inorganic chemistry','Organic chemistry','Chemical kinetics','Chemical equilibrium','Electro\u00adchemistry','Industrial chemistry and environmental pollution']};
 /* built-in topics, listed under 'subject:unit number'. Add the other units here as the lists arrive. */
 const MCQ_TOPICS={
   'physics:2':['චලිත ප්‍රස්ථාර','නිව්ටන් නියම','කාර්යය, ශක්තිය සහ ජවය','සමතාව','වෘත්ත චලිතය','ද්‍රවස්ථිතිය','භ්‍රමණ චලිතය','ගුරුත්ව කේන්ද්‍රය','ඝර්ෂණය'],
@@ -1560,6 +1560,13 @@ const MCQ_TOPICS={
   'physics:9':['අර්ධ සන්නායක','ඩයෝඩ සහ ඍජුකරණය','ට්‍රාන්සිස්ටරය','කාරකාත්මක වර්ධක','තාර්කික ද්වාර'],
   'physics:10':['ප්‍රත්‍යාස්ථතාව','දුස්ස්‍රාවිතාව','පෘෂ්ඨික ආතතිය'],
   'physics:12':['වර්තනය','ප්‍රිස්මය තුළින් වර්තනය','කාච තුළින් වර්තනය','ඇස','ප්‍රකාශ උපකරණ']};
+/* chemistry is done book by book, from the class MCQ books. One line for each unit: the number of MCQs in Book 1, Book 2 and so on,
+   like 'chemistry:4':[50,50,40]. Add to the end only, because saved practice points at a book by its number. */
+const MCQ_BOOKS={};
+const byBook=sub=>sub==='chemistry';
+const hasBooks=(sub,unit)=>Boolean(MCQ_BOOKS[sub+':'+unit]?.length);
+/* physics practice can always be added; chemistry needs the unit's books first */
+const canAdd=(sub,unit)=>!byBook(sub)||(unit?hasBooks(sub,unit):MCQ_UNITS[sub].some((_,i)=>hasBooks(sub,i+1)));
 /* units with no topic list yet: practice is added for the unit as one piece */
 const MCQ_WHOLE=['physics:1','physics:5','physics:7','physics:11'];
 /* Optics is unit 12 in saved data. It sits after Waves and shares its number, as 3B. */
@@ -1569,7 +1576,7 @@ const partNo=(sub,u)=>sub==='physics'&&u===12?3:u;
 /* false shows Coming soon for the whole MCQ dashboard */
 const MCQ_OPEN=true;
 /* subjects whose MCQ dashboard is ready. Add 'chemistry' when its topics are in. */
-const MCQ_LIVE=['physics'];
+const MCQ_LIVE=['physics','chemistry'];
 let mode='full',msub=null,medits=null,mcqState=null;
 let mcqAt=0,mcqRev=false,review=null;
 /* taps on question numbers that are not saved yet, by entry id */
@@ -1578,13 +1585,15 @@ let ticks={};
 const unfolded=new Set();
 const fold=(key,cls,head,body)=>`<details class="${cls}" data-k="${esc(key)}"${unfolded.has(key)?' open':''}><summary>${head}</summary>${body}</details>`;
 /* how many MCQs each physics unit usually gets in the exam, out of about 50 */
-const MCQ_EXAM={physics:[[2,2],[10,12],[4,6],[5,7],[1,2],[3,4],[1,3],[6,8],[2,3],[3,4],[2,4],[3,3]]};
+const MCQ_EXAM={physics:[[2,2],[10,12],[4,6],[5,7],[1,2],[3,4],[1,3],[6,8],[2,3],[3,4],[2,4],[3,3]],
+  chemistry:[[3,4],[4,5],[3,4],[1,2],[3,4],[5,7],[9,13],[2,3],[7,8],[2,3],[3,5]]};
 try{if(localStorage.getItem('paperMode')==='mcq')mode='mcq'}catch{}
 function setMode(next){
   mcqAt=0;mcqRev=false;mode=next;try{localStorage.setItem('paperMode',next)}catch{}
 }
 /* built-in topics plus the ones either of you added */
 function mcqNodes(sub,unit){
+  if(byBook(sub))return (MCQ_BOOKS[sub+':'+unit]||[]).map((total,i)=>({id:`${sub[0]}${unit}-b${i+1}`,name:`Book ${i+1}`,parent:'',total}));
   const base=(MCQ_TOPICS[sub+':'+unit]||[]).map((name,i)=>({id:`${sub[0]}${unit}-${i+1}`,name,parent:''}));
   if(MCQ_WHOLE.includes(sub+':'+unit))base.push({id:`${sub[0]}${unit}-all`,name:'Whole unit',parent:''});
   const added=Object.values(users).flatMap(u=>Object.entries(u?.mcqTopics||{})).filter(([,t])=>t&&t.sub===sub&&t.unit===unit&&t.name)
@@ -1611,9 +1620,11 @@ const tally=l=>{const t={total:0,right:0,wrong:0,unsure:0,left:0};for(const e of
 /* a unit is full only when every topic has practice and nothing is left to review */
 function mcqUnit(sub,unit,list){
   const nodes=mcqNodes(sub,unit),leaves=nodes.filter(n=>!kids(nodes,n.id).length),u=list.filter(e=>e.unit===unit),t=tally(u);
-  const tried=leaves.filter(n=>u.some(e=>e.topic===n.id)).length,listed=Boolean(MCQ_TOPICS[sub+':'+unit])||MCQ_WHOLE.includes(sub+':'+unit);
-  let fill=leaves.length&&t.total?t.right/t.total*tried/leaves.length:0;
-  const done=listed&&tried===leaves.length&&t.left===0&&t.total>0;
+  const tried=leaves.filter(n=>u.some(e=>e.topic===n.id)).length,listed=Boolean(MCQ_TOPICS[sub+':'+unit])||MCQ_WHOLE.includes(sub+':'+unit)||hasBooks(sub,unit);
+  /* books have a known size, so a unit is marked against all the MCQs in them */
+  const size=leaves.reduce((n,l)=>n+(l.total||0),0);
+  let fill=leaves.length&&t.total?size?Math.min(1,t.right/size):t.right/t.total*tried/leaves.length:0;
+  const done=listed&&tried===leaves.length&&t.left===0&&t.total>0&&t.total>=size;
   if(!done)fill=Math.min(fill,.95);
   return {nodes,leaves,u,t,tried,fill,done,listed};
 }
@@ -1639,7 +1650,7 @@ function core(sub,list,tap){
 }
 /* the same ring for one unit: a slice for each topic */
 function unitCore(sub,unit,x){
-  const topics=x.leaves.map((n,i)=>{const t=tally(x.u.filter(e=>e.topic===n.id));return {id:n.id,no:i+1,name:n.name,w:1,fill:t.total?t.right/t.total:0,done:t.total>0&&!t.left}});
+  const topics=x.leaves.map((n,i)=>{const t=tally(x.u.filter(e=>e.topic===n.id));return {id:n.id,no:i+1,name:n.name,w:1,fill:t.total?Math.min(1,t.right/(n.total||t.total)):0,done:t.total>=(n.total||1)&&!t.left}});
   const big=Math.round(x.fill*100)+'%';
   return ring(topics,{mint:`mint-${sub}-${unit}`,big,note:'mastered',aria:`${MCQ_UNITS[sub][unit-1]}: ${big} mastered`,tapped:t=>` data-tslice="${esc(t.id)}"`});
 }
@@ -1690,8 +1701,8 @@ function partsHTML(x,unit){
   const parts=[...new Set(x.u.map(e=>e.part))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}));
   return parts.map(part=>{
     const list=x.u.filter(e=>e.part===part).sort((a,b)=>at(a.topic)-at(b.topic)),t=tally(list);
-    return fold(`p:${msub}:${unit}:${part}`,`panel mpart${t.left?'':' finished'}`,`<h2>${part?`Part ${esc(part)}`:'No part'}<small>${list.length} ${list.length===1?'topic':'topics'}</small></h2>${pill(t,true)}`,
-      `${list.map(entryHTML).join('')}${mine()?`<button type="button" class="addnote" data-madd="${unit}||${esc(part)}">＋ Add topic</button>`:''}`);
+    return fold(`p:${msub}:${unit}:${part}`,`panel mpart${t.left?'':' finished'}`,`<h2>${part?`Part ${esc(part)}`:byBook(msub)?'Books':'No part'}<small>${list.length} ${byBook(msub)?'book':'topic'}${list.length===1?'':'s'}</small></h2>${pill(t,true)}`,
+      `${list.map(entryHTML).join('')}${mine()?`<button type="button" class="addnote" data-madd="${unit}||${esc(part)}">＋ Add ${byBook(msub)?'book':'topic'}</button>`:''}`);
   }).join('');
 }
 /* the Review and Missed pages: one folding block for each unit, then one card for each topic */
@@ -1716,7 +1727,7 @@ function restHTML(x,unit){
   const rest=x.leaves.filter(n=>!x.u.some(e=>e.topic===n.id));if(!rest.length)return '';
   const label=n=>{const up=n.parent&&x.nodes.find(y=>y.id===n.parent);return esc(up?up.name+' › ':'')+esc(n.name)};
   const used=n=>Object.values(users).some(u=>Object.values(u?.mcqs||{}).some(e=>e&&e.topic===n.id));
-  return fold(`r:${msub}:${unit}`,'panel mrest',`<h2>Not practised yet<small>${rest.length} ${rest.length===1?'topic':'topics'}</small></h2>`,rest.map(n=>`<div class="mrow" data-trow="${esc(n.id)}"><div>${label(n)}</div>${mine()?`<button type="button" data-madd="${unit}|${n.id}">＋ Add</button>${n.added&&!used(n)&&users[me]?.mcqTopics?.[n.id]?`<button type="button" data-mtdel="${n.id}" aria-label="Remove topic">✕</button>`:''}`:''}</div>`).join(''));
+  return fold(`r:${msub}:${unit}`,'panel mrest',`<h2>Not practised yet<small>${rest.length} ${byBook(msub)?'book':'topic'}${rest.length===1?'':'s'}</small></h2>`,rest.map(n=>`<div class="mrow" data-trow="${esc(n.id)}"><div>${label(n)}</div>${mine()?`<button type="button" data-madd="${unit}|${n.id}">＋ Add</button>${n.added&&!used(n)&&users[me]?.mcqTopics?.[n.id]?`<button type="button" data-mtdel="${n.id}" aria-label="Remove topic">✕</button>`:''}`:''}</div>`).join(''));
 }
 const pill=(t,any)=>!any?'<span class="mpill">Not started</span>':t.left?`<span class="mpill todo">${t.left} to review</span>`:'<span class="mpill done">✓ All correct</span>';
 const where=e=>`<b>${topicName(e)}</b><div class="mute">Unit ${uno(e.sub,e.unit)} ${MCQ_UNITS[e.sub][e.unit-1]}${e.part?`, part ${esc(e.part)}`:''}</div>`;
@@ -1933,7 +1944,7 @@ function renderMcq(){
     return;
   }
   const l=mcqList(viewing,msub);
-  const add=unit=>mine()?`<button class="go" type="button" data-madd="${unit}">＋ Add practice</button>`:'';
+  const add=unit=>mine()&&canAdd(msub,unit)?`<button class="go" type="button" data-madd="${unit}">＋ Add practice</button>`:'';
   if(mcqRev==='revise')el.innerHTML=mine()?revisePage():watchRevise();
   else if(mcqRev==='bin')el.innerHTML=binPage();
   else if(mcqRev)el.innerHTML=(mcqRev==='missed'?missedPage:reviewPage)(mcqAt?l.filter(e=>e.unit===mcqAt):l);
@@ -1943,12 +1954,13 @@ function renderMcq(){
 <div class="mtiles">${mcqOrder(msub).map(unit=>{
       const name=MCQ_UNITS[msub][unit-1],x=mcqUnit(msub,unit,l);
       const state=x.done?'done':!x.t.total?'new':x.t.left?'todo':'clean';
-      return `<button type="button" class="mtile ${state}" data-munit="${unit}"><span class="mno">${uno(msub,unit)}</span><span class="mname_">${name}</span><span class="mute">${shareText(msub,unit)}</span><span class="mstate">${x.done?'✓ Completed':state==='todo'?`${x.t.left} to review`:state==='clean'?`${x.tried} of ${x.leaves.length} topics done`:'Not started'}</span></button>`}).join('')}</div>`;
+      return `<button type="button" class="mtile ${state}" data-munit="${unit}"><span class="mno">${uno(msub,unit)}</span><span class="mname_">${name}</span><span class="mute">${shareText(msub,unit)}</span><span class="mstate">${byBook(msub)&&!x.leaves.length?'Books not added yet':x.done?'✓ Completed':state==='todo'?`${x.t.left} to review`:state==='clean'?`${x.tried} of ${x.leaves.length} ${byBook(msub)?'books':'topics'} done`:'Not started'}</span></button>`}).join('')}</div>`;
   }else{
     const x=mcqUnit(msub,mcqAt,l),name=MCQ_UNITS[msub][mcqAt-1];
     el.innerHTML=`<div class="head"><h1>${name}</h1>${add(mcqAt)}</div><p class="mute">Unit ${uno(msub,mcqAt)}${shareText(msub,mcqAt)?`, ${shareText(msub,mcqAt)}`:''}</p>
 ${binButton()?`<div class="mtop">${binButton()}</div>`:''}
 ${x.leaves.length?`<div class="panel corebox">${unitCore(msub,mcqAt,x)}</div>`:''}
+${canAdd(msub,mcqAt)?'':'<div class="panel"><p class="mute">Books for this unit are not added yet.</p></div>'}
 ${x.done?'<div class="panel finished"><p class="mdone">✓ All reviewed and done</p></div>':''}
 ${partsHTML(x,mcqAt)}${restHTML(x,mcqAt)}`;
   }
@@ -1969,15 +1981,16 @@ function addTopic(sub,unit,parent,name){
 }
 /* the same checks for the form and for Felix */
 function mcqClean(x){
-  if(!MCQ_LIVE.includes(x.sub))return {error:'Only Physics MCQ is open. Chemistry is coming soon.'};
+  if(!MCQ_LIVE.includes(x.sub))return {error:'Choose Physics or Chemistry.'};
   if(!MCQ_UNITS[x.sub][x.unit-1])return {error:'Choose a unit.'};
   const nodes=mcqNodes(x.sub,x.unit),node=nodes.find(n=>n.id===x.topic);
-  if(!node)return {error:'Choose a topic.'};
+  if(!node)return {error:byBook(x.sub)?'Choose a book.':'Choose a topic.'};
   if(kids(nodes,node.id).length&&!x.keep)return {error:'Choose a subtopic.'};
   const total=Math.round(Number(x.total));
   if(!(total>=1&&total<=500))return {error:'Enter how many questions there are (1 to 500).'};
+  if(node.total&&total>node.total)return {error:`${node.name} has ${node.total} MCQs.`};
   const wrong=nums(x.wrong,total),unsure=nums(x.unsure,total).filter(n=>!wrong.includes(n));
-  return {entry:{v:2,sub:x.sub,unit:x.unit,topic:x.topic,part:String(x.part||'').trim().slice(0,20),date:/^\d{4}-\d\d-\d\d$/.test(x.date)?x.date:today(),total,wrong,unsure,created:x.created||new Date().toISOString()}};
+  return {entry:{v:2,sub:x.sub,unit:x.unit,topic:x.topic,part:byBook(x.sub)?'':String(x.part||'').trim().slice(0,20),date:/^\d{4}-\d\d-\d\d$/.test(x.date)?x.date:today(),total,wrong,unsure,created:x.created||new Date().toISOString()}};
 }
 
 /* the add and edit form. An unfinished new one is kept on this device. */
@@ -1988,15 +2001,21 @@ function keepDraft(){if(!medits&&mcqState)try{localStorage.setItem(draftKey(),JS
 const onTopic=()=>Boolean(medits)&&users[me]?.mcqs?.[medits]?.topic===mcqState.topic;
 function formLists(){
   const f=$('mcqf'),m=mcqState,nodes=mcqNodes(m.sub,m.unit),tops=kids(nodes,''),option=(v,t)=>`<option value="${esc(v)}">${esc(t)}</option>`;
-  if(m.topic!==NEW&&!tops.some(n=>n.id===m.topic))m.topic=tops[0]?.id||NEW;
+  const books=byBook(m.sub);
+  if(m.topic!==NEW&&!tops.some(n=>n.id===m.topic))m.topic=tops[0]?.id||(books?'':NEW);
+  /* a book brings its own number of MCQs; it can be lowered for one that is only half done */
+  const book=books&&tops.find(n=>n.id===m.topic);
+  if(book&&!medits&&m.book!==m.topic){m.book=m.topic;m.total=f.total.value=book.total;formGrid()}
+  $('mtopiclabel').textContent=books?'Book':'Topic';$('msubfield').hidden=$('mpartfield').hidden=books;
   const subs=m.topic===NEW?[]:kids(nodes,m.topic);
   if(m.subtopic!==NEW&&!subs.some(n=>n.id===m.subtopic)&&!(m.subtopic===''&&onTopic()))m.subtopic=subs[0]?.id||'';
-  f.topic.innerHTML=tops.map(n=>option(n.id,n.name)).join('')+option(NEW,'＋ New topic');f.topic.value=m.topic;
+  f.topic.innerHTML=books?tops.map(n=>option(n.id,`${n.name} (${n.total} MCQs)`)).join('')||option('','No books yet'):tops.map(n=>option(n.id,n.name)).join('')+option(NEW,'＋ New topic');f.topic.value=m.topic;
   f.subtopic.innerHTML=(subs.length&&!onTopic()?'':option('','None'))+subs.map(n=>option(n.id,n.name)).join('')+option(NEW,'＋ New subtopic');f.subtopic.value=m.subtopic;
   $('mnewtopic').hidden=m.topic!==NEW;$('mnewsub').hidden=m.subtopic!==NEW;
 }
 /* the book part follows the unit: unit 3 offers 3.1, 3.2 and so on */
 function formParts(){
+  if(byBook(mcqState.sub)){mcqState.part=$('mcqf').part.value='';return}
   const m=mcqState,no=partNo(m.sub,m.unit),minor=p=>String(p).startsWith(no+'.')?Math.round(Number(String(p).split('.')[1]))||0:0;
   const used=Object.keys(users).flatMap(id=>mcqList(id,m.sub)).filter(e=>e.unit===m.unit).map(e=>e.part);
   if(!m.part)m.part=mcqList(me,m.sub).filter(e=>e.unit===m.unit&&minor(e.part)).at(-1)?.part||no+'.1';
@@ -2021,7 +2040,7 @@ function mcqOpen(id,unit,topic,part){
   let saved=null;if(!old&&!topic)try{saved=JSON.parse(localStorage.getItem(draftKey()))}catch{}
   const last=mcqList(me,msub).at(-1);
   if(part||(unit&&saved&&saved.unit!==Number(unit)))saved=null;
-  mcqState=saved||{sub:msub,unit:old?.unit||Number(unit)||last?.unit||1,topic:'',subtopic:'',newtopic:'',newsub:'',part:old?.part||part||'',date:old?.date||today(),total:old?.total||'',wrong:old?[...old.first.wrong]:[],unsure:old?[...old.first.unsure]:[]};
+  mcqState=saved||{sub:msub,unit:old?.unit||Number(unit)||last?.unit||(byBook(msub)&&mcqOrder(msub).find(u=>hasBooks(msub,u)))||1,topic:'',subtopic:'',newtopic:'',newsub:'',part:old?.part||part||'',date:old?.date||today(),total:old?.total||'',wrong:old?[...old.first.wrong]:[],unsure:old?[...old.first.unsure]:[]};
   const node=mcqNodes(mcqState.sub,mcqState.unit).find(n=>n.id===(old?.topic||topic));
   if(node){mcqState.topic=node.parent||node.id;mcqState.subtopic=node.parent?node.id:''}
   $('mcqtitle').textContent=old?'Edit 1st try':'Add practice';
@@ -2033,7 +2052,7 @@ function mcqOpen(id,unit,topic,part){
 $('mcqf').oninput=e=>{
   const k=e.target.name;if(!k||!mcqState)return;
   mcqState[k]=k==='unit'?Number(e.target.value):e.target.value;
-  if(k==='unit'){mcqState.topic=mcqState.subtopic=mcqState.part='';mcqState.parts=0;formParts()}
+  if(k==='unit'){mcqState.topic=mcqState.subtopic=mcqState.part=mcqState.book='';mcqState.parts=0;formParts()}
   if(k==='topic')mcqState.subtopic='';
   if(k==='unit'||k==='topic'||k==='subtopic')formLists();
   if(k==='total')formGrid();
@@ -2049,6 +2068,7 @@ $('mcells').onclick=e=>{
 };
 $('mcqf').onsubmit=e=>{
   e.preventDefault();const m=mcqState,old=medits?mcqList(me).find(x=>x.id===medits):null,fail=t=>$('mcqerr').textContent=t;
+  if(byBook(m.sub)&&!hasBooks(m.sub,m.unit))return fail('The books for this unit are not added yet.');
   if(m.topic===NEW&&!m.newtopic.trim())return fail('Type the new topic name.');
   if(m.subtopic===NEW&&!m.newsub.trim())return fail('Type the new subtopic name.');
   const total=Math.round(Number(m.total));
@@ -2056,7 +2076,7 @@ $('mcqf').onsubmit=e=>{
   if(m.topic!==NEW&&m.subtopic===''&&!onTopic()&&kids(mcqNodes(m.sub,m.unit),m.topic).length)return fail('Choose a subtopic.');
   const top=m.topic===NEW?addTopic(m.sub,m.unit,'',m.newtopic):m.topic;
   const topic=m.subtopic===NEW?addTopic(m.sub,m.unit,top,m.newsub):m.subtopic||top;
-  if(!medits&&mcqList(me,m.sub).some(x=>x.unit===m.unit&&x.topic===topic&&x.part===m.part))return fail(`Already added to ${m.part}. Use Review or Edit.`);
+  if(!medits&&mcqList(me,m.sub).some(x=>x.unit===m.unit&&x.topic===topic&&x.part===m.part))return fail(byBook(m.sub)?'This book is already added. Use Review or Edit.':`Already added to ${m.part}. Use Review or Edit.`);
   const r=mcqClean({...m,topic,created:old?.created,keep:onTopic()});
   const later=medits&&users[me]?.mcqs?.[medits]?.reviews;
   if(r.entry&&later)r.entry.reviews=carry(later,old.first,r.entry,0);
@@ -3087,7 +3107,7 @@ const PAPER_FIELDS={
   practicals:list({question:str('Physics structured question q1 to q4'),practical:str('The practical, by its English name such as "vernier caliper"')},'Which practical each physics structured question was'),
   parts:list({question:str('q9 or q10'),part:str('a or b')},'Which part of physics question 9 or 10 was done')};
 const NUMS=description=>({type:'array',items:{type:'number'},description});
-const MCQ_UNIT={type:'number',description:'Unit number. Only Physics is open. Optics is 12. Units 1, 5, 7 and 11 have the single topic "Whole unit"'};
+const MCQ_UNIT={type:'number',description:'Unit number. In Physics, Optics is 12, and units 1, 5, 7 and 11 have the single topic "Whole unit". Chemistry units are 1 to 11 and are practised book by book'};
 /* how a tool says which saved practice it means */
 const MCQ_PICK={id:str('The entry id, when you know it'),unit:{type:'number',description:'Its unit number, if you have no id'},topic:str('Its topic name, if you have no id'),part:str('Its book part, if you have no id')};
 const ACTIONS=[
@@ -3109,7 +3129,7 @@ const ACTIONS=[
     {subject:SUBJECT,paper:PAPER,new_name:str('New name'),...PAPER_FIELDS,remove:{type:'array',items:{type:'string'},description:'Questions whose mark should be removed'}}),
   tool('list_mcq','Get this person\'s MCQ practice entries as they are right now, with each id and every try. Use it before changing or deleting one if you are not sure which.',{unit:{type:'number',description:'Unit number, to narrow the list'}}),
   tool('add_mcq','Save NEW MCQ practice for one topic from their past paper book. Never use it to correct an entry that is already saved; use edit_mcq for that. Only use numbers they told you.',
-    {subject:str('Subject',['physics']),unit:MCQ_UNIT,topic:str('Topic name, exactly as in the topic list'),subtopic:str('Subtopic name, if any'),new_topic:{type:'boolean',description:'True only if they asked for a topic that is not in the list'},part:str('Book part such as 4.1'),total:{type:'number',description:'Number of questions'},wrong:NUMS('Wrong question numbers'),unsure:NUMS('Question numbers they were unsure of but got right'),date:str('Date as YYYY-MM-DD')},['subject','unit','topic','part','total']),
+    {subject:str('Subject',['physics','chemistry']),unit:MCQ_UNIT,topic:str('Physics: topic name, exactly as in the topic list. Chemistry: the book, such as Book 2'),subtopic:str('Subtopic name, if any'),new_topic:{type:'boolean',description:'True only if they asked for a topic that is not in the list'},part:str('Book part such as 4.1'),total:{type:'number',description:'Number of questions'},wrong:NUMS('Wrong question numbers'),unsure:NUMS('Question numbers they were unsure of but got right'),date:str('Date as YYYY-MM-DD')},['subject','unit','topic','total']),
   tool('review_mcq','Save a new try (2nd, 3rd and so on) at the wrong and unsure questions of one practice entry. Only use what they told you.',
     {...MCQ_PICK,got_right:NUMS('Question numbers they got right this time'),wrong:NUMS('Question numbers wrong this time'),unsure:NUMS('Question numbers still unsure')},['got_right']),
   tool('edit_mcq','Correct a practice that is already saved: move it to another unit or topic, or fix its numbers or one of its tries. Only send what changes.',
@@ -3295,6 +3315,10 @@ function pickMcq(a){
 /* the id of a topic for Felix. A name that is not in the list makes a new topic only when asked. */
 function topicFor(subject,unit,topic,subtopic,isNew){
   const nodes=mcqNodes(subject,unit),match=(parent,name)=>nodes.find(n=>n.parent===parent&&same(n.name)===same(name));
+  if(byBook(subject)){
+    const book=match('',topic)||match('',`Book ${String(topic).replace(/\D/g,'')}`);
+    return book?{id:book.id}:{error:nope(nodes.length?`Unit ${unit} has no such book.`:`The books for chemistry unit ${unit} are not added yet.`,{books:nodes.map(n=>`${n.name}: ${n.total} MCQs`)})};
+  }
   let top=match('',topic)?.id||(MCQ_WHOLE.includes(subject+':'+unit)&&same(topic)===same(MCQ_UNITS[subject][unit-1])?match('','Whole unit')?.id:'');
   const names=kids(nodes,'').map(n=>n.name);
   if(!top&&names.length&&!isNew)return {error:nope(`Unit ${unit} has no topic called "${topic}". Use one of its topics exactly, or ask which they mean.`,{topics:names})};
@@ -3308,13 +3332,12 @@ function listMcq(a){
 }
 function addMcq(a){
   const unit=Math.round(Number(a.unit)),total=Math.round(Number(a.total));
-  if(a.subject==='chemistry')return nope('Chemistry MCQ is coming soon.');
   if(!MCQ_UNITS[a.subject]?.[unit-1])return nope('Ask which subject and unit number.');
   if(!(total>=1&&total<=500))return nope('Ask how many questions there were.');
   if(!String(a.topic||'').trim())return nope('Ask which topic.');
-  if(!String(a.part||'').trim())return nope('Ask which book part, such as 4.1.');
+  if(!byBook(a.subject)&&!String(a.part||'').trim())return nope('Ask which book part, such as 4.1.');
   const t=topicFor(a.subject,unit,a.topic,a.subtopic,a.new_topic);if(t.error)return t.error;
-  const r=mcqClean({sub:a.subject,unit,topic:t.id,part:a.part,date:a.date,total,wrong:a.wrong,unsure:a.unsure});
+  const r=mcqClean({sub:a.subject,unit,topic:t.id,part:byBook(a.subject)?'':a.part,date:a.date,total,wrong:a.wrong,unsure:a.unsure});
   if(r.error)return nope(r.error);
   const twin=mcqList(me,a.subject).find(e=>e.unit===unit&&e.topic===t.id&&e.part===r.entry.part);
   if(twin)return nope('That practice is already saved. Use edit_mcq to correct it or review_mcq for another try.',{entries:[mcqLine(twin)]});
@@ -3379,8 +3402,7 @@ function goPlace(a){
   if(place==='mcq'){
     document.querySelectorAll('dialog[open]').forEach(d=>d.close());
     setMode('mcq');viewing=uid;current=null;if(!MCQ_OPEN){msub=null;render();sig=signature();return said('Opened the MCQ page. It says coming soon.')}msub=MCQ_LIVE.includes(a.subject)?a.subject:null;mcqAt=msub&&MCQ_UNITS[msub][Number(a.unit)-1]?Number(a.unit):0;motion=true;render();sig=signature();
-    if(a.subject==='chemistry')return said('Opened the MCQ page. Chemistry MCQ is coming soon.');
-    return said(`Opened the ${msub?SUBS[msub][0]+' ':''}MCQ dashboard`);
+        return said(`Opened the ${msub?SUBS[msub][0]+' ':''}MCQ dashboard`);
   }
   if(place==='charts'||place==='notes'||place==='paper'||place==='question'||place==='add_paper_form')if(mode!=='full'){setMode('full');current=null}
   const shutAll=()=>document.querySelectorAll('dialog[open]').forEach(d=>d.close());
