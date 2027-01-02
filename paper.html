@@ -310,6 +310,56 @@ body.demo #avatar{width:auto;padding:0 16px;border-radius:999px;font-weight:700;
 <button type="button" id="mrevdel">Delete try</button>
 </form>
 </dialog>
+<style>
+#recaplog{display:flex;flex-direction:column}
+.rmsg.week{flex:none}.rmsg.week.on{max-width:none;padding:12px 0}.rmsg.week.on>small{padding:0 14px}
+.rmsg.week p{margin-bottom:10px}
+.rstudy{border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:8px;display:flex;flex-direction:column;gap:4px;overflow-wrap:anywhere}
+.rstop{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:13px}.rstop b{font-size:15px}
+.rhours{font-size:32px;font-weight:800;color:var(--acc);line-height:1.1}
+#recaptrack{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+#recaptrack::-webkit-scrollbar{display:none}
+.rslide{flex:0 0 100%;scroll-snap-align:start;padding:10px 12px 4px;min-width:0}
+.rslide h3{margin:0 0 12px;font-size:22px;text-align:center}
+.rpeople{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.rperson{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;border:1px solid var(--line);border-radius:18px;padding:12px 8px;min-width:0;overflow-wrap:anywhere}
+.rbig{font-size:52px;font-weight:800;line-height:1.05;color:var(--acc)}
+.rname{font-size:17px;font-weight:700}
+.rcl{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0 8px;width:100%;text-align:left;border-left:3px solid var(--c);padding-left:8px;margin-top:4px}
+.rcl span{grid-column:1/-1;font-size:13px;color:var(--mute)}
+.rcl b{font-size:21px}.rcl b small{font-size:12px;color:var(--mute)}
+.rslide em{font-style:normal;font-weight:700;color:var(--mute)}.rslide em.up{color:#3fbf8a}
+.rboth{display:flex;flex-direction:column;align-items:center;margin:14px 0 0}
+.rfoot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 0;min-height:52px}
+#recapdots{display:flex}
+#recapdots button{width:24px;height:32px;min-height:0;padding:0;border:0;background:none;box-shadow:none;display:grid;place-items:center}
+#recapdots button::before{content:'';width:8px;height:8px;border-radius:99px;background:var(--line);transition:.25s}
+#recapdots button[aria-current=true]::before{width:20px;background:var(--acc)}
+</style>
+<style>
+#studybtn{display:flex;flex-direction:column;align-items:center;justify-content:center;width:46px;height:46px;padding:0;flex:none;line-height:1.05;border-radius:50%}
+#studybtn[hidden]{display:none}
+#studybtn b{font-size:14px;color:var(--acc)}#studybtn small{font-size:11px;color:var(--mute)}
+@media(max-width:560px){.top .tools{gap:4px;flex-wrap:wrap;justify-content:flex-end}.tools>#theme,.tools>#collbtn,.tools>#musicbtn,.tools>#studybtn,.tools>#inboxbtn{width:42px;height:42px}body.demo .tools>#avatar{width:auto;min-width:0;padding:0 10px}}
+.study{text-align:left}
+.strow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px 16px;padding:12px 0;border-top:1px solid var(--line)}
+.strow:first-of-type{border-top:0}
+.stname{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}.stname .mute{font-size:12px}
+.stnum{display:flex;flex-direction:column;align-items:flex-end;white-space:nowrap}.stnum .mute{font-size:12px}.stnum b{font-size:19px}
+.stbars{grid-column:1/-1;display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.stbars i{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-style:normal;font-size:11px;color:var(--mute);height:58px}
+.stbars u{display:block;width:100%;max-width:22px;max-height:40px;min-height:3px;border-radius:6px;background:var(--line);margin-bottom:4px;flex:none}
+.stbars u:not([style="height:0%"]){background:var(--acc)}
+.stbars i.now{color:var(--ink);font-weight:800}
+.strow>button{grid-column:2/-1;justify-self:end}
+.strow>.stbars+button{grid-column:1/-1}
+.stfoot{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;overflow-wrap:anywhere}
+.stfoot button{font-size:12px;padding:4px 12px;min-height:0}
+</style>
+<dialog id="study" aria-labelledby="studytitle">
+<div class="dh"><h2 id="studytitle">Study time</h2><button class="x" type="button" data-close aria-label="Close">✕</button></div>
+<div class="db" id="studybody"></div>
+</dialog>
 <dialog id="mcqform" aria-labelledby="mcqtitle">
 <div class="dh"><h2 id="mcqtitle">Add MCQ practice</h2><button class="x" type="button" data-close aria-label="Close">✕</button></div>
 <form class="db stack" id="mcqf" novalidate>
@@ -341,7 +391,7 @@ body.demo #avatar{width:auto;padding:0 16px;border-radius:999px;font-weight:700;
 <ul id="mulist"></ul>
 </div>
 </dialog>
-<header class="top"><button id="home" hidden>‹ Subjects</button><div class="seg who" id="who" role="group" aria-label="Whose dashboard" hidden></div><div class="tools"><button id="theme" type="button"></button><button type="button" id="collbtn" aria-label="Collection" title="Collection" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5.5 12.5V20h13v-7.5M12 8.5V20M12 8.5C10.5 4 6 4.2 6.6 6.6 7 8.3 12 8.5 12 8.5zm0 0c1.5-4.5 6-4.3 5.400-1.900C17 8.3 12 8.5 12 8.500z"/></svg></button><button type="button" id="musicbtn" aria-label="Music" title="Music" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17.5V5.5l11-2v12"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="15.5" r="2.5"/></svg></button><button id="inboxbtn" aria-label="Open inbox" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.400L3 21l2.100-5.700A8.4 8.4 0 1 1 21 11.500z"/></svg><b id="badge" hidden></b></button><button class="ava" id="avatar" aria-label="Open profile" hidden></button></div></header>
+<header class="top"><button id="home" hidden>‹ Subjects</button><div class="seg who" id="who" role="group" aria-label="Whose dashboard" hidden></div><div class="tools"><button id="theme" type="button"></button><button type="button" id="collbtn" aria-label="Collection" title="Collection" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5.5 12.5V20h13v-7.5M12 8.5V20M12 8.5C10.5 4 6 4.2 6.6 6.6 7 8.3 12 8.5 12 8.5zm0 0c1.5-4.5 6-4.3 5.400-1.900C17 8.3 12 8.5 12 8.500z"/></svg></button><button type="button" id="musicbtn" aria-label="Music" title="Music" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17.5V5.5l11-2v12"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="15.5" r="2.5"/></svg></button><button type="button" id="studybtn" data-sopen aria-label="Study time" hidden></button><button id="inboxbtn" aria-label="Open inbox" hidden><svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.400L3 21l2.100-5.700A8.4 8.4 0 1 1 21 11.500z"/></svg><b id="badge" hidden></b></button><button class="ava" id="avatar" aria-label="Open profile" hidden></button></div></header>
 <nav id="modes" aria-label="Dashboard" hidden><button type="button" data-mode="full" aria-pressed="true">Full papers</button><i aria-hidden="true"></i><button type="button" data-mode="mcq" aria-pressed="false">MCQ</button></nav>
 <p class="banner" id="banner" hidden></p>
 <main>
@@ -710,6 +760,10 @@ dialog>#voice.typing{margin:4px 8px 4px auto;width:max-content}body.holo:has(#vo
 <div class="dh chathead"><button type="button" class="x back" aria-label="All chats">‹</button><div><h2>Revise</h2><p class="mute">Your daily questions</p></div><button class="x" data-close aria-label="Close">✕</button></div>
 <div class="db" id="revlog"></div>
 </div>
+<div id="recapv" class="pane" hidden>
+<div class="dh chathead"><button type="button" class="x back" aria-label="All chats">‹</button><div><h2>Recap</h2><p class="mute">Every Sunday</p></div><button class="x" data-close aria-label="Close">✕</button></div>
+<div class="db" id="recaplog"></div>
+</div>
 <div id="flist" class="pane" hidden>
 <nav class="rail" id="frail" aria-label="Chats"></nav>
 <div class="fside">
@@ -766,7 +820,7 @@ dialog>#voice.typing{margin:4px 8px 4px auto;width:max-content}body.holo:has(#vo
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut as fbSignOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js';
-import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, setDoc, addDoc, updateDoc, deleteDoc, deleteField, onSnapshot, query, orderBy, limitToLast, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
+import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, setDoc, addDoc, updateDoc, deleteDoc, deleteField, onSnapshot, query, orderBy, limitToLast, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js';
 
 // ====== Firebase config ======
 const firebaseConfig = {
@@ -783,6 +837,26 @@ const api = (() => {
 
 const configured = !Object.values(firebaseConfig).some(v => v.includes('PASTE_HERE'));
 const app = configured && initializeApp(firebaseConfig), auth = configured && getAuth(app), db = configured && initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
+
+/* the study time tracker is another Firebase project. This only reads the signed-in person's own hours from it. */
+let studyApp, studyAuth, studyDb;
+function studyStart_() {
+  if (studyApp) return;
+  studyApp = initializeApp({ apiKey: 'AIzaSyB_rkKpFM142C2VbaFu9SAUHtFrPpM4dg0', authDomain: 'study-tracker-e985c.firebaseapp.com', projectId: 'study-tracker-e985c', appId: '1:530715315161:web:9f34749eb4733248fe27c8' }, 'study');
+  studyAuth = getAuth(studyApp); studyDb = getFirestore(studyApp);
+}
+function studyWatch(cb) {
+  studyStart_();
+  let stopDoc = null;
+  const stopAuth = onAuthStateChanged(studyAuth, user => {
+    stopDoc?.(); stopDoc = null;
+    if (!user) return cb(null);
+    stopDoc = onSnapshot(doc(studyDb, 'users', user.uid), snap => cb({ email: user.email, data: snap.data() || {} }), () => cb({ email: user.email, failed: true }));
+  });
+  return () => { stopAuth(); stopDoc?.(); };
+}
+const studyConnect = () => { studyStart_(); const g = new GoogleAuthProvider(); g.setCustomParameters({ prompt: 'select_account' }); return signInWithPopup(studyAuth, g); };
+const studyDisconnect = () => studyAuth ? fbSignOut(studyAuth) : Promise.resolve();
 
 const empty = () => ({ status: 'loading', error: '', me: null, partner: null, users: {}, papers: {}, messages: [] });
 let state = empty(), listener = () => {}, stops = [], session = 0, denied = false;
@@ -991,7 +1065,7 @@ return { setStatus, start, signIn, signOut, displayName, picture, saveProfile, p
   felixWatch: (ok, no) => onSnapshot(doc(db, 'users', state.me, 'felix', 'chat'), snap => ok(snap.data()), no),
   felixSave: data => setDoc(doc(db, 'users', state.me, 'felix', 'chat'), data),
   saveMemory: list => updateDoc(doc(db, 'users', state.me), { aiMemory: list }),
-  mark: data => updateDoc(doc(db, 'users', state.me), data) };
+  mark: data => updateDoc(doc(db, 'users', state.me), data), studyWatch, studyConnect, studyDisconnect };
 })();
 
 // [unit number, unit, English unit, [[id, practical, English search words]]]
@@ -1006,7 +1080,7 @@ const CFG={chemistry:{name:'chemistry',parts:[['a','Essay A',[5,6,7],2],['b','Es
 let papers=[],ready=false,current=null,metric='total',group='st',sig='';
 let me=null,viewing=null,partnerId=null,users={},all={},msgs=[],attach=null,openBar=null;
 const mine=()=>viewing===me;
-const IC={redo:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4.5V11h-6.5"/></svg>',gift:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5.5 12.5V20h13v-7.5M12 8.5V20M12 8.5C10.5 4 6 4.2 6.6 6.6 7 8.3 12 8.5 12 8.5zm0 0c1.5-4.5 6-4.3 5.400-1.900C17 8.3 12 8.5 12 8.500z"/></svg>',music:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17.5V5.5l11-2v12"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="15.5" r="2.5"/></svg>',chat:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.400L3 21l2.100-5.700A8.4 8.4 0 1 1 21 11.500z"/></svg>',pin:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6l-1 6 3.5 3.500v2h-11v-2L10 9zM12 14.500V21"/></svg>',spark:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3l1.8 5.700L18.5 10.500l-5.7 1.800L11 18l-1.800-5.700L3.5 10.500l5.700-1.800zM18.5 15l.8 2.2 2.200.8-2.200.8-.8 2.200-.8-2.200-2.200-.8 2.200-.8z"/></svg>',mic:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.500V21"/></svg>',trash:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4h5v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg>',gear:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.3"/><circle cx="9" cy="17" r="2.3"/></svg>',smile:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 14.500q4 3.5 8 0M9 9.500v.1M15 9.500v.1"/></svg>',send:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L10.5 13.500M21 3l-6.5 18-4-7.500L3 9.500z"/></svg>',news:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M4 7.500l8 6 8-6"/></svg>',flask:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v6L5 18.500A1.7 1.7 0 0 0 6.5 21h11a1.7 1.7 0 0 0 1.500-2.500L13.5 9V3M8 15h8"/></svg>',doc:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg>'};
+const IC={recap:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20v-6M12 20V5M19 20v-10"/></svg>',redo:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6.3"/><path d="M20 4.5V11h-6.5"/></svg>',gift:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8.5" width="17" height="4" rx="1"/><path d="M5.5 12.5V20h13v-7.5M12 8.5V20M12 8.5C10.5 4 6 4.2 6.6 6.6 7 8.3 12 8.5 12 8.5zm0 0c1.5-4.5 6-4.3 5.400-1.900C17 8.3 12 8.5 12 8.500z"/></svg>',music:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 17.5V5.5l11-2v12"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="15.5" r="2.5"/></svg>',chat:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.3 7.400L3 21l2.100-5.700A8.4 8.4 0 1 1 21 11.500z"/></svg>',pin:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6l-1 6 3.5 3.500v2h-11v-2L10 9zM12 14.500V21"/></svg>',spark:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 3l1.8 5.700L18.5 10.500l-5.7 1.800L11 18l-1.800-5.700L3.5 10.500l5.700-1.800zM18.5 15l.8 2.2 2.200.8-2.200.8-.8 2.200-.8-2.200-2.200-.8 2.200-.8z"/></svg>',mic:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.500V21"/></svg>',trash:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9.5 7V4h5v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/></svg>',gear:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2.3"/><circle cx="9" cy="17" r="2.3"/></svg>',smile:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 14.500q4 3.5 8 0M9 9.500v.1M15 9.500v.1"/></svg>',send:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3L10.5 13.500M21 3l-6.5 18-4-7.500L3 9.500z"/></svg>',news:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M4 7.500l8 6 8-6"/></svg>',flask:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3h5M10.5 3v6L5 18.500A1.7 1.7 0 0 0 6.5 21h11a1.7 1.7 0 0 0 1.500-2.500L13.5 9V3M8 15h8"/></svg>',doc:'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg>'};
 const themeNow=()=>document.documentElement.dataset.theme||'ash';
 const isDark=()=>themeNow()!=='light';
 /* the button goes light, night, ash, and shows the one that comes next */
@@ -1543,6 +1617,7 @@ function renderChooser(){
 <g clip-path="url(#clip-${k})"><g class="level" style="transform:translateY(${motion?150:144-(v??8)*1.3}px)" data-y="${144-(v??8)*1.3}"><path class="wave" d="M0 0q15-7 30 0t30 0t30 0t30 0t30 0t30 0V160H0Z" fill="var(${c})" opacity=".8"/></g></g>
 <path d="${FLASK}" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
 <h2>${name}</h2><span class="num">${v==null?'–':fmt(v)+'%'}</span><span class="mute">${list.length?list.length+(list.length>1?' papers':' paper'):'No papers yet'}</span></button>`}).join('');
+  
   requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.level').forEach(g=>g.style.transform=`translateY(${g.dataset.y}px)`)));
 }
 
@@ -1773,17 +1848,168 @@ function revisePlan(uid,sub){
   return {picks,tried,waiting:pool.length-picks.length,done,next,nextN,total};
 }
 let revMissed={};
+/* ---------- Sunday recap ----------
+   A chat with one message for each week, Monday to Sunday, for both of them. It is new from Sunday until opened. users[me].recapSeen[sunday] */
+const recapEnd=()=>addDays(today(),-new Date(today()+'T00:00').getDay());
+/* MCQ practice as it stood at the end of a day */
+const mcqOn=(uid,sub,day)=>mcqList(uid,sub).filter(e=>e.first.date<=day).map(e=>{const t=e.tries.filter((x,i)=>!i||x.date<=day).at(-1);return {...e,wrong:t.wrong,unsure:t.unsure,left:t.left,right:e.total-t.left}});
+function recapOf(uid,end){
+  const from=addDays(end,-6),before=addDays(from,-1),inside=d=>d>=from&&d<=end;
+  let fresh=0,again=0,best=null;
+  const subs=MCQ_LIVE.map(sub=>{
+    const a=mcqOn(uid,sub,before),b=mcqOn(uid,sub,end);let was=0,now=0;
+    for(const u of mcqOrder(sub)){
+      const w=share(sub,u),x=w*mcqUnit(sub,u,a).fill,y=w*mcqUnit(sub,u,b).fill;was+=x;now+=y;
+      if(y-x>.05&&(!best||y-x>best.gain))best={sub,unit:u,gain:y-x};
+    }
+    for(const e of mcqList(uid,sub)){
+      if(inside(e.first.date))fresh+=e.total;
+      e.tries.forEach((t,i)=>{if(i&&inside(t.date))again+=t.asked});
+    }
+    return {sub,has:b.length>0,now:Math.round(now*10)/10,gain:Math.round((now-was)*10)/10};
+  }).filter(s=>s.has);
+  const papers=[...(all[uid]||[]).map(x=>({x,sub:x.subject,v:score(x).total})),...(mall[uid]||[]).map(x=>({x,sub:x.part,v:mscore(x)}))]
+    .filter(r=>inside(r.x.date)&&SUBS[r.sub]).sort((a,b)=>a.x.date.localeCompare(b.x.date));
+  const days=[0,1,2,3,4,5,6].map(i=>Boolean(users[uid]?.revDays?.[addDays(from,i)]));
+  return {uid,fresh,again,best,subs,papers,days,any:Boolean(fresh||again||papers.length||days.some(Boolean))};
+}
+const recapPeople=end=>[me,partnerId].filter(Boolean).map(uid=>recapOf(uid,end));
+/* whether anything happened in a week, without working out the marks */
+function recapHas(end){
+  const from=addDays(end,-6),inside=d=>d>=from&&d<=end;
+  return [me,partnerId].filter(Boolean).some(uid=>studyWeek(uid,end)?.total>0||[0,1,2,3,4,5,6].some(i=>users[uid]?.revDays?.[addDays(from,i)])
+    ||[...(all[uid]||[]),...(mall[uid]||[])].some(p=>inside(p.date))
+    ||mcqList(uid).some(e=>e.tries.some(t=>inside(t.date))));
+}
+const recapUnseen=()=>!!me&&!users[me]?.recapSeen?.[recapEnd()]&&recapHas(recapEnd());
+const recapShort=d=>new Date(d+'T00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+const recapWhen=end=>`${recapShort(addDays(end,-6))} – ${recapShort(end)}`;
+const recapWeeks=()=>[0,1,2,3].map(i=>addDays(recapEnd(),-7*i)).filter(recapHas);
+let recapShown=null,recapTold=false;
+function recapCards(end){
+  const people=recapPeople(end);
+  const who=r=>r.uid===me?'You':esc(nameOf(r.uid));
+  const each=(title,body)=>`<section class="rslide"><h3>${title}</h3><div class="rpeople">${people.map(r=>`<div class="rperson"><b>${who(r)}</b>${body(r)}</div>`).join('')}</div></section>`;
+  const both=[0,1,2,3,4,5,6].filter(i=>people.every(r=>r.days[i])).length;
+  const weeks=people.map(r=>({r,w:studyWeek(r.uid,end),was:studyWeek(r.uid,addDays(end,-7))})),top=Math.max(60,...weeks.flatMap(x=>x.w?.days||[]));
+  const hours=`<section class="rslide"><h3>Study time</h3>${weeks.map(({r,w,was})=>{
+    if(!w)return `<div class="rstudy"><b>${who(r)}</b><span class="mute">${users[r.uid]?.study?'No hours saved for this week':'Study tracker not connected'}</span></div>`;
+    const diff=was&&was.total?w.total-was.total:null;
+    return `<div class="rstudy"><div class="rstop"><b>${who(r)}</b><span class="rhours">${hm(w.total)}</span></div>
+<div class="rstop"><span class="mute">${w.upTo?`up to ${tryDay(w.upTo).toLowerCase()}`:''}</span>${diff==null?'':`<em class="${diff>0?'up':''}">${diff>0?'+':diff<0?'−':''}${hm(Math.abs(diff))} vs week before</em>`}</div>
+<div class="stbars">${w.days.map((m,i)=>`<i title="${hm(m)}"><u style="height:${Math.round(m/top*100)}%"></u>${'MTWTFSS'[i]}</i>`).join('')}</div></div>`;
+  }).join('')}</section>`;
+  const slides=[
+    hours,
+    each('MCQs done',r=>`<span class="rbig">${r.fresh}</span><span class="mute">${r.again?`and ${r.again} tried again`:'new this week'}</span>`),
+    each('MCQ marks',r=>r.subs.map(s=>`<div class="rcl" style="--c:var(${mcqColor(s.sub)})"><span>${SUBS[s.sub][0]}</span><b>${fmt(s.now)}<small>/50</small></b><em class="${s.gain>0?'up':''}">${s.gain>0?'+':''}${fmt(s.gain)}</em></div>`).join('')||'<span class="mute">No practice yet</span>'),
+    each('Papers',r=>r.papers.length?r.papers.map(q=>`<div class="rcl" style="--c:var(${SUBS[q.sub][1]})"><span>${esc(q.x.name)}</span><b>${q.v==null?'–':fmt(q.v)+'%'}</b></div>`).join(''):'<span class="mute">No papers this week</span>'),
+    each('Best unit',r=>r.best?`<span class="rname">${MCQ_UNITS[r.best.sub][r.best.unit-1]}</span><span class="mute">${SUBS[r.best.sub][0]}, unit ${uno(r.best.sub,r.best.unit)}</span><em class="up">+${fmt(Math.round(r.best.gain*10)/10)} marks</em>`:'<span class="mute">No unit moved up</span>'),
+    `<section class="rslide"><h3>Revision days</h3>${people.map(r=>`<div class="rday"><div><b>${who(r)}</b><span class="mute">${r.days.filter(Boolean).length} of 7</span></div><div class="rweek">${r.days.map((on,i)=>`<i class="${on?'on':''}">${'MTWTFSS'[i]}</i>`).join('')}</div></div>`).join('')}${people.length>1?`<p class="rboth"><span class="rbig">${both}</span><span class="mute">${both===1?'day':'days'} you both revised</span></p>`:''}</section>`];
+  return `<div id="recaptrack">${slides.join('')}</div><div class="rfoot"><div id="recapdots">${slides.map((_,i)=>`<button type="button" data-rdot="${i}" aria-label="Card ${i+1}"></button>`).join('')}</div><button type="button" class="go" id="recapnext">Next</button></div>`;
+}
+const recapAt=()=>Math.round($('recaptrack').scrollLeft/($('recaptrack').clientWidth||1));
+function recapMark(){
+  const i=recapAt(),dots=[...$('recapdots').children];
+  dots.forEach((d,j)=>d.setAttribute('aria-current',j===i));$('recapnext').hidden=i>=dots.length-1;
+}
+const recapGo=i=>$('recaptrack').scrollTo({left:i*$('recaptrack').clientWidth,behavior:still?'auto':'smooth'});
+/* the chosen week shows its cards, the others wait as short messages */
+function recapDraw(){
+  const weeks=recapWeeks();if(!weeks.includes(recapShown))recapShown=weeks[0]||null;
+  $('recaplog').innerHTML=weeks.map(end=>`<div class="rmsg week${end===recapShown?' on':''}"><small>${recapWhen(end)}</small>${end===recapShown?recapCards(end):`<p>Your week together</p><button type="button" data-week="${end}">Show</button>`}</div>`).join('')
+    ||'<p class="mute">Nothing to sum up yet. A recap comes here every Sunday.</p>';
+  if(recapShown){$('recaptrack').onscroll=recapMark;recapMark()}
+}
+function openRecap(){
+  pane('recapv');typing(false);recapShown=null;if(!$('inbox').open)open($('inbox'));recapDraw();
+  if(recapUnseen())putField('recapSeen',recapEnd(),true);
+  addDots();$('recaplog').scrollTop=0;
+}
+$('recaplog').onclick=e=>{
+  const week=e.target.closest('[data-week]'),dot=e.target.closest('[data-rdot]');
+  if(week){recapShown=week.dataset.week;recapDraw();$('recaplog').querySelector('.week.on').scrollIntoView({block:'nearest'})}
+  else if(dot)recapGo(Number(dot.dataset.rdot));
+  else if(e.target.closest('#recapnext'))recapGo(recapAt()+1);
+};
+function dropRecap(){
+  if(!me||!users[me]||document.hidden||!recapUnseen())return;
+  addDots();if($('inbox').open&&!$('chatlist').hidden)drawChats();
+  if(!recapTold&&!demo&&!$('inbox').open&&!document.querySelector('.toast')){recapTold=true;toast('Your week recap is here','Open',()=>{open($('inbox'));openRecap()})}
+}
+
+/* ---------- study time, from the study time tracker ----------
+   Each person's own device reads their tracker and keeps a five week summary in users[uid].study = {days:{date:minutes}, at}, which the other can see. */
+let studyRaw=null,studyStop=null;
+const STUDY_DAYS=35;
+/* one person's hours in the week ending on a Sunday; null where their summary does not reach */
+function studyWeek(uid,end){
+  const s=users[uid]?.study;if(!s)return null;
+  const from=addDays(end,-6),seen=localDay(s.at),first=addDays(seen,1-STUDY_DAYS);
+  if(seen<from||from<first)return null;
+  const days=[0,1,2,3,4,5,6].map(i=>s.days?.[addDays(from,i)]||0);
+  return {days,total:days.reduce((a,b)=>a+b,0),upTo:seen<=end&&seen<today()?seen:''};
+}
+function studyStart(){
+  if(studyStop||demo||!api.studyWatch||!users[me])return;
+  studyStop=api.studyWatch(r=>{const was=studyRaw?.email;studyRaw=r;if(!studySync()&&was!==r?.email)studyPaint()});
+}
+function studyEnd(){studyStop?.();studyStop=null;studyRaw=null}
+const studyPaint=()=>{sig=signature();motion=false;render()};
+function studySync(){
+  if(!studyRaw?.data||!users[me])return false;
+  const {data:log={},deletedLogs:gone={}}=studyRaw.data,days={};
+  for(let i=0;i<STUDY_DAYS;i++){const k=addDays(today(),-i),m=Math.round(Number(log?.[k]));if(m>0&&!gone?.[k])days[k]=m}
+  const old=users[me].study;
+  if(old&&localDay(old.at)===today()&&Object.keys(days).length===Object.keys(old.days||{}).length&&Object.entries(days).every(([k,m])=>old.days[k]===m))return false;
+  saveStudy({days,at:Date.now()});return true;
+}
+function saveStudy(v){
+  users[me]={...users[me],study:v};
+  Promise.resolve(api.mark({study:v})).catch(()=>toast('Study time could not be saved. Check the connection and try again.'));
+  studyPaint();
+}
+const hm=m=>m?`${m>=60?Math.floor(m/60)+'h ':''}${m%60}m`:'0m';
+function studyCard(){
+  const now=today(),yest=addDays(now,-1),mon=addDays(now,-((new Date(now+'T00:00').getDay()+6)%7)),week=[0,1,2,3,4,5,6].map(i=>addDays(mon,i));
+  const people=[me,partnerId].filter(Boolean),top=Math.max(60,...people.flatMap(uid=>week.map(k=>users[uid]?.study?.days?.[k]||0)));
+  const row=uid=>{
+    const s=users[uid]?.study,mineRow=uid===me,name=mineRow?'You':esc(nameOf(uid));
+    const connect=mineRow&&mine()&&!demo&&!studyRaw?`<button type="button" class="${s?'':'go'}" data-sconnect>${s?'Connect this device':'Connect study tracker'}</button>`:'';
+    if(!s)return `<div class="strow"><div class="stname"><b>${name}</b>${mineRow?'':'<span class="mute">Not connected yet</span>'}</div>${connect}</div>`;
+    /* a summary is only as new as the last time that person opened the site */
+    const seen=localDay(s.at),days=s.days||{};
+    return `<div class="strow"><div class="stname"><b>${name}</b>${seen<now?`<span class="mute">as of ${tryDay(seen).toLowerCase()}</span>`:''}</div>
+<div class="stnum"><span class="mute">Yesterday</span><b>${seen<yest?'–':hm(days[yest]||0)}</b></div><div class="stnum"><span class="mute">This week</span><b>${hm(week.reduce((t,k)=>t+(days[k]||0),0))}</b></div>
+<div class="stbars">${week.map((k,i)=>`<i class="${k===now?'now':''}" title="${tryDay(k)}: ${hm(days[k]||0)}"><u style="height:${Math.round((days[k]||0)/top*100)}%"></u>${'MTWTFSS'[i]}</i>`).join('')}</div>${connect}
+${mineRow&&studyRaw?`<div class="stfoot mute">${studyRaw.failed?'Could not read the tracker':esc(studyRaw.email||'')}<button type="button" data-sdisconnect>Disconnect</button></div>`:''}</div>`;
+  };
+  return `<div class="study">${people.map(row).join('')}</div>`;
+}
+/* the small button in the top bar shows yesterday's hours of whoever's dashboard is open */
+function studyPreview(){
+  const b=$('studybtn'),s=users[viewing]?.study,yest=addDays(today(),-1),m=s&&localDay(s.at)>=yest?s.days?.[yest]||0:null;
+  const label=m==null?'Study time':`Studied yesterday: ${hm(m)}`;b.title=label;b.setAttribute('aria-label',label);
+  b.innerHTML=m==null?'<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>'
+    :m<60?`<b>${m}m</b>`:`<b>${Math.floor(m/60)}h</b>${m%60?`<small>${m%60}m</small>`:''}`;
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-sopen]')){$('studybody').innerHTML=studyCard();open($('study'))}
+  else if(e.target.closest('[data-sconnect]'))api.studyConnect().catch(x=>{if(!/popup-closed|cancelled/.test(x.code||''))toast(/popup-blocked/.test(x.code||'')?'Allow pop-ups for this site, then tap again.':'Could not connect the study tracker.')});
+  else if(e.target.closest('[data-sdisconnect]')){api.studyDisconnect();saveStudy(null)}
+});
+
 /* the days each of them sat down to revise, right or wrong: users[uid].revDays[date] */
 function daysCard(){
   const now=today(),week=[6,5,4,3,2,1,0].map(i=>addDays(now,-i));
   const row=uid=>{
     const d=users[uid]?.revDays||{},month=Object.keys(d).filter(k=>d[k]&&k.slice(0,7)===now.slice(0,7)).length;
     return `<div class="rday"><div><b>${uid===me?'You':esc(nameOf(uid))}</b><span class="mute">${month} ${month===1?'day':'days'} this month</span></div>
-<div class="rweek">${week.map(k=>`<i class="${d[k]?'on':''}" title="${tryDay(k)}: ${d[k]?'done':'not ticked'}">${new Date(k+'T00:00').toLocaleDateString('en-GB',{weekday:'narrow'})}</i>`).join('')}</div></div>`;
+<div class="rweek">${week.map(k=>`<i class="${d[k]?'on':''}" title="${tryDay(k)}: ${d[k]?'done':'not done'}">${new Date(k+'T00:00').toLocaleDateString('en-GB',{weekday:'narrow'})}</i>`).join('')}</div></div>`;
   };
   const did=!!users[me]?.revDays?.[now];
-  /* only your own day can be ticked, and not while looking at theirs */
-  const tick=mine()||$('inbox').open?`<button type="button" class="${did?'':'go'}" data-rtick aria-pressed="${did}">${did?'✓ Done today':'Tick today'}</button>`:'';
+  /* the day counts by itself once everything due today is revised; there is nothing to tap */
+  const tick=did&&(mine()||$('inbox').open)?'<b class="good rdone">✓ Done today</b>':'';
   return `<div class="panel rdays">${row(me)}${partnerId?row(partnerId):''}${tick}</div>`;
 }
 /* ---------- the pixel tree ----------
@@ -1890,11 +2116,11 @@ setInterval(()=>{
     treeDraw(c);c.dataset.drawn=key;
   }
 },110);
-const tickToday=on=>putField('revDays',today(),on||null);
-/* finishing a set also records which subject it was */
-function markDay(subject){
-  const cur=users[me]?.revDays?.[today()],kept=cur===true?{p:true}:{...cur},k=subject==='chemistry'?'c':'p';
-  if(!kept[k])putField('revDays',today(),{...kept,[k]:true});
+/* today counts for a subject that was revised, and only once nothing is left to revise in either */
+function syncDay(){
+  const subs=revPicks().length?[]:MCQ_LIVE.filter(k=>revisePlan(me,k).done),had=users[me]?.revDays?.[today()];
+  const next=subs.length?Object.fromEntries(subs.map(k=>[k==='chemistry'?'c':'p',true])):null;
+  if(JSON.stringify(next)!==JSON.stringify(had||null))putField('revDays',today(),next);
 }
 function revisePage(){
   const x=revisePlan(me,msub),sets=new Map();
@@ -1926,8 +2152,8 @@ function reviseDone(id,list){
     const r=after[n]||{s:0,m:1},no=revMissed[id]?.has(n),s=no?0:r.s+1;if(no)wrong++;
     after[n]={s,m:(r.m||1)+(no?1:0),at:now,due:s<REV_WAIT.length?addDays(now,REV_WAIT[s]):''};
   }
-  delete revMissed[id];putField('revise',id,after);markDay(e.sub);
-  toast(wrong?`Saved. ${wrong} back in a week.`:'Saved. All right.','Undo',()=>putField('revise',id,before));
+  delete revMissed[id];putField('revise',id,after);syncDay();
+  toast(wrong?`Saved. ${wrong} back in a week.`:'Saved. All right.','Undo',()=>{putField('revise',id,before);syncDay()});
 }
 const reviseButton=()=>{const n=revisePlan(viewing,msub).picks.length;return `<button type="button" class="mreview" data-mrevise>Revise${n?` <b>${n}</b>`:''}</button>`};
 const reviewButton=left=>`<button type="button" class="mreview" data-mreviews>Review${left?` <b>${left}</b>`:''}</button>`;
@@ -2194,7 +2420,6 @@ $('mcq').addEventListener('click',e=>{
     const [id,n]=d.rq.split('|'),set=revMissed[id]||=new Set(),no=!set.delete(+n);if(no)set.add(+n);
     b.classList.toggle('no',no);b.setAttribute('aria-pressed',no);
   }
-  else if('rtick' in d)tickToday(!users[me]?.revDays?.[today()]);
   else if(d.rdone)reviseDone(...d.rdone.split('|'));
   else if(d.mrestore)restoreMcq(d.mrestore);
   else if('madd' in d)mcqOpen(null,...d.madd.split('|'));
@@ -2253,17 +2478,19 @@ function render(){
   const mcq=mode==='mcq';
   avatar();$('login').hidden=true;$('chooser').hidden=mcq||!!current;$('subject').hidden=mcq||!current;$('mcq').hidden=!mcq;$('home').hidden=!(mcq?msub:current);$('home').textContent=mcq&&(mcqAt||mcqRev)?'‹ Back':'‹ Subjects';
   $('modes').hidden=false;$('modes').dataset.on=mode;document.body.classList.add('sided');for(const b of $('modes').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.mode===mode);
-  for(const id of['who','holobtn','musicbtn','inboxbtn','avatar'])$(id).hidden=false;holoRestore();$('collbtn').hidden=!herId();
+  for(const id of['who','holobtn','musicbtn','studybtn','inboxbtn','avatar'])$(id).hidden=false;holoRestore();$('collbtn').hidden=!herId();
   $('who').innerHTML=`<button data-view="${esc(me)}" aria-pressed="${mine()}">${picOf(me)?face(me):''}Me</button>`+(partnerId?`<button data-view="${esc(partnerId)}" aria-pressed="${!mine()}">${picOf(partnerId)?face(partnerId):''}${esc(nameOf(partnerId))}</button>`:'<button disabled>Partner not joined</button>');
   $('banner').hidden=mine();$('banner').textContent=mine()?'':`Viewing ${nameOf(viewing)}'s marks (view only)`;
   $('welcome').textContent=mine()?api.welcomeForMe():'';
   const on=mcq?msub:current;
   document.documentElement.style.setProperty('--acc',on?`var(${SUBS[on][1]})`:'var(--chem)');
   mcq?renderMcq():current?renderSubject():renderChooser();
-  setTimeout(()=>{dropRevise();addDots()},1500);
+  studyPreview();
+  if($('study').open)$('studybody').innerHTML=studyCard();
+  setTimeout(()=>{studyStart();dropRecap();dropRevise();addDots()},1500);
 }
 let dataStamp='';
-const signature=()=>JSON.stringify([viewing,partnerId,Object.entries(users).map(([id,u])=>[id,u.name,u.pic,u.photo,u.welcomeForPartner,u.mcqs,u.mcqTopics,u.revise,u.revLog,u.revSeen,u.revDays]),dataStamp]);
+const signature=()=>JSON.stringify([viewing,partnerId,Object.entries(users).map(([id,u])=>[id,u.name,u.pic,u.photo,u.welcomeForPartner,u.mcqs,u.mcqTopics,u.revise,u.revLog,u.revSeen,u.revDays,u.study]),dataStamp]);
 function refresh(){
   const next=signature();
   if(next!==sig){sig=next;motion=false;render()}
@@ -2641,13 +2868,12 @@ function openRevise(){
   addDots();$('revlog').scrollTop=$('revlog').scrollHeight;
 }
 $('revlog').onclick=e=>{
-  if(e.target.closest('[data-rtick]')){tickToday(!users[me]?.revDays?.[today()]);return revDraw()}
   if(!e.target.closest('[data-revgo]'))return;
   const sub=MCQ_LIVE.find(k=>revisePlan(me,k).picks.length);if(!sub)return revDraw();
   document.querySelectorAll('dialog[open]').forEach(d=>close(d));
   setMode('mcq');viewing=me;current=null;msub=sub;mcqAt=0;mcqRev='revise';motion=true;render();sig=signature();scrollTo(0,0);animate();
 };
-const pane=id=>{closeEmoji();clearReply();aiReplyClear();pinShut();for(const x of['chatlist','dm','flist','felixv','pinsv','revv'])$(x).hidden=x!==id};
+const pane=id=>{closeEmoji();clearReply();aiReplyClear();pinShut();for(const x of['chatlist','dm','flist','felixv','pinsv','revv','recapv'])$(x).hidden=x!==id};
 const backDot=()=>document.querySelectorAll('#inbox .back').forEach(b=>b.classList.toggle('new',!$('felixv').hidden&&api.unreadCount()>0));
 function drawChats(){
   const last=chatMsgs().at(-1),n=api.unreadCount(),felix=aiLog.filter(m=>m.role!=='bad').at(-1);
@@ -2657,6 +2883,7 @@ function drawChats(){
       `${last?clock(last.at):''}${n?`<b>${n}</b>`:''}`)
     +row('felix',felixFace(),'Felix',felix?`${felix.role==='user'?'You: ':''}${esc(felix.text.replace(/[*#]+/g,'').slice(0,80))}`:'Your personal assistant',felixUnseen().length?`<b>${felixUnseen().length}</b>`:'')
     +row('revise',IC.redo,'Revise',revMsgs().length?esc(revMsgs().at(-1)[1].text.split('\n')[0]):'Daily reminders',revUnseen()?'<b>1</b>':'')
+    +row('recap',IC.recap,'Recap',recapHas(recapEnd())?`Week of ${recapWhen(recapEnd())}`:'Every Sunday',recapUnseen()?'<b>1</b>':'')
     +row('pins',IC.pin,'Pins',pinList.length?`${pinList.length} saved`:'Photos and videos',pinFresh()?`<b>${pinFresh()}</b>`:'');
 }
 function openInbox(){
@@ -2664,7 +2891,7 @@ function openInbox(){
 }
 function openFelix(id){aiLoad();fileInChats();curChat=id||curChat||chatList()[0]?.id||freshChat('t');aiShown=40;aiBar=null;pane('felixv');chatHead();felixDraw();typing(false);aiLoad();setTimeout(seeFelix,300);$('aiasks').innerHTML=ASKS.map(q=>`<button type="button">${q}</button>`).join('');aiSettings(false);loadAI().catch(()=>{});backDot()}
 function openChats(){pinLoad();aiLoad();pane('chatlist');typing(false);drawChats();if(!$('inbox').open)open($('inbox'))}
-$('rows').onclick=e=>{const id=e.target.closest('[data-chat]')?.dataset.chat;if(id==='dm')openInbox();if(id==='felix')openFlist();if(id==='pins')openPins();if(id==='revise')openRevise()};
+$('rows').onclick=e=>{const id=e.target.closest('[data-chat]')?.dataset.chat;if(id==='dm')openInbox();if(id==='felix')openFlist();if(id==='pins')openPins();if(id==='revise')openRevise();if(id==='recap')openRecap()};
 document.querySelectorAll('#inbox .back').forEach(b=>b.onclick=()=>{attach=null;if(b.closest('#felixv'))openFlist();else openChats()});
 function send(extra){
   const target=attach&&{owner:attach.owner,paperId:attach.paperId,field:attach.field,label:`${attach.name}, ${(fieldsFor(attach)||FIELDS).find(f=>f[0]===attach.field)?.[1]||'Paper'}`};
@@ -2771,10 +2998,10 @@ const explain=code=>HELP[code]||`Something went wrong: ${code}`;
 const opened=Date.now();let known=new Set(),online=false;
 function loginScreen(text,button){
   $('login').hidden=false;$('signin').hidden=!button;$('status').textContent=text;
-  for(const id of['chooser','subject','home','who','collbtn','holobtn','inboxbtn','avatar','banner'])$(id).hidden=true;
+  for(const id of['chooser','subject','home','who','collbtn','holobtn','studybtn','inboxbtn','avatar','banner'])$(id).hidden=true;
 }
 $('signin').onclick=()=>api.signIn().catch(e=>$('status').textContent=explain(e.code));
-$('signout').onclick=async()=>{close($('profile'));await Promise.race([api.setStatus({online:false,lastSeen:Date.now(),typingAt:0}),new Promise(r=>setTimeout(r,1500))]);api.signOut()};
+$('signout').onclick=async()=>{close($('profile'));await Promise.race([api.setStatus({online:false,lastSeen:Date.now(),typingAt:0}),new Promise(r=>setTimeout(r,1500))]);await api.studyDisconnect?.().catch(()=>{});studyEnd();api.signOut()};
 const mapped=new WeakMap();let stamp=0;
 const convert=list=>{let m=mapped.get(list);if(!m){m={v:++stamp,chem:list.filter(p=>p.subject==='chemistry'||p.subject==='physics').map(toUI),maths:list.filter(p=>p.subject==='maths').map(mUI)};mapped.set(list,m)}return m};
 /* unsaved entries survive closing the form, leaving the app and reloading */
@@ -3695,7 +3922,7 @@ const chatHead=()=>{$('ftitle').textContent=curChat?chatTitle(curChat):'New chat
 function flistDraw(){
   const find=$('ffind').value.toLowerCase().trim(),unseen=felixUnseen().length;
   const rail=(id,pic,name,n,on)=>`<button type="button" data-rail="${id}" aria-current="${!!on}"><span class="cava">${pic}</span><span>${name}</span>${n?`<b>${n}</b>`:''}</button>`;
-  $('frail').innerHTML=rail('dm',partnerId?face(partnerId):IC.chat,partnerId?esc(nameOf(partnerId)):'Chat',api.unreadCount())+rail('felix',felixFace(),'Felix',0,true)+rail('revise',IC.redo,'Revise',revUnseen()?1:0)+rail('pins',IC.pin,'Pins',pinFresh());
+  $('frail').innerHTML=rail('dm',partnerId?face(partnerId):IC.chat,partnerId?esc(nameOf(partnerId)):'Chat',api.unreadCount())+rail('felix',felixFace(),'Felix',0,true)+rail('revise',IC.redo,'Revise',revUnseen()?1:0)+rail('recap',IC.recap,'Recap',recapUnseen()?1:0)+rail('pins',IC.pin,'Pins',pinFresh());
   const shownChats=chatList().filter(c=>(chatKind==='all'||(chatKind==='voice')===c.voice)&&(!find||chatTitle(c.id,c.lines).toLowerCase().includes(find)||c.lines.some(m=>m.text?.toLowerCase().includes(find))));
   $('frows').innerHTML=shownChats.map(c=>{
     const last=c.lines.at(-1),today_=dayName(c.at)==='Today';
@@ -3704,7 +3931,7 @@ function flistDraw(){
 }
 function openFlist(){pane('flist');typing(false);aiLoad();flistDraw();backDot();loadAI().catch(()=>{})}
 $('frows').onclick=e=>{const id=e.target.closest('[data-cid]')?.dataset.cid;if(id)openFelix(id)};
-$('frail').onclick=e=>{const id=e.target.closest('[data-rail]')?.dataset.rail;if(id==='dm')openInbox();if(id==='pins')openPins();if(id==='revise')openRevise()};
+$('frail').onclick=e=>{const id=e.target.closest('[data-rail]')?.dataset.rail;if(id==='dm')openInbox();if(id==='pins')openPins();if(id==='revise')openRevise();if(id==='recap')openRecap()};
 $('ftabs').onclick=e=>{const b=e.target.closest('[data-kind]');if(!b)return;chatKind=b.dataset.kind;for(const x of $('ftabs').children)x.setAttribute('aria-pressed',x===b);flistDraw()};
 $('ffind').oninput=flistDraw;
 $('fchat').onclick=()=>{openFelix(freshChat('t'));$('aiq').focus()};
@@ -4763,7 +4990,7 @@ let toldAdds='';
 function seeAdd(kind){const a=unseenAdd(kind);if(a){mark({[kind+'SeenAt']:a.at});addDots()}}
 function addDots(){
   $('musicbtn').classList.toggle('news',!!unseenAdd('song'));
-  $('inboxbtn').classList.toggle('news',!!unseenAdd('pin')||revUnseen());
+  $('inboxbtn').classList.toggle('news',!!unseenAdd('pin')||revUnseen()||recapUnseen());
 }
 /* what you added, for them to be told about; songs they have not looked at yet stay listed */
 function tellAdded(kind,extra={}){
@@ -5016,7 +5243,7 @@ function onState(state){
     online=false;msgSig='';
     document.querySelectorAll('dialog[open]').forEach(d=>d.close());
     endVoice();musicStop();delivered=false;announced=false;aiRun++;aiBusy=false;brainClose();
-    me=viewing=current=partnerId=attach=null;ready=false;users={};all={};mall={};msgs=[];sig='';shown=new Set();known=new Set();msub=null;$('modes').hidden=$('mcq').hidden=true;document.body.classList.remove('sided');
+    studyEnd();me=viewing=current=partnerId=attach=null;ready=false;users={};all={};mall={};msgs=[];sig='';shown=new Set();known=new Set();msub=null;$('modes').hidden=$('mcq').hidden=true;document.body.classList.remove('sided');
     if(state.error)return loginScreen(explain(state.error),state.error!=='setup/no-config');
     if(state.status==='loading'){loginScreen('',false);if(!booted)$('login').hidden=true;return}
     return loginScreen(state.status==='denied'?'That account is not allowed, or the database rules are not published yet.':'Sign in to continue',true);
@@ -5096,9 +5323,9 @@ function demoData(){
   ];
   return {status:'ready',error:'',me:'demo1',partner:'demo2',messages,
     users:{
-      demo1:{name:'Alex',revDays:Object.fromEntries([1,2,3,5,6,...Array.from({length:110},(_,i)=>i+8).filter(n=>n%7)].map(n=>{const x=new Date(Date.now()-n*864e5);return [new Date(x-x.getTimezoneOffset()*6e4).toISOString().slice(0,10),true]})),mcqs:practice,mcqTopics:{},readAt:daysAgo(0,8,0),heardAt:daysAgo(1),felixSeenAt:daysAgo(1),
+      demo1:{study:{at:Date.now(),days:Object.fromEntries(Array.from({length:35},(_,i)=>[addDays(today(),-i),[0,190,245,120,0,305,210,180,90,260][i%10]]))},name:'Alex',revDays:Object.fromEntries([1,2,3,5,6,...Array.from({length:110},(_,i)=>i+8).filter(n=>n%7)].map(n=>{const x=new Date(Date.now()-n*864e5);return [new Date(x-x.getTimezoneOffset()*6e4).toISOString().slice(0,10),true]})),mcqs:practice,mcqTopics:{},readAt:daysAgo(0,8,0),heardAt:daysAgo(1),felixSeenAt:daysAgo(1),
         aiMemory:['Physics practicals are revised on Saturdays','Wants 75 in Chemistry this term','Likes quiet music while studying']},
-      demo2:{name:'Sam',revDays:Object.fromEntries([0,1,3,4,5,6].map(n=>{const x=new Date(Date.now()-n*864e5);return [new Date(x-x.getTimezoneOffset()*6e4).toISOString().slice(0,10),true]})),mcqs:partnerPractice,online:true,lastSeen:Date.now(),readAt:daysAgo(0,8,0),gifts:{teddy:daysAgo(5)},
+      demo2:{study:{at:Date.now(),days:Object.fromEntries(Array.from({length:35},(_,i)=>[addDays(today(),-i),[0,220,160,275,140,0,230,200,310,150][i%10]]))},name:'Sam',revDays:Object.fromEntries([0,1,3,4,5,6].map(n=>{const x=new Date(Date.now()-n*864e5);return [new Date(x-x.getTimezoneOffset()*6e4).toISOString().slice(0,10),true]})),mcqs:partnerPractice,online:true,lastSeen:Date.now(),readAt:daysAgo(0,8,0),gifts:{teddy:daysAgo(5)},
         aiMemory:['Exam day nerves: slow breaths before starting'],added:{song:{at:daysAgo(0,7,0),names:['Pendulum.wav']},pin:{at:daysAgo(0,7,5)}},welcomeForPartner:'One paper at a time. We’ve got this 💙'}
     },
     papers:{demo1:[...wobble(chem(0,26)),...wobble(phys(0,27)),...wobble(pure),...wobble(applied)],demo2:[...wobble(chem(1,29)),...wobble(phys(1,24)),...wobble(pure).map(p=>({...p,id:p.id+'b',marks:Object.fromEntries(Object.entries(p.marks).map(([k,v])=>[k,Math.max(0,v-(k[0]==='s'?2:6))]))}))]}
