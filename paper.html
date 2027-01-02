@@ -342,6 +342,11 @@ body.demo #avatar{width:auto;padding:0 16px;border-radius:999px;font-weight:700;
 #studybtn b{font-size:14px;color:var(--acc)}#studybtn small{font-size:11px;color:var(--mute)}
 @media(max-width:560px){.top .tools{gap:4px;flex-wrap:wrap;justify-content:flex-end}.tools>#theme,.tools>#collbtn,.tools>#musicbtn,.tools>#studybtn,.tools>#inboxbtn{width:42px;height:42px}body.demo .tools>#avatar{width:auto;min-width:0;padding:0 10px}}
 .study{text-align:left}
+#studyadd{border-top:1px solid var(--line);margin-top:8px;padding-top:12px}#studyadd h3{margin:0;font-size:18px}#studyadd[hidden]{display:none}
+.stpair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}.stpair b{grid-column:1/-1}.stpair input{width:100%;min-width:0}
+#studyhas:empty,#studyerr:empty{display:none}#studyerr{color:var(--bad);margin:0}
+.stbtns{display:flex;flex-wrap:wrap;gap:8px}
+.stlink{display:block;text-align:center;margin-top:16px;color:var(--acc);font-weight:700}
 .strow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px 16px;padding:12px 0;border-top:1px solid var(--line)}
 .strow:first-of-type{border-top:0}
 .stname{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}.stname .mute{font-size:12px}
@@ -358,7 +363,9 @@ body.demo #avatar{width:auto;padding:0 16px;border-radius:999px;font-weight:700;
 </style>
 <dialog id="study" aria-labelledby="studytitle">
 <div class="dh"><h2 id="studytitle">Study time</h2><button class="x" type="button" data-close aria-label="Close">✕</button></div>
-<div class="db" id="studybody"></div>
+<div class="db"><div id="studybody"></div>
+<form id="studyadd" class="stack" novalidate hidden><h3>Add your time</h3><label>Date<input type="date" name="date"></label><div id="studyfields"></div><p class="mute" id="studyhas"></p><p id="studyerr" role="alert"></p><div class="stbtns"><button type="submit" class="go">Save time</button><button type="button" id="studydel">Remove this day</button></div></form>
+<a class="stlink" href="study-time-tracker.html" target="_blank" rel="noopener">Open study tracker ↗</a></div>
 </dialog>
 <dialog id="mcqform" aria-labelledby="mcqtitle">
 <div class="dh"><h2 id="mcqtitle">Add MCQ practice</h2><button class="x" type="button" data-close aria-label="Close">✕</button></div>
@@ -838,7 +845,7 @@ const api = (() => {
 const configured = !Object.values(firebaseConfig).some(v => v.includes('PASTE_HERE'));
 const app = configured && initializeApp(firebaseConfig), auth = configured && getAuth(app), db = configured && initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
 
-/* the study time tracker is another Firebase project. This only reads the signed-in person's own hours from it. */
+/* the study time tracker is another Firebase project. Only the signed-in person's own hours are read or written. */
 let studyApp, studyAuth, studyDb;
 function studyStart_() {
   if (studyApp) return;
@@ -856,6 +863,8 @@ function studyWatch(cb) {
   return () => { stopAuth(); stopDoc?.(); };
 }
 const studyConnect = () => { studyStart_(); const g = new GoogleAuthProvider(); g.setCustomParameters({ prompt: 'select_account' }); return signInWithPopup(studyAuth, g); };
+/* a null value removes that field */
+const studySave = changes => updateDoc(doc(studyDb, 'users', studyAuth.currentUser.uid), Object.fromEntries(Object.entries(changes).map(([k, v]) => [k, v === null ? deleteField() : v])));
 const studyDisconnect = () => studyAuth ? fbSignOut(studyAuth) : Promise.resolve();
 
 const empty = () => ({ status: 'loading', error: '', me: null, partner: null, users: {}, papers: {}, messages: [] });
@@ -1065,7 +1074,7 @@ return { setStatus, start, signIn, signOut, displayName, picture, saveProfile, p
   felixWatch: (ok, no) => onSnapshot(doc(db, 'users', state.me, 'felix', 'chat'), snap => ok(snap.data()), no),
   felixSave: data => setDoc(doc(db, 'users', state.me, 'felix', 'chat'), data),
   saveMemory: list => updateDoc(doc(db, 'users', state.me), { aiMemory: list }),
-  mark: data => updateDoc(doc(db, 'users', state.me), data), studyWatch, studyConnect, studyDisconnect };
+  mark: data => updateDoc(doc(db, 'users', state.me), data), studyWatch, studyConnect, studyDisconnect, studySave };
 })();
 
 // [unit number, unit, English unit, [[id, practical, English search words]]]
@@ -1986,6 +1995,89 @@ ${mineRow&&studyRaw?`<div class="stfoot mute">${studyRaw.failed?'Could not read 
   };
   return `<div class="study">${people.map(row).join('')}</div>`;
 }
+/* adding time from here. The tracker keeps data[date]=minutes, and subjectData[date] when it is set to track by subject. */
+const studyReady=()=>demo||Boolean(studyRaw?.data&&!studyRaw.failed&&studyRaw.data.data!==undefined);
+const studySubjects=()=>{const d=studyRaw?.data;return !demo&&d?.trackingMode==='subjects'&&Array.isArray(d.subjects)?d.subjects.map(String):[]};
+function studyDay(date){
+  if(demo)return {total:users[me]?.study?.days?.[date]||0,split:{}};
+  const d=studyRaw?.data||{},gone=d.deletedLogs?.[date];
+  return {total:gone?0:Math.round(Number(d.data?.[date])||0),split:gone?{}:{...d.subjectData?.[date]}};
+}
+/* split: an object replaces the subject split, null removes it, undefined leaves it alone. A total of 0 removes the day. */
+async function studyWrite(date,total,split){
+  if(demo){const days={...users[me]?.study?.days};if(total)days[date]=total;else delete days[date];users[me]={...users[me],study:{days,at:Date.now()}};studyPaint();return true}
+  const changes=total?{['data.'+date]:total,['deletedLogs.'+date]:null}:{['data.'+date]:null,['deletedLogs.'+date]:true};
+  if(!total)changes['subjectData.'+date]=null;else if(split!==undefined)changes['subjectData.'+date]=split;
+  /* offline, the write waits for the connection */
+  const sent=api.studySave(changes).then(()=>true);
+  return Promise.race([sent,new Promise(r=>setTimeout(()=>r(false),6000))]);
+}
+const studyDateOk=d=>/^\d{4}-\d\d-\d\d$/.test(d)&&d<=today()&&d>'2020-01-01';
+/* the form in the pop-up */
+let studyDirty=false;
+function studyFill(){
+  const f=$('studyadd'),ready=studyReady();f.hidden=!ready;
+  if(!ready)return;
+  f.date.max=today();if(!f.date.value)f.date.value=today();
+  const {total,split}=studyDay(f.date.value),subjects=studySubjects();
+  const pair=(m,i,name)=>`<div class="stpair">${name==null?'':`<b>${esc(name)}</b>`}<label>Hours<input type="number" inputmode="numeric" min="0" max="24" data-h="${i}" value="${Math.floor(m/60)||''}"></label><label>Minutes<input type="number" inputmode="numeric" min="0" max="59" data-m="${i}" value="${m%60||''}"></label></div>`;
+  $('studyfields').innerHTML=subjects.length?subjects.map((n,i)=>pair(Number(split[n])||0,i,n)).join(''):pair(total,0,null);
+  $('studyhas').textContent=total?`${hm(total)} saved for this day. Saving replaces it.`:'';
+  $('studydel').hidden=!total;$('studyerr').textContent='';studyDirty=false;
+}
+$('studyadd').oninput=e=>{if(e.target.name==='date')studyFill();else studyDirty=true};
+$('studyadd').onsubmit=async e=>{
+  e.preventDefault();
+  const f=$('studyadd'),date=f.date.value,fail=t=>$('studyerr').textContent=t,subjects=studySubjects();
+  if(!studyDateOk(date))return fail('Choose today or an earlier day.');
+  const value=i=>Math.round((Number(f.querySelector(`[data-h="${i}"]`).value)||0)*60+(Number(f.querySelector(`[data-m="${i}"]`).value)||0));
+  const each=(subjects.length?subjects:[null]).map((n,i)=>value(i));
+  if(each.some(m=>m<0))return fail('Times cannot be below zero.');
+  const total=each.reduce((a,b)=>a+b,0);
+  if(!total)return fail('Enter some study time first.');
+  if(total>1440)return fail('A day has only 24 hours.');
+  studyDirty=false;
+  try{
+    const sent=await studyWrite(date,total,subjects.length?Object.fromEntries(subjects.map((n,i)=>[n,each[i]])):null);
+    studyFill();toast(sent?`Saved ${hm(total)}`:'Saved here. It will sync when you are online.');
+  }catch{fail('The tracker could not save it. Check the connection and try again.')}
+};
+$('studydel').onclick=async()=>{
+  const date=$('studyadd').date.value,had=studyDay(date);if(!had.total)return;
+  try{
+    await studyWrite(date,0);studyFill();
+    toast('Removed','Undo',async()=>{await studyWrite(date,had.total,Object.keys(had.split).length?had.split:undefined);studyFill()});
+  }catch{$('studyerr').textContent='The tracker could not remove it. Try again.'}
+};
+/* the same for Felix */
+async function logStudy(a){
+  const mode=['set','add','remove','check'].includes(a.mode)?a.mode:'add',date=String(a.date||today());
+  if(mode==='check'){
+    const recent=uid=>{const s=users[uid]?.study;return s?{as_of:localDay(s.at),minutes_by_date:s.days}:'not connected'};
+    return said('Read the study time',{mine:recent(me),...(partnerId&&{partner:recent(partnerId)})});
+  }
+  if(!studyReady())return nope('The study tracker is not connected on this device. They need to tap the clock button at the top, then Connect study tracker.');
+  if(!studyDateOk(date))return nope('Ask for the date. It cannot be in the future.');
+  const had=studyDay(date),day=date===today()?'today':date;
+  if(mode==='remove'){
+    if(!had.total)return nope(`Nothing is saved for ${day}.`);
+    if(a.confirmed!==true)return nope(`Ask them to confirm removing ${hm(had.total)} on ${day}.`);
+    await studyWrite(date,0);return said(`Removed ${hm(had.total)} from ${day}`);
+  }
+  const mins=Math.round((Number(a.hours)||0)*60+(Number(a.minutes)||0));
+  if(!(mins>0&&mins<=1440))return nope('Ask how long they studied.');
+  const subjects=studySubjects();let total,split;
+  if(subjects.length){
+    const want=String(a.subject||'').trim().toLowerCase(),name=subjects.find(n=>n.toLowerCase()===want)||(want&&subjects.find(n=>n.toLowerCase().includes(want)));
+    if(!name)return nope('Their tracker records time by subject. Ask which subject it was.',{subjects});
+    const old=Number(had.split[name])||0,now=mode==='add'?old+mins:mins;
+    split={...had.split,[name]:now};total=had.total-old+now;
+  }else{total=mode==='add'?had.total+mins:mins;split=mode==='set'?null:undefined}
+  if(total>1440)return nope('That would be more than 24 hours in one day. Check the time with them.');
+  const sent=await studyWrite(date,total,split);
+  return said(`${date===today()?'Today':date} is now ${hm(total)}${had.total?` (was ${hm(had.total)})`:''}${sent?'':', waiting for a connection to sync'}`);
+}
+
 /* the small button in the top bar shows yesterday's hours of whoever's dashboard is open */
 function studyPreview(){
   const b=$('studybtn'),s=users[viewing]?.study,yest=addDays(today(),-1),m=s&&localDay(s.at)>=yest?s.days?.[yest]||0:null;
@@ -1994,7 +2086,7 @@ function studyPreview(){
     :m<60?`<b>${m}m</b>`:`<b>${Math.floor(m/60)}h</b>${m%60?`<small>${m%60}m</small>`:''}`;
 }
 document.addEventListener('click',e=>{
-  if(e.target.closest('[data-sopen]')){$('studybody').innerHTML=studyCard();open($('study'))}
+  if(e.target.closest('[data-sopen]')){$('studybody').innerHTML=studyCard();$('studyadd').date.value=today();studyFill();open($('study'))}
   else if(e.target.closest('[data-sconnect]'))api.studyConnect().catch(x=>{if(!/popup-closed|cancelled/.test(x.code||''))toast(/popup-blocked/.test(x.code||'')?'Allow pop-ups for this site, then tap again.':'Could not connect the study tracker.')});
   else if(e.target.closest('[data-sdisconnect]')){api.studyDisconnect();saveStudy(null)}
 });
@@ -2486,7 +2578,7 @@ function render(){
   document.documentElement.style.setProperty('--acc',on?`var(${SUBS[on][1]})`:'var(--chem)');
   mcq?renderMcq():current?renderSubject():renderChooser();
   studyPreview();
-  if($('study').open)$('studybody').innerHTML=studyCard();
+  if($('study').open){$('studybody').innerHTML=studyCard();if(!studyDirty)studyFill()}
   setTimeout(()=>{studyStart();dropRecap();dropRevise();addDots()},1500);
 }
 let dataStamp='';
@@ -3364,6 +3456,8 @@ const ACTIONS=[
   tool('delete_mcq','Delete one of this person\'s own practice entries. First call it without confirmed, ask them, and only after they say yes call it again with confirmed true.',{...MCQ_PICK,confirmed:{type:'boolean'}}),
   tool('delete_paper','Delete one of this person\'s own papers. First call it without confirmed, ask them to confirm, and only after they say yes call it again with confirmed true.',
     {subject:SUBJECT,paper:PAPER,confirmed:{type:'boolean'}}),
+  tool('log_study_time','This person\'s study hours in their study time tracker. Use it to save or correct the time they studied on a day, or with mode check to read recent hours. Only use times they told you.',
+    {mode:str('add puts more time on that day, set replaces it, remove deletes the day, check only reads',['add','set','remove','check']),date:str('Date as YYYY-MM-DD. Leave out for today'),hours:{type:'number'},minutes:{type:'number'},subject:str('Only if their tracker records by subject'),confirmed:{type:'boolean',description:'For remove, true only after they say yes'}},['mode']),
   tool('site_action','Change something on the site.',
     {action:str('What to do',['dark_mode','light_mode','ash_mode','close_windows','turn_off_hologram','music_play','music_pause','music_next','music_previous','download_backup','set_my_name','set_partner_name','set_welcome_note_for_partner']),value:str('The new name or note, or the song name for music_play, when needed')},['action']),
   tool('forget','Forget something you remembered about this person.',{about:str('A few words of the thing to forget')},['about'])].filter(t=>MCQ_OPEN||!t.name.endsWith('_mcq'));
@@ -3713,6 +3807,7 @@ async function runTool(name,args,alive){
     if(name==='go_to')return goPlace(a);
     if(name==='add_paper')return addPaper(a);
     if(name==='add_mcq')return addMcq(a);
+    if(name==='log_study_time')return await logStudy(a);
     if(name==='list_mcq')return listMcq(a);
     if(name==='edit_mcq')return editMcq(a);
     if(name==='delete_mcq')return deleteMcq(a);
@@ -5489,6 +5584,7 @@ async function demoBrain(text,tools,alive){
   let m;
   if(m=/^(?:please )?(?:tell|message|text) (?:her|him|sam)(?: that)? (.+)/i.exec(said_.replace(/^felix[, ]+/i,'')))
     return run('send_message',{message:m[1].replace(/^./,c=>c.toUpperCase())});
+  if(/stud(y|ied)/.test(q)&&(m=/(\d+(?:\.\d+)?)\s*h/.exec(q)))return run('log_study_time',{mode:'add',hours:+m[1],minutes:+(/(\d+)\s*m/.exec(q)?.[1]||0)});
   if(/\badd\b/.test(q)&&sub){
     const marks=[...q.matchAll(/\b(q|s|e)\s?(\d+)\D{0,6}?(\d+)/g)].map(x=>({question:x[1]+x[2],mark:+x[3]})),mcq=/mcq\D{0,6}(\d+)/.exec(q)?.[1];
     if(!marks.length&&!mcq)return `Gladly. Give me a mark too, for example “add ${sub==='pure'||sub==='applied'?'pure paper s1 20':'chemistry paper with mcq 40'}”.`;
